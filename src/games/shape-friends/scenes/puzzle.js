@@ -11,7 +11,7 @@ import { makeFigure } from '../art/figure.js';
 import { puzzleLayout, trayPack } from '../layout.js';
 import { paintDetails } from '../art/details.js';
 import { makeWell } from './well.js';
-import { CHAPTERS, puzzleLines, LINES, nameLine, shapeName, RIGHT_ANGLE_LINE, WHEEL_NAMES } from '../story.js';
+import { CHAPTERS, oddLine, puzzleLines, LINES, nameLine, shapeName, RIGHT_ANGLE_LINE, WHEEL_NAMES } from '../story.js';
 import { SIDE_NOTE, wheelNote } from '../sound.js';
 
 const MIN_DRAG = 8;
@@ -1197,7 +1197,7 @@ export function enter(app, params) {
     const text = nums.map((n) => NUMBERS[n - 1]).join(', ');
     const total = board.size / 4;
     const lines = [{ who: 'quad', text, tag: 'Counting' }];
-    if (counted >= total) lines.push(...puzzleLines(id, 'out', { n: total }).slice(0, 1));
+    if (counted >= total) lines.push(...puzzleLines(id, 'out', { n: total }));
     app.lines.say(lines, (l) => well.show(l));
   }
 
@@ -1272,10 +1272,37 @@ export function enter(app, params) {
     }
     if (printCv) printCv.style.opacity = '0';
     winArt(false);
-    well.say(puzzleLines(id, 'out', { n: (board ? board.size : 0) / 4 }));
+    well.say(winLines());
+    oddForward(true);
     trayCv.style.transition = 'opacity .5s';
     trayCv.style.opacity = '0';
     later(showWinButtons, app.reduced ? 100 : 1500);
+  }
+
+  /** what is said when the picture is done: the picture's own lines, and the name of the piece which was different */
+  function winLines() {
+    const n = (board ? board.size : 0) / 4;
+    // the garden's size is told when she has counted it, so the answer is never given before the question
+    const own = id === '3.1' ? [LINES.COUNT_TIP] : puzzleLines(id, 'out', { n });
+    const odd = oddLine(puzzle);
+    return odd ? [...own, odd] : own;
+  }
+  /** the piece which was not like the others steps forward in a little light (the virtue: every puzzle needs somebody different) */
+  function oddForward(animate) {
+    if (!puzzle.odd || new Set(state.pieces.map((q) => q.k)).size < 2) return;
+    for (const v of viewList()) {
+      if (v.p.k !== puzzle.odd || !E.isFlat(v.p)) continue;
+      const glow = 'drop-shadow(0 0 10px #FFD81F) drop-shadow(0 0 3px #FBF8F0)';
+      if (!animate || app.reduced) {
+        v.el.style.filter = glow;
+        continue;
+      }
+      later(() => {
+        v.el.style.transition = 'filter .6s';
+        v.el.style.filter = glow;
+        if (!wheel) v.inner.animate?.([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-7px) scale(1.06)' }, { transform: 'translateY(0) scale(1.03)' }], { duration: 900, easing: 'ease-in-out', fill: 'forwards' });
+      }, 1100);
+    }
   }
 
   /** the pale halo behind a finished picture and the cut details which name it, wiped in from the left like a sheet of paper */
@@ -1353,7 +1380,8 @@ export function enter(app, params) {
     }
     audrey.set('glad');
     showWinButtons();
-    well.show(puzzleLines(id, 'out', { n: (board ? board.size : 12) / 4 })[0]);
+    oddForward(false);
+    well.show(winLines()[0]);
   }
   sync();
 

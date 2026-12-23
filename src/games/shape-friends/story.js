@@ -19,6 +19,7 @@ const L = (who, text) => ({ who, text });
 
 /** Every one-off line. Ids are stable. */
 export const LINES = {
+  COUNT_TIP: L('quad', 'Tap a tile to count the squares.'),
   P0: L('narrator', 'Shape Town has been rebuilt. Come and see.'),
   P1: L('narrator', 'Every year, Shape Town makes one big picture for Paper Day.'),
   P2: L('narrator', 'It hangs on the Festival Wall. This year, the wall is empty.'),
@@ -122,23 +123,40 @@ export const PUZ = {
   '1.2': { in: [L('tri', 'The boat needs one big sail and one small sail.')], out: [L('tri', 'The big triangle catches the wind. Three sides, three corners.')] },
   '1.3': { in: [L('dot', 'The rocket needs a nose, a body, fins and a flame.')], out: [L('dot', 'Two middle triangles: one is the nose, one is the flame.')] },
   '1.4': { in: [L('wobble', 'None of your shapes fit that heart. Not like me, anyway.'), L('narrator', 'One piece is not like the others. Which one?')], out: [L('narrator', 'The heart needed Wobble. Five sides, and lopsided.')] },
-  '2.1': { in: [L('dot', 'The bunting needs three flags. Turn each one to fit.')], out: [L('narrator', 'Turning does not change a shape. It changes where it points.')] },
-  '2.2': { in: [L('quad', 'Four sails, one shape. Turn each a different way.')], out: [L('quad', 'Each sail is a quarter turn from the next.')] },
-  '2.3': { in: [L('tri', 'Make the lightning bolt for the parade flag.')], out: [L('narrator', 'Flipping turns a shape over. It gives the mirror twin.')] },
+  '2.1': { in: [L('dot', 'The bunting needs three flags. Turn each one to fit.')], out: [L('narrator', 'Turning does not change a shape. It changes where it points.'), L('dot', 'Only the triangles could be the flags.')] },
+  '2.2': { in: [L('quad', 'Four sails, one shape. Turn each a different way.')], out: [L('quad', 'Each sail is a quarter turn from the next.'), L('quad', 'Only the rectangle could be the pole.')] },
+  '2.3': { in: [L('tri', 'Make the lightning bolt for the parade flag.')], out: [L('narrator', 'Flipping turns a shape over. It gives the mirror twin.'), L('tri', 'Two turned, two flipped: one bolt.')] },
   '2.4': { in: [L('dot', 'The fox is our parade mascot. Fill its face.')], out: [L('wobble', "I made the fox's cheek.")] },
   '3.1': { in: [L('quad', 'Cover the garden. Then tap a tile to count the squares.')], out: [L('quad', 'The garden is {n} squares big.'), L('quad', 'Big tiles cover the same space with fewer pieces.')] },
-  '3.2': { in: [L('tri', 'Make me big! Build one big triangle from smaller ones.')], out: [L('tri', 'Small triangles can build a big triangle.')] },
+  '3.2': { in: [L('tri', 'Make me big! Build one big triangle from smaller ones.')], out: [L('tri', 'Small triangles can build a big triangle.'), L('tri', 'The three big triangles made its corners.')] },
   '3.3': { in: [L('narrator', 'Wobble has mirror twins. Together they fill the space.')], out: [L('narrator', 'Shapes that fit with no gaps tessellate.')] },
   '3.4': { in: [L('dot', 'The mosaic needs ten pieces. Not one is the same!')], out: [L('quad', 'Ten different friends, one mosaic. Each was needed.')] },
   '4.1': { in: [L('dot', 'Fill the moon. Which slices make one whole?')], out: [L('dot', 'A half and two quarters make one whole moon.'), L('dot', 'One quarter is left over for me!')] },
   '4.2': { in: [L('narrator', 'Make a whole moon. Each slice has its own name.')], out: [L('narrator', 'A third is one of three equal slices.'), L('narrator', 'A twelfth is one of twelve.')] },
-  '4.3': { in: [L('dot', 'The moon has two gaps. Fill each gap exactly.')], out: [L('dot', 'Twelve twelfths make a whole moon.')] },
-  '4.4': { in: [L('quad', 'The window has two rings. Some slices stand tall in both.'), L('quad', 'Each ring is cut in twelve.')], out: [L('quad', 'Two rings, one window. Everyone fits.')] },
+  '4.3': { in: [L('dot', 'The moon has two gaps. Fill each gap exactly.')], out: [L('dot', 'Two, four, one, two, three make twelve twelfths.'), L('dot', 'Twelve twelfths: one whole moon.')] },
+  '4.4': { in: [L('quad', 'The window has two rings. Some slices stand tall in both.'), L('quad', 'Each ring is cut in twelve.')], out: [L('quad', 'Two rings, one window. Everyone fits.'), L('quad', 'The smallest slice finished the inner ring.')] },
   '5.1': { in: [L('quad', 'Butterfly wings match. Build the right half to match the left.')], out: [L('quad', 'The crease is a line of symmetry. Both sides match.')] },
   '5.2': { in: [L('wobble', 'Make my mask. My shape will need to flip.')], out: [L('wobble', 'I flipped, and I am still me.')] },
   '5.3': { in: [L('quad', 'A tangram has seven shapes. Use them all.'), L('narrator', 'Tangrams come from China, long ago.')], out: [L('narrator', 'Seven shapes, one dog. He is running home.')] },
   '5.4': { in: [L('quad', 'Ten pieces, but the lantern needs only eight.')], out: [L('quad', 'The Great Lantern is lit.')] },
 };
+/** Pictures whose closing line already says who the different piece was (or whose line does it in a better way). */
+const ODD_SAID = new Set(['2.4', '3.1', '3.4', '5.2']);
+const ODD_TEMPLATES = ['The {name} was needed here.', 'Nobody else could be the {name}.', 'This picture needed the {name}.'];
+/**
+ * The closing line which names the piece that was different from the rest, so that "everyone is needed" is
+ * something she hears about the picture she has just made. Null when the picture's own lines say it already.
+ */
+export function oddLine(puzzle) {
+  if (!puzzle.odd || ODD_SAID.has(puzzle.id)) return null;
+  const name = shapeName(puzzle.odd);
+  const said = (PUZ[puzzle.id]?.out || []).map((l) => l.text).join(' ').toLowerCase();
+  const word = name.toLowerCase().replace(/ (shape)$/, '');
+  if (said.includes(word) || said.includes(word.split(' ').pop())) return null;
+  const t = ODD_TEMPLATES[(puzzle.id.charCodeAt(0) + puzzle.id.charCodeAt(2)) % ODD_TEMPLATES.length];
+  const text = t.replace('{name}', name);
+  return { who: 'narrator', text: text[0].toUpperCase() + text.slice(1) };
+}
 export const REST = {
   1: [LINES.REST_1A, LINES.REST_1B],
   2: [LINES.REST_2],

@@ -231,6 +231,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
     resizeTimer = setTimeout(() => app.relayout(), 140);
   }) : null;
   ro?.observe(el);
+  ro?.observe(stage);
   const onVis = () => {
     el.classList.toggle('paused', document.hidden);
     if (document.hidden) {
