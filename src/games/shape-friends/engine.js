@@ -5,8 +5,14 @@ import { SHAPES } from './shapes.js';
 import { PUZZLES } from './puzzles.js';
 
 export const N = 12; // sectors of a wheel
-export const byId = new Map(PUZZLES.map((p) => [p.id, p]));
 export const puzzleList = PUZZLES;
+/** The last piece of the story: the gap in the wall is exactly Wobble-shaped, and only a piece that fills it alone fits. */
+export const FINALE = {
+  id: 'F', ch: 5, title: 'The Gap in the Wall', d: 3, type: 'cover', whole: true,
+  board: ['6F', 'F9', '9.'], pool: { sq: 1, tri3: 1, rect2: 1, hex: 1, wob: 1 }, spare: {},
+  solution: [['wob', 5, 0, 0]], odd: 'wob',
+};
+export const byId = new Map([...PUZZLES, FINALE].map((p) => [p.id, p]));
 
 export function hash(text) {
   let h = 2166136261;
@@ -171,8 +177,8 @@ export function deal(puzzle, attempt = 0, waiting = new Set()) {
     }
     list.sort((a, b) => L.area(baseChips(b.k)) - L.area(baseChips(a.k)) || a.k.localeCompare(b.k) || a.i - b.i);
     for (const e of list) {
-      let o = e.solved;
-      const early = puzzle.ch === 1;
+      let o = puzzle.id === 'F' ? 0 : e.solved;
+      const early = puzzle.ch === 1 || puzzle.id === 'F';
       if (!early) {
         const quarter = puzzle.id === '2.1' || puzzle.id === '2.2';
         if (!quarter && isChiral(e.k) && rand() < 0.5) o = flipOrient(o);
@@ -264,7 +270,7 @@ function settle(puzzle, state, p, x, y, table = null) {
   p.at = 'board';
   p.x = dx;
   p.y = dy;
-  p.proud = !chips.every((c) => open.has(c));
+  p.proud = !chips.every((c) => open.has(c)) || (puzzle.whole === true && chips.length !== open.size);
   return p.proud ? 'proud' : 'flat';
 }
 
