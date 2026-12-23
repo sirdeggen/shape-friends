@@ -119,3 +119,26 @@ test('the title bunting hangs above the hill and the figures are sized sanely', 
     for (const [id, [x, hgt]] of Object.entries(L.figures)) assert.ok(x > 0 && x < 1 && hgt > 0 && hgt < 0.5, `${W}x${H} ${id}`);
   }
 });
+
+test('a crowded tray takes the spare width of a tall picture and the picture does not shrink', () => {
+  for (const [W, H] of [[1024, 768], [1366, 1024]]) {
+    const size = { w: 4, h: 7 };
+    const few = puzzleLayout(W, H, NO_INS, size, { pieces: 5 });
+    const many = puzzleLayout(W, H, NO_INS, size, { pieces: 10 });
+    assert.ok(many.tray.w >= few.tray.w, `${W}x${H} tray`);
+    assert.equal(many.cell, few.cell, `${W}x${H} the picture keeps its size`);
+    assert.ok(!overlap(many.frame, many.tray) && inside(many.tray, W, H), `${W}x${H} tray apart and inside`);
+  }
+});
+
+test('a tall picture in portrait and on a phone gets a frame of its own width, centred, with its sheet inside', () => {
+  for (const [W, H] of [[768, 1024], [744, 1133], [390, 844]]) {
+    const tall = puzzleLayout(W, H, NO_INS, { w: 4, h: 7 }, {});
+    const wide = puzzleLayout(W, H, NO_INS, { w: 6, h: 4 }, {});
+    assert.ok(tall.frame.w <= wide.frame.w, `${W}x${H}`);
+    assert.ok(Math.abs(tall.frame.x + tall.frame.w / 2 - W / 2) <= 2, `${W}x${H} centred`);
+    assert.ok(tall.frame.w >= Math.min(400, W - 24), `${W}x${H} wide enough for the title tab`);
+    assert.ok(tall.sheet.x >= tall.frame.x && tall.sheet.x + tall.sheet.w <= tall.frame.x + tall.frame.w, `${W}x${H} sheet inside frame`);
+    assert.ok(tall.tab.x >= tall.frame.x - 1 && tall.tab.x + tall.tab.w <= tall.frame.x + tall.frame.w + 1, `${W}x${H} tab on the frame`);
+  }
+});
