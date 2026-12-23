@@ -131,10 +131,10 @@ export const PUZ = {
   '3.2': { in: [L('tri', 'Make me big! Build one big triangle from smaller ones.')], out: [L('tri', 'Small triangles can build a big triangle.'), L('tri', 'The three big triangles made its corners.')] },
   '3.3': { in: [L('narrator', 'Wobble has mirror twins. Together they fill the space.')], out: [L('narrator', 'Shapes that fit with no gaps tessellate.')] },
   '3.4': { in: [L('dot', 'The mosaic needs ten pieces. Not one is the same!')], out: [L('quad', 'Ten different friends, one mosaic. Each was needed.')] },
-  '4.1': { in: [L('dot', 'Fill the moon. Which slices make one whole?')], out: [L('dot', 'A half and two quarters make one whole moon.'), L('dot', 'One quarter is left over for me!')] },
-  '4.2': { in: [L('narrator', 'Make a whole moon. Each slice has its own name.')], out: [L('narrator', 'A third is one of three equal slices.'), L('narrator', 'A twelfth is one of twelve.')] },
+  '4.1': { in: [L('dot', 'Fill the moon. Which slices make one whole?')], out: [L('dot', 'A half and two quarters make one whole moon.'), L('dot', 'A quarter and a third are left for me!')] },
+  '4.2': { in: [L('narrator', 'Make a whole moon. Each slice has its own name.')], out: [L('narrator', 'A third is one of three equal slices.'), L('narrator', 'A twelfth is one of twelve.'), L('narrator', 'The quarter stays in the box this time.')] },
   '4.3': { in: [L('dot', 'The moon has two gaps. Fill each gap exactly.')], out: [L('dot', 'Two, four, one, two, three make twelve twelfths.'), L('dot', 'Twelve twelfths: one whole moon.')] },
-  '4.4': { in: [L('quad', 'The window has two rings. Some slices stand tall in both.'), L('quad', 'Each ring is cut in twelve.')], out: [L('quad', 'Two rings, one window. Everyone fits.'), L('quad', 'The smallest slice finished the inner ring.')] },
+  '4.4': { in: [L('quad', 'The window has two rings. Some slices stand tall in both.'), L('quad', 'Each ring is cut in twelve. Count each ring on its own.')], out: [L('quad', 'Two rings, one window. Everyone fits.'), L('quad', 'The smallest slice finished the inner ring.')] },
   '5.1': { in: [L('quad', 'Butterfly wings match. Build the right half to match the left.')], out: [L('quad', 'The crease is a line of symmetry. Both sides match.')] },
   '5.2': { in: [L('wobble', 'Make my mask. My shape will need to flip.')], out: [L('wobble', 'I flipped, and I am still me.')] },
   '5.3': { in: [L('quad', 'A tangram has seven shapes. Use them all.'), L('narrator', 'Tangrams come from China, long ago.')], out: [L('narrator', 'Seven shapes, one dog. He is running home.')] },
@@ -191,7 +191,7 @@ export const RIGHT_ANGLE_LINE = 'A right angle is a square corner.';
 /** the fraction word for a wheel piece id */
 export const WHEEL_NAMES = {
   half: ['half', '1/2'], third: ['third', '1/3'], quarter: ['quarter', '1/4'], sixth: ['sixth', '1/6'], twelfth: ['twelfth', '1/12'],
-  quarterA: ['quarter', '1/4'], quarterB: ['quarter', '1/4'], innerFive: ['five twelfths', '5/12'], outerThird: ['third', '1/3'], outerSixth: ['sixth', '1/6'], innerTwelfth: ['twelfth', '1/12'],
+  quarterA: ['quarter', '1/4'], quarterB: ['quarter', '1/4'], innerFive: ['five twelfths', '5/12 inner'], outerThird: ['third', '1/3 outer'], outerSixth: ['sixth', '1/6 outer'], innerTwelfth: ['twelfth', '1/12 inner'],
 };
 export const WHEEL_LINES = {
   half: 'Half. Two halves make a whole.',
@@ -199,12 +199,15 @@ export const WHEEL_LINES = {
   quarter: 'A quarter is one of four equal slices.',
   sixth: 'A sixth is one of six equal slices.',
   twelfth: 'A twelfth is one of twelve.',
-  innerFive: 'Five twelfths. Five little slices side by side.',
+  innerFive: 'Five twelfths of the inner ring.',
+  outerThird: 'A third of the outer ring.',
+  outerSixth: 'A sixth of the outer ring.',
+  innerTwelfth: 'A twelfth of the inner ring.',
 };
 export function nameLine(kind) {
   if (SHAPE_LINES[kind]) return SHAPE_LINES[kind];
   const base = kind.replace(/^(quarter)[AB]$/, '$1').replace(/^outer(Third|Sixth)$/, (_, a) => a.toLowerCase()).replace(/^inner(Twelfth)$/, 'twelfth');
-  return WHEEL_LINES[base] || WHEEL_LINES[kind] || '';
+  return WHEEL_LINES[kind] || WHEEL_LINES[base] || '';
 }
 export const shapeName = (kind) => (SHAPES[kind] ? SHAPES[kind].name : (WHEEL_NAMES[kind] || [kind])[0]);
 

@@ -405,7 +405,7 @@ export function enter(app, params) {
         v.lab.className = 'sf-wlabel';
         v.lab.textContent = sp.word;
         // the fraction is on a small paper tag at the outer edge of its slice, clear of the face
-        v.lab.style.fontSize = `${Math.max(13, Math.min(R * 0.085, p.len === 1 ? R * 0.06 : R * 0.085))}px`;
+        v.lab.style.fontSize = `${Math.max(15, Math.min(R * 0.085, p.len === 1 ? R * 0.06 : R * 0.085))}px`;
         // a wide slice in the inner ring keeps its tag toward one end of its rim, clear of its face
         const wideInner = p.len >= 5 && sp.r0 === 0 && sp.r1 < 1;
         const rt = R * Math.max(0.2, sp.r1 - (wideInner ? 0.15 : p.len === 1 ? 0.09 : 0.11));

@@ -237,10 +237,10 @@ export function wedgeSprite({ len, r0, r1, R, colour, label, dpr, seed = 1, word
     ctx.translate(lx, ly);
     ctx.rotate((mid * Math.PI) / 180);
     ctx.fillStyle = [PAL.lemon, PAL.sky, PAL.rose].includes(colour) ? PAL.ink : PAL.paper;
-    ctx.font = `${Math.max(13, Math.min(R * 0.17, len === 1 ? R * 0.11 : R * 0.2))}px "Bowlby One", Andika, sans-serif`;
+    ctx.font = `${Math.max(15, Math.min(R * 0.17, len === 1 ? R * 0.11 : R * 0.2))}px "Bowlby One", Andika, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if (len === 1 && r1 - r0 < 0.6) ctx.font = `${Math.max(11, R * 0.085)}px "Bowlby One", Andika, sans-serif`;
+    if (len === 1 && r1 - r0 < 0.6) ctx.font = `${Math.max(15, R * 0.085)}px "Bowlby One", Andika, sans-serif`;
     ctx.fillText(label, 0, 0);
     ctx.restore();
   }
@@ -286,7 +286,7 @@ export function wedgeFace(e, mood, dpr) {
   ctx.lineWidth = Math.max(1, e * 0.32);
   ctx.beginPath();
   if (mood === 'glad') ctx.arc(0, e * 0.9, e * 1.3, Math.PI * 0.08, Math.PI * 0.92);
-  else if (mood === 'sleepy') ctx.arc(0, e * 1.7, e * 0.75, Math.PI * 1.2, Math.PI * 1.8);
+  else if (mood === 'sleepy') ctx.arc(0, e * 1.0, e * 0.7, Math.PI * 0.2, Math.PI * 0.8); // a tiny smile: a loose slice is resting, not sad
   else ctx.arc(0, e * 1.1, e * 0.95, Math.PI * 0.12, Math.PI * 0.88);
   ctx.stroke();
   if (mood === 'glad') {
