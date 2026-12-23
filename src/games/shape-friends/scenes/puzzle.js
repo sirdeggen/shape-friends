@@ -154,7 +154,7 @@ export function enter(app, params) {
   {
     const c = mat.getContext('2d');
     c.scale(dpr, dpr);
-    c.fillStyle = mix(chapter.field, PAL.paper, ch === 4 || ch === 5 ? 0.78 : 0.62);
+    c.fillStyle = ['#FFF1A8', '#D4E4FF', '#CFEBD6', '#CCD3F7', '#F2C9DD'][ch - 1];
     c.fillRect(0, 0, sh.w, sh.h);
   }
   pos(mat, sh, 2);
@@ -289,14 +289,25 @@ export function enter(app, params) {
   const pack = (() => {
     const boxes = dealt.pieces.map((p) => {
       if (wheel) {
-        const sp = wedgeSprite({ len: p.len, r0: span(p, puzzle.rings)[0], r1: span(p, puzzle.rings)[1], R, colour: '#000', label: '', dpr: 1 });
-        return { w: Math.max(sp.w, sp.h) / (R / 4), h: (Math.max(sp.w, sp.h) / (R / 4)) * 0.82 };
+        // the bounding box of the wedge standing upright (its middle line pointing up), in quarter-radii
+        const [r0, r1] = span(p, puzzle.rings);
+        const mid = p.len * 15;
+        const pts = [];
+        const n = Math.max(4, p.len * 4);
+        for (let i = 0; i <= n; i += 1) {
+          const a = ((i / n) * p.len * 30 - mid);
+          pts.push(polar(0, 0, R * r1, a));
+          pts.push(polar(0, 0, R * r0, a));
+        }
+        const xs = pts.map((q) => q[0]);
+        const ys = pts.map((q) => q[1]);
+        return { w: (Math.max(...xs) - Math.min(...xs)) / (R / 4) + 0.3, h: (Math.max(...ys) - Math.min(...ys)) / (R / 4) + 0.3 };
       }
       const b = E.lookBox(p.k, p.o);
       return { w: b.w, h: b.h };
     });
     const rect = { w: Ly.piecesRect.w, h: Ly.piecesRect.h };
-    return trayPack(boxes, rect, { gap: mode === 'phone' ? 6 : 10, max: wheel ? 10 : cell * 0.8, min: 8 });
+    return trayPack(boxes, rect, { gap: mode === 'phone' ? 6 : 10, max: wheel ? R * 0.12 : cell * 0.8, min: 8 });
   })();
   const slotIndex = new Map(dealt.pieces.map((p, i) => [p.uid, i]));
   const traySc = wheel ? pack.scale / (R / 4) : pack.scale / cell;
@@ -308,7 +319,7 @@ export function enter(app, params) {
   function wheelSprite(p, len) {
     const [r0, r1] = span(p, puzzle.rings);
     const label = (WHEEL_NAMES[p.k] || ['', ''])[1];
-    return wedgeSprite({ len: len || p.len, r0, r1, R, colour: colourOf(p.k), label: FRACTION[label] || label, dpr, seed: seedOf(p.uid, id) });
+    return wedgeSprite({ len: len || p.len, r0, r1, R, colour: colourOf(p.k), label: '', dpr, seed: seedOf(p.uid, id), word: FRACTION[label] || label });
   }
 
   function makeView(p, { fixed = false, fixedLen = 0, register = true } = {}) {
@@ -354,6 +365,16 @@ export function enter(app, params) {
     if (wheel) {
       Object.assign(v, { ax: sp.ax, ay: sp.ay, rc: sp.rc, mid: sp.mid });
       v.el.style.transformOrigin = `${sp.ax}px ${sp.ay}px`;
+      if (!v.lab && sp.word) {
+        v.lab = document.createElement('div');
+        v.lab.className = 'sf-wlabel';
+        v.lab.textContent = sp.word;
+        v.lab.style.color = [PAL.lemon, PAL.sky, PAL.rose].includes(colourOf(p.k)) ? PAL.ink : PAL.paper;
+        v.lab.style.fontSize = `${Math.max(14, Math.min(R * 0.16, p.len === 1 ? R * 0.1 : R * 0.18))}px`;
+        v.lab.style.left = `${sp.ax + Math.sin((sp.mid * Math.PI) / 180) * sp.rc}px`;
+        v.lab.style.top = `${sp.ay - Math.cos((sp.mid * Math.PI) / 180) * sp.rc}px`;
+        v.el.append(v.lab);
+      }
     } else v.el.style.transformOrigin = '50% 50%';
   }
 
@@ -362,6 +383,7 @@ export function enter(app, params) {
     const tx = wheel ? v.cx - v.ax : v.cx - v.w / 2;
     const ty = wheel ? v.cy - v.ay : v.cy - v.h / 2;
     v.el.style.transform = `translate(${tx}px, ${ty}px) rotate(${v.rot}deg) scale(${v.sc})`;
+    if (v.lab) v.lab.style.transform = `translate(-50%, -50%) rotate(${-v.rot}deg)`;
   }
 
   function layerOf(v, lay) {
@@ -574,7 +596,7 @@ export function enter(app, params) {
   const told = new Set();
   let lastInstruction = null;
   function restoreLine() {
-    if (alive.v && lastInstruction && app.info.phase !== 'won') later(() => well.show(lastInstruction), 600);
+    if (alive.v && lastInstruction) later(() => { if (app.info.phase !== 'won') well.show(lastInstruction); }, 600);
   }
   function announceShape(p) {
     const text = nameLine(p.k);

@@ -180,7 +180,7 @@ export function sectorPoly(cx, cy, R, r0, r1, a0, a1, step = 3) {
  * A wedge sprite for `len` twelfths starting at the top. Returns { canvas, ax, ay, w, h, centroid: {x, y} } where
  * (ax, ay) is the centre of the disc inside the sprite: rotate about it to place the wedge at any sector.
  */
-export function wedgeSprite({ len, r0, r1, R, colour, label, dpr, seed = 1, plain = false }) {
+export function wedgeSprite({ len, r0, r1, R, colour, label, dpr, seed = 1, plain = false, word = '' }) {
   const pad = 10;
   const a0 = 0;
   const a1 = len * 30;
@@ -222,7 +222,7 @@ export function wedgeSprite({ len, r0, r1, R, colour, label, dpr, seed = 1, plai
     ctx.restore();
   }
   void plain;
-  return { canvas: cv, ax: pad - x0, ay: pad - y0, w, h, rc, mid, poly: poly0 };
+  return { canvas: cv, ax: pad - x0, ay: pad - y0, w, h, rc, mid, poly: poly0, word };
 }
 
 /** the round sheet: a white paper with a circular hole, and its dark base with spokes */

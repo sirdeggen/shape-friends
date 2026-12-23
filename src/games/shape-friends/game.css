@@ -400,3 +400,10 @@
   box-shadow: 2px 5px 8px rgba(15, 31, 107, 0.35);
   pointer-events: none;
 }
+.sf-wlabel {
+  position: absolute;
+  font-family: 'Bowlby One', Andika, sans-serif;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}

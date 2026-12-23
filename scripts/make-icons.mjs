@@ -21,12 +21,15 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+// Cut paper on ultramarine: the colours of the game (see docs/DESIGN.md, section 6).
+const PAPER = [251, 248, 240, 255];
+const ULTRA = [31, 63, 191, 255];
+const DEEP_SHADOW = [15, 31, 107, 90];
+const LEMON = [255, 216, 31, 255];
+const MAGENTA = [224, 33, 138, 255];
+const LEAF = [47, 168, 79, 255];
+const VERMILION = [232, 57, 29, 255];
+const INK = [27, 27, 42, 255];
 
 function fillSolid(img, color) {
   const [r, g, b, a] = color;
@@ -115,35 +118,49 @@ function fillPoly(img, pts, color) {
   }
 }
 
+// the picture is drawn in a 512 box, then scaled into the image
 function drawScene(img, pad) {
-  const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
-  const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+  const span = img.w - pad * 2;
+  const k = span / 512;
+  const X = (n) => pad + n * k;
+  const wob = [[52, 58], [100, 40], [128, 84], [96, 116], [40, 100]].map(([x, y]) => [(x - 84) * 2.84 + 230, (y - 78) * 2.84 + 270]);
+  const sun = [360, 150, 92];
+  const tri = [[60, 440], [200, 300], [200, 440]];
+  const bar = [[300, 330], [460, 330], [460, 440], [300, 440]];
+  const sc = (pts, dx = 0, dy = 0, f = 1, c = [230, 270]) => pts.map(([x, y]) => [X(c[0] + (x - c[0]) * f + dx), X(c[1] + (y - c[1]) * f + dy)]);
+  // shadows first: the same shapes pushed down and to the right
+  fillCircle(img, X(sun[0] + 8), X(sun[1] + 14), sun[2] * k, DEEP_SHADOW);
+  fillPoly(img, sc(tri, 8, 14), DEEP_SHADOW);
+  fillPoly(img, sc(bar, 8, 14), DEEP_SHADOW);
+  fillPoly(img, sc(wob, 8, 14), DEEP_SHADOW);
+  fillCircle(img, X(sun[0]), X(sun[1]), sun[2] * k, LEMON);
+  fillPoly(img, sc(tri), MAGENTA);
+  fillPoly(img, sc(bar), LEAF);
+  // Wobble with a paper-white rim, eyes of two sizes and a small unsure mouth
+  fillPoly(img, sc(wob, 0, 0, 1.075), PAPER);
+  fillPoly(img, sc(wob), VERMILION);
+  const eye = (x, y, r1, r2) => {
+    fillCircle(img, X(x), X(y), r1 * k, PAPER);
+    fillCircle(img, X(x + 2), X(y + 2), r2 * k, INK);
+  };
+  eye(196, 262, 25, 12.5);
+  eye(274, 258, 19, 9.5);
+  const mouth = [];
+  for (let i = 0; i <= 12; i += 1) {
+    const a = Math.PI * (0.2 + (i / 12) * 0.6);
+    mouth.push([X(232 + Math.cos(a) * 36), X(326 + Math.sin(a) * 26)]);
+  }
+  for (let i = 12; i >= 0; i -= 1) {
+    const a = Math.PI * (0.2 + (i / 12) * 0.6);
+    mouth.push([X(232 + Math.cos(a) * 36), X(326 + Math.sin(a) * 26 + 10)]);
+  }
+  fillPoly(img, mouth, INK);
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  fillSolid(img, ULTRA);
+  drawScene(img, maskable ? size * 0.1 : 0);
   return img;
 }
 
