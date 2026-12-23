@@ -396,11 +396,11 @@ All 20 are in `docs/design/puzzles.mjs` (appendix A has every board, pool and st
 | 1.4 | Wobble's Heart | 3 | The shape nobody expected | small triangle, parallelogram, hexagon, Wobble, middle triangle | 4 | Wobble | Wobble is always in the tray here |
 | 2.1 | Bunting | 3 | Turning | long rectangle x2, middle triangle x3 | 1 | middle triangle (point-down) | start state: triangles turned |
 | 2.2 | Windmill | 4 | Four turns of one shape | big triangle x4, rectangle | 1 | rectangle (the post) | |
-| 2.3 | Lightning | 5 | Flipping (the mirror twin) | long parallelogram x4 | 1 | long parallelogram (the flipped ones) | needs a flip: every solution flips two |
+| 2.3 | Lightning | 5 | Flipping (the mirror twin) | long parallelogram x4 | 1 | long parallelogram (the flipped ones) | needs a flip: every solution flips at least one piece |
 | 2.4 | Fox Face | 6 | Turn and flip together | middle triangle x2, Wobble, trapezoid, long rectangle, small triangle, big triangle, L shape, parallelogram | 2 | Wobble | |
 | 3.1 | Garden | 3 | Covering and counting; area | square x6, rectangle x4 | 751 | rectangle | prints "N squares big"; counting mode (5.3) |
 | 3.2 | The Big Triangle | 4 | Small shapes make a big one | big triangle x3, middle triangle, small triangle x2 | 16 | big triangle | decompose |
-| 3.3 | Wobble and Twins | 6 | Tessellating: no gaps, no overlaps | Wobble x3 | 1 | Wobble | needs a flip: one of the three twins is turned over |
+| 3.3 | Wobble and Twins | 6 | Tessellating: no gaps, no overlaps | Wobble x3 | 1 | Wobble | needs a flip: at least one twin is turned over |
 | 3.4 | The Plaza Mosaic | 7 | Ten different pieces fill a plaza | Wobble, long parallelogram, small triangle, rectangle, parallelogram, zig-zag, trapezoid, middle triangle, big triangle, long bar | 8 | zig-zag | a pond (a 2x1 hole) inside the plaza |
 | 4.1 | The Moon Cake | 4 | Halves and quarters | half, quarter x3 (one is spare) | 12 | half | rotations of the whole disc are the 12 |
 | 4.2 | Thirds and Sixths | 5 | Many pieces, many wholes | third x2, sixth x2, half, twelfth x2 | 222 | twelfth | the choice scene is before this puzzle |
@@ -456,3 +456,167 @@ A sheet holds at most 60 shapes (the Scissors tool then says "The sheet is full.
 ### 5.3 Counting mode (3.1 only)
 
 After 3.1 is solved, tapping any tile in the finished picture counts out loud: each tap says the next number ("One", "Two", ...) and the tile gets a small number badge; whole-cell squares count 1, rectangles count their cells in order (each tile says the count of squares it covers: a rectangle says "Two, three" when it covers squares 2 and 3). This is for area: it ends with "The garden is {n} squares big."
+
+---
+
+## 6. Art spec
+
+The whole game looks like cut paper lit from the top left: **flat painted shapes with real paper edges and honest shadows**. Nothing is drawn with outlines or gradients inside a shape; depth comes from the paper rim, the grain, the shadow under each sheet and the overlap of big forms. No emoji, no beige, no wood, no peg people. No external requests: all art is drawn in code (canvas 2D for sprites and backgrounds, SVG only for icons and the tiny hub tile).
+
+### 6.1 Palette (exact)
+
+| Name | Hex | Use |
+|---|---|---|
+| Paper | `#FBF8F0` | sheets, text cards, rims |
+| Ultramarine | `#1F3FBF` | Quad, squares, primary scene blue, Home button |
+| Deep ultramarine (night) | `#0F1F6B` | hole base, night sky, shadows tint |
+| Vermilion | `#E8391D` | Wobble, primary buttons (Begin, Next), Wobble's frame |
+| Lemon | `#FFD81F` | Tri, sun and moon, Help button, bow tie |
+| Magenta | `#E0218A` | Dot, parallelograms, ch 5 accents |
+| Deep magenta | `#7A1250` | ch 5 wall bay |
+| Leaf green | `#2FA84F` | Audrey's dress, trapezoids, hills |
+| Tangerine | `#FF8F1F` | Ro, rectangles |
+| Sky | `#8FB8FF` | pentagons, hexagons, towers, ch 2 sky |
+| Rose | `#F7B8D4` | diamonds, cheeks (at 50 %), dawn |
+| Ink | `#1B1B2A` | eyes, mouths, small marks, text on light |
+| Skin | `#F2D0B1` | all people (src/cast.js `SKIN`) |
+| Audrey's hair | `#E2BD5F` | golden blonde (src/cast.js) |
+| Steel | `#D9DEE8` | scissor blades |
+
+Piece colour by **shape kind** (fixed, so a shape is always the same colour): `sq` ultramarine; `rect2`, `rect3`, `bar` tangerine; `tri`, `tri2`, `tri3` lemon; `para`, `para2` magenta; `trap`, `trap2` leaf green; `house`, `hex`, `arrow` sky; `diamond` rose; `ell`, `ess`, `tee` deep ultramarine `#2A3A9A` lightened by the grain; `wob` vermilion (only Wobble is vermilion among pieces). Wheel wedges by fraction: half ultramarine, third leaf, quarter lemon, sixth magenta, twelfth vermilion, tall pieces tangerine. Text on lemon, sky and rose is ink; text on every other colour is paper.
+
+### 6.2 Type
+
+Two families, both from `@fontsource`, Latin subset, OFL:
+
+- Display: **Bowlby One** (`@fontsource/bowlby-one` 5.3.1). File `files/bowlby-one-latin-400-normal.woff2` -> `public/fonts/bowlby-one-400.woff2`. Used for the title, banner letters, puzzle titles, big button words (22 to 56 px).
+- Text: **Andika** (`@fontsource/andika` 5.3.1). Files `files/andika-latin-400-normal.woff2` -> `public/fonts/andika-400.woff2`, `files/andika-latin-700-normal.woff2` -> `public/fonts/andika-700.woff2`. Story and instruction text 400, 26 px / 1.35 (never below 24); control labels 700, 17 px (never below 15); name tags 700, 17 px.
+
+How to get them (bible rule: `npm pack` in a temp folder, never a runtime dependency): `cd $(mktemp -d) && npm pack @fontsource/bowlby-one @fontsource/andika && tar xzf *.tgz --strip-components=0` then copy the three woff2 files and each package's `LICENSE` to `public/fonts/OFL-BowlbyOne.txt` and `public/fonts/OFL-Andika.txt`. Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`. In `public/sw.js` replace the REQUIRED line `'/fonts/fredoka-700.woff2'` by the three new paths (all must exist in `dist`; the gate's offline step fails otherwise). `@font-face` with `font-display: swap`; preload the two used on the title (`bowlby-one-400` and `andika-400`) in `index.html`. Remove every other Fredoka reference.
+
+### 6.3 Rendering technique (concrete recipes)
+
+All art is made by one small module `art/paper.js`. Never CSS filters on large areas (slow on iPad).
+
+**Cut edge** (`cutPath(loops, seed, cell)`). Take a shape's outline loops (from `lattice.outline`, in half-cell units; one half-cell unit is `cell / 2` px). For each edge: split into segments of about 0.45 cell; displace each inner split point perpendicular to the edge by a seeded random value in [-0.016, 0.016] cell; displace each corner by [-0.012, 0.012] cell in x and y; at every convex corner draw a tiny overshoot (0.02 cell) as if the scissors had gone a hair past. `seed = hash(shapeId + puzzleId + instance)` so a piece is the same on every frame and in every scene (thumbnails in the wall use the same seed, drawn smaller). Wobble: the same, but jitter doubled and a slow breathing of 1.5 % scale (3.2 s).
+
+**Gouache texture** (`makeGrain(seed)` once at boot): a 128x128 tile of value noise (three octaves with cell sizes 2, 5 and 11 px, weights 0.2, 0.35, 0.45), normalised to mean 0, stored as a `CanvasPattern`; a second 256x256 tile of 18 soft brush streaks (long thin strokes, 140 to 230 px long, 6 to 12 px wide, alpha 0.07, angle 18 degrees, slight curve).
+
+**Painted piece sprite** (`paintPiece(kind, orient, cell, dpr)` returns an offscreen canvas, cached by key): 1. fill the cut path with the kind colour; 2. clip to the path; 3. draw the grain tile with `globalCompositeOperation = 'multiply'`, alpha 0.16; draw the streak tile with `'screen'`, alpha 0.10 (lighter streaks); 4. add 2 to 4 dry-brush edge specks inside the rim: small paper-white arcs, alpha 0.10; 5. the **cut rim**: stroke the path with width `0.07 cell` in Paper `#FBF8F0` at alpha 0.55 with the clip still active (only the inner half shows: the white core of painted paper); 6. a **thin top-left highlight**: stroke the same path offset (-0.5 px, -0.5 px) with white alpha 0.25, clipped to the left and top edges (use a linear gradient mask from the top-left corner). Reverse side (flipped): same kind colour mixed 35 % with Paper, grain 0.10, and a 4-stroke paste streak in Paper at alpha 0.2.
+
+**Shadow** (done in CSS `filter: drop-shadow` on the single sprite element, never on groups): resting loose piece `drop-shadow(1.5px 3px 4px rgba(15,31,107,0.32))`; held `drop-shadow(5px 12px 14px rgba(15,31,107,0.30))`; proud `drop-shadow(3px 8px 10px rgba(15,31,107,0.30))`; flat in hole `drop-shadow(0.5px 1px 1px rgba(15,31,107,0.35))`. Night scenes use `rgba(5,5,40,0.5)`. Shadow offset direction is always (+x, +y): the light is at the top left, `L = (-0.45, -0.89)`.
+
+**The stencil sheet** (`paintSheet(loops, size, seed)`): a Paper rectangle with a few fibres (about 350 strokes, length 5 to 14 px, random angle, `rgba(120,110,90,0.05)`) and a 2 % low-frequency mottle; cut the hole with `destination-out` using the cut path; then draw the hole's inner edge: stroke the hole path with width 3 px in `rgba(15,31,107,0.35)` clipped to the sheet (the paper thickness) and a white 1 px lip on the lower-right edges; then draw the base underneath on another canvas: Deep ultramarine with the grain at alpha 0.10 and the cell grid in `rgba(255,255,255,0.08)` 1 px lines. The sheet gets a drop shadow `drop-shadow(4px 8px 10px rgba(15,31,107,0.35))` on the board layer. The sheet's four corners have tiny pushpins (circles r 6 vermilion with a white dot highlight).
+
+**Frames and wells.** A frame around the board: two layered cut strips, outer lemon (24 px), inner ultramarine (14 px), each strip drawn as a loop of four slightly irregular strips (each strip's ends are cut at 45 degrees and overlap the neighbour, so you can see strip over strip), corner triangles in magenta (28 px). The text well (instruction card): a Paper rectangle with a scissor-cut jittered edge, 2 deg tilt, shadow as a resting piece, text ink on it.
+
+**Characters** (`art/folk.js`): each is a set of cut-paper parts painted by the same `paintPiece` pipeline (each part is its own sprite with shadow: head, body, arms, legs, hair, props), so overlaps show real paper layering. Parts are positioned in a unit box 100 units tall; scale by the screen's character height. States are swapped parts (eyes, mouth, arm pose) plus a small transform per part; no skeleton.
+
+**Matisse forms** (`art/forms.js`, `form(type, seed, w, h)` returns loops): `seaweed` (a spine of 7 to 11 lobes of alternating width, each lobe a rounded cubic curve with a notch), `leaf` (two arcs with a notch at the base and 2 to 3 side lobes), `coral` (5 to 8 arms of different lengths ending in round tips), `wave` (a band whose top edge is a chain of 6 to 9 half-circles of varying radius), `star` (7 to 11 irregular points with concave arcs), `clover` (four overlapping circles with a notch), `sun` (a circle with 12 to 16 short triangular rays of different lengths). Forms are big (25 to 60 % of the screen's short side), overlap each other and the screen edges, and are painted with `paintForm` (the same gouache recipe, rim at 0.04 cell).
+
+**Light, depth and atmosphere** in every scene: a background colour field; a back layer of one or two huge forms in a slightly darker/lighter tone of the field; a middle layer of 2 to 4 forms in the chapter accents; the foreground figures and the table; a soft light patch from the top left (a radial gradient in white at alpha 0.20 from `(18 %, 12 %)`, radius 70 % of the width); under each large form a shadow offset `(+10, +16) px` blur 18 px at alpha 0.22; slow drifting paper bits (6 small shapes, 4 px/s, rotation 6 degrees/s, wrapped; off for reduced motion). Pause the loop when `document.hidden`.
+
+### 6.4 Characters (designs, sizes, states)
+
+| Character | Construction (unit box 100 tall) | States |
+|---|---|---|
+| **Audrey** (always the same girl) | Head: circle r 15 skin at (0,-78). Hair: golden `#E2BD5F` cap (a half disc over the top, with two small side locks and a fringe cut) plus a **ponytail**: a long teardrop from the crown (9,-92) swinging out to (34,-66), tied with a magenta bow of two small triangles. Dress: leaf-green trapezoid (top 26, bottom 44 wide, 40 tall) with a paper-white collar triangle. Arms: tangerine-free skin strips 7 wide, mitten hands r 5. Legs: skin strips 7 wide, shoes ultramarine ovals. A 5- to 6-year-old's proportions (head 1/5 of her height). Props: the big scissors (two vermilion ring handles, steel blades, 38 long). | idle (breathing 1.5 %, 3.2 s, scissors at side), glad (arms up, big smile, hop 8 px), thinking (hand on chin, eyes up-left, head tilt 4 degrees), carry (one arm up holding a piece), cheer (jump, both arms up), snip (scissors open and close once), shy (hands behind her back) |
+| **Quad** | Square 100x100 ultramarine, lemon bow tie, round ink spectacles, arms and legs as strips. | idle, glad, thinking, yawn (O mouth, one arm up) |
+| **Tri** | Isosceles triangle 100 tall, lemon, leans 6 degrees, a tiny ultramarine cap, feet as ovals. | idle, glad, oops (tips 12 degrees then rights itself), talk |
+| **Dot** | Circle r 50 magenta, a tangerine daisy in her hair (six petals), stubby arms, bounces. | idle (bounce 6 px, 1.1 s), glad, sleepy, offer (holds a moon slice) |
+| **Ro** | Rectangle 60x150 tangerine, leaf-green tool belt, a paper-white tape measure; no mouth (drawn as a straight small line), nods. | idle, nod, carry |
+| **Wobble** | The real `wob` shape (orientation 0, scaled to 120 tall), vermilion, jitter doubled; eyes uneven (one r 7, one r 5), a small unsure mouth, cheeks rose at 50 %, wobbles 2 degrees. | peek (only an edge and one eye behind the barrel), shy (eyes down), glad (hop 12 px, white dust), thinking, waiting (leans 8 degrees toward the board, hands folded), mended (arms up) |
+| Festival guests | Simple paper figures in the style of Audrey: a head, hair in the `cast.js` colour and style (`mommy` long, `daddy` short, `mia` long black, `olivia` bun pale blonde, `bella` long chestnut, `hugh` short auburn, `luke` swept dark brown, `tristan` short sandy), dress or trousers in the palette; 70 to 90 units tall (the children are smaller than the grown-ups). They clap (arms move together 3 times). | idle, clap |
+
+**Faces** (all friends): eye white circle r 6, pupil r 3.2 ink, a small white highlight r 1; mouth a 2.5 px ink stroke arc. Glad: wide arc and rose cheek circles at alpha 0.5. Sleepy: two ink arcs for eyes. Blink every 3.5 to 5 s for 120 ms. Pupils follow the active finger gently (max 2 px).
+
+**Sizes.** Audrey is **at least 25 % of the screen height** wherever the board allows: title 30 %, story beats 42 %, place scene 32 %, puzzle landscape 37 % (left column), puzzle portrait 29 %, rest scene 36 %, phone (390x844 portrait) 14 % with the same pose. Friends 18 to 28 %.
+
+### 6.5 Buttons, frames, motion
+
+**Buttons** are cut paper shapes, each role its own shape, never a rounded cream pill. Every button has a Paper rim (3 px), the resting-piece shadow, and a press state (shadow shrinks, shape moves 2 px, a quiet tock). Icon on top, **word under it** (Andika 700, 17 px, or Bowlby One 22 px on the big ones). Minimum 72 px, main actions 84 px.
+
+| Button | Shape and colour | Icon + word |
+|---|---|---|
+| Home | house-shaped pentagon, ultramarine, 84 | white house + **Home** |
+| Begin / Continue / Next | long arrow-tab (rectangle with a pointed end), vermilion, 84 high, 220 to 300 wide | paper arrow + **Begin** / **Continue** / **Next** |
+| New game | rectangle, ultramarine | picture of a folded page + **New game** |
+| Help | circle, lemon | Wobble's face (or Quad's when she waits) + **Help** |
+| Undo | trapezoid, tangerine | curved arrow + **Undo** |
+| Turn | circle, magenta | clockwise arrow + **Turn** |
+| Flip | parallelogram, leaf | double arrow + **Flip** |
+| Fold | square, sky | a page folding + **Fold** |
+| Sound / Voice | small square, sky; a slash across when off (and the word **Off** under it) | speaker / speech bubble + **Sound** / **Voice** |
+| Grown-ups | circle, lemon, 96 | a small grown-up and child + **Grown-ups** |
+| Free play | hexagon, magenta, 96 | scissors + **Free play** |
+| Wall | rectangle, deep magenta, 96 | a mini wall + **Wall** |
+| Stay and look / Next chapter / Free play (rest scene) | three equal 220x120 paper cards with pictures | picture + word |
+| Choice cards | two equal 220x220 cards | picture + word |
+
+Label fit rule (the bible's repeated defect): every label is measured against its button at every viewport in the test (section 9); if it does not fit, the button grows before the type shrinks.
+
+**Motion list** (all with a reduced-motion variant: durations at most 120 ms, no loops, no drift):
+
+| Motion | Duration and easing |
+|---|---|
+| piece lift | 120 ms ease-out |
+| piece drop to flat | 120 ms ease-in with a 1 px settle |
+| proud rock | +-1.2 degrees, 2.4 s sine loop |
+| turn | 200 ms with 6 % overshoot |
+| flip | 260 ms, scaleX 1 to -1 |
+| hop into tray (mend) | 240 ms arc, 18 px high |
+| completion | paste sweep 900 ms; sheet lifts away 700 ms (up 110 %, slight tilt); pieces blink 300 ms |
+| character breathing | 3.2 s sine, 1.5 % |
+| Dot's bounce | 1.1 s, 6 px |
+| wiggle (hint, idle) | 400 ms, +-3 degrees, 2 cycles |
+| paper wipe between scenes | 650 ms: two cut strips (vermilion then ultramarine) slide across with a 120 ms offset, covering then revealing |
+| hint hand | 1.4 s eased path with a 200 ms lift and a 200 ms set-down |
+| scene zoom (wall bay) | 400 ms ease-in-out |
+
+### 6.6 Compositions of every scene (landscape 1024x768 and portrait 768x1024; percentages are of the viewport; "H" is the Home button)
+
+**Title.** *Landscape:* ultramarine sky field; a huge lemon sun with 14 cut rays at (72 %, 22 %), radius 11 %; a leaf-green hill (cut curve) fills the bottom 38 % with a tangerine path; Matisse seaweed forms in magenta and tangerine frame the left and right edges behind the figures; two white cloud forms at (18 %, 8 %) and (88 %, 40 %). **The game name is lettered into the picture** as two lines of bunting: pennants strung between a lamp pole at (6 %, 6 %) and the pole at (94 %, 12 %); the upper string carries S H A P E (five pennants, 72x88 each) across x 8 to 56 %, y 10 to 20 %; the lower string carries F R I E N D S (seven pennants) across x 8 to 62 %, y 25 to 36 %; letters in Bowlby One 52 px paper on pennants of ultramarine, vermilion, lemon, magenta, leaf, tangerine, sky in turn; the sun at 72 % is never covered. Figures on the hill: Audrey at x 30 % (feet at y 87 %, height 30 %, scissors raised), Quad at 46 % (24 %), Tri tipping at 57 % (19 %), Dot at 68 % (17 %), Ro at 84 % (22 %), Wobble peeking from behind a paint barrel at x 9 %, y 82 % (height 13 %). Buttons: bottom row, centre: with no save **Begin** (260x84); with a save **Continue** (260x84, under the word a 17 px line "Chapter 2: Flag Street") and **New game** (200x84); Home top-left (84), Sound and Voice top-right (72 each), Grown-ups bottom-left (96), Free play and Wall bottom-right (96 each; Wall only with a save). *Portrait:* sun at (78 %, 15 %); the two bunting lines span the full width at y 5 to 15 % and 17 to 28 %, pennants sized `min(112, 90 % of width / count)`; hill from 56 %; figures in a row at y 44 to 86 %: Audrey x 33 % (height 26 %), Quad 56 %, Tri 74 %, Dot 87 %, Ro and Wobble hidden behind the foreground form; buttons stacked centre at y 90 to 100 %.
+
+**Story beat** (prologue, finale beats, choices). *Landscape:* the scene's place illustration full bleed; speaker figure large on one side (the speaker's height 44 %, Audrey 42 % when she speaks); a Paper text well (26 px) in the lower third, width 58 %, with the speaker's name tag on its top-left corner; Next arrow-tab 84 px at the bottom-right; the speaker icon (replay) 72 px at the well's right. Nothing covers the faces or the sun/moon. *Portrait:* figure upper half; well in the lower third full width minus 48 px; Next at the bottom-right.
+
+**Place** (chapter hub). *Landscape:* full-bleed place (section 6.7). Four paper **sheets** hang on a washing line across y 22 to 62 %, each 170x170, x at 20, 40, 60, 80 %, tilted by -3, 2, -2, 3 degrees, clothes-peg dots on the line; each shows her finished picture (or plain white paper) and the puzzle number (Bowlby One 22 px) in a corner; the next unsolved sheet breathes gently (1.5 %); she may choose any sheet in any order (Montessori: self-chosen). Audrey stands lower-left (x 14 %, height 32 %); the chapter's friend stands lower-right (height 28 %); Wobble at the doorstep (small, drooped) when she waits. Buttons: Home top-left, **Wall** (small, bottom-right), **Free play** (small), Sound and Voice top-right. *Portrait:* two columns of two sheets (190x190) y 18 to 58 %; figures in the lower third.
+
+**Puzzle.** *Landscape:* left column x 0 to 200 (Home y 16, Undo y 116, Help y 216, Sound y 316, Voice y 400; Audrey at the bottom y 490 to 752, height 262 px, which is 34 %); the board frame x 212 to 812, y 16 to 752, inside it the title tab (Bowlby One 22 px, top, 44 px high) and the stencil sheet (560x640); the tray at x 824 to 1008, y 16 to 640 as a **paper envelope** (a cut paper pocket in tangerine tint with a flap) holding the loose pieces; under the tray the doorstep (a small paper step, y 650 to 752) and the floating tools above the selected piece. The table cloth is the scene's colour field, so loose pieces and Audrey sit on the chapter's place. After completion: Next (84) bottom-right of the board, Another way and Back to the table at the bottom-left of the board. *Portrait:* top bar y 12 to 96 (Home 84 left, title centre, Undo and Help right); board frame y 106 to 676 (720x570, the stencil sheet 680x520 inside); tray y 690 to 1012 (720x322), Audrey in its left 170 px (height 300, 29 %), pieces fill the rest; Sound and Voice sit in the tray header at its right (72 each). *Phone 390x844:* top bar 64 px with 72 px buttons overlapping the safe areas (the title hides), board frame 366x430, tray 366x280, Audrey at the left of the tray 90 px wide; pieces draw at least 28 px on their short side with 64 px hit areas.
+
+**Choice.** *Landscape:* the place illustration blurred by a soft paper veil (a 40 % Paper layer); the friend in question at the left (height 40 %); the question in a text well above; two equal cards side by side at the centre, 220x220 each with 40 px between. *Portrait:* well on top, the cards stacked vertically (220x220), the friend behind them at the left.
+
+**Rest** (chapter end). *Landscape:* the bay just finished at full height in the centre-left (2x2 pictures, each 190 px) on a spotlight of the bay colour; the chapter's friend and Audrey glad at the right; the three equal choice cards in a row at the bottom (220x120 each, y 82 to 98 %). *Portrait:* the bay 540 px wide at the top; figures beside it; cards in a row at the bottom (3x 220 wide, wrapped if needed to 2 + 1).
+
+**Wall.** *Landscape:* the six cells (section 5.1) in the wall frame, each cell 304x300; Audrey small at the lower-left over the frame (height 14 %) to keep the wall visible; Home top-left. *Portrait:* two columns by three rows, each cell 340x300.
+
+**Studio.** *Landscape:* the sheet (4:3 rectangle 600x450) at the centre-left inside the strip frame; left column: tools (Scissors, Shapes, Move, Colour, Layers) as 72 px buttons; right column: the sheets strip (thumbnails 90x68); bottom: colour swatches (8, 56 px with 72 px hit area), Undo, Copy, Bin; Dot peeks from a corner (height 22 %); Home top-left. *Portrait:* the sheet 720x540 on top; the tool row below; colours and sheets in two rows.
+
+**Grown-ups note** (long-press the title for 1.2 s, or the Grown-ups button): a Paper card, 640x560, centred, 24 px text. *Wording (exact):*
+"**What this teaches.** Names and parts of shapes (sides, corners, right angles), turning and flipping, building big shapes from small ones, symmetry, covering a space and counting its area, tiling with no gaps, and fractions of a circle.
+**Something to talk about.** How can you tell a shape will fit before you try it?
+**Away from the screen.** Cut a square of paper along a diagonal. How many different shapes can you make with the two triangles?
+**Credits.** Drawn and coded for Audrey. Fonts: Bowlby One and Andika, SIL Open Font License. {VOICE_CREDIT}"
+(`VOICE_CREDIT` from `src/sound.js` is "The voices are made by a computer (Supertonic 3).") Close button 84 px, Paper, top-right of the card, and tap outside.
+
+**New game dialog:** a Paper card centred, text (26 px), two equal buttons (picture + word), as in section 2.4. It appears once and only if a save exists.
+
+### 6.7 The five places and the wall: backgrounds
+
+| Scene | Field colour | Back forms | Middle forms | Light | Atmosphere |
+|---|---|---|---|---|---|
+| Title | ultramarine `#1F3FBF` | big deep-ultramarine waves along the horizon | magenta seaweed left, tangerine seaweed right, leaf hill | lemon sun with rays | two paper clouds, bunting swaying 1.5 degrees |
+| 1 Cutting Room (dawn) | rose `#F7B8D4` over lemon at the bottom | pale lemon sun half-risen behind rooftops (ultramarine blocks) | the workbench (tangerine), a paint barrel, a window of sky, a paper-cut cat? (no) a vine of leaf forms | the half sun at (80 %, 52 %) | a few cream paper stars fading |
+| 2 Flag Street (noon) | sky `#8FB8FF` | white huge cloud forms | street of vermilion and ultramarine house blocks with magenta doors, bunting of lemon and leaf pennants across | lemon sun at the top centre-left at (30 %, 10 %) | clouds slide at 3 px/s |
+| 3 The Plaza (afternoon) | lemon `#FFD81F` | warm tangerine arches | tiled floor of ultramarine and white diamonds, a fountain of paper waves in sky and white, leaf trees | tangerine low sun at the left, long cut shadows (dark rose) | leaves drift down |
+| 4 Moon Hill (dusk) | deep ultramarine `#0F1F6B` | magenta and vermilion dusk band | a leaf hill, a picnic cloth, Dot's cakes | huge lemon moon at (68 %, 28 %), radius 16 % with a ring of 20 small ticks | first paper stars fade in; a slow shooting paper dot every 40 s |
+| 5 Lantern Night | deep magenta `#7A1250` over deep ultramarine | the dark wall of the bays | paper lanterns of every colour hanging on strings, each glowing (a lighter disc under a paper shade) | a lemon moon quarter at (14 %, 12 %) | lantern light flickers (alpha 0.04) |
+| Wall | deep ultramarine | the wall cells | frame strips | a soft light from the top-left | none |
+| Studio | sky | white sheet | strip frame | a gentle lamp from the top-left | none |
+
+### 6.8 The icon and the hub tile
+
+**App icon (512x512, `scripts/make-icons.mjs` must draw this and nothing of the old wooden style):** ultramarine `#1F3FBF` square; a lemon circle (sun) r 92 at (360, 150); a magenta right triangle with vertices (60, 440), (200, 300), (200, 440); a leaf-green rectangle (300, 330) to (460, 440) tilted 0; Wobble large and centred, vermilion (the `wob` pentagon scaled so its width is 250, placed at centre (230, 270)) with a paper-white 8 px rim and two eyes (white r 22, ink r 11, the left a little larger) and a small mouth; a drop shadow of the shapes offset (8, 14) in deep ultramarine at alpha 0.35. Maskable version: the same inside the central 80 %, background filled to the edges. `favicon.svg`: the same simplified to five shapes. `public/apple-touch-icon.png` regenerated at 180x180.
+
+**Hub tile `meta.icon`** (160x150 SVG, no external refs): paper-white ground rounded off not at all; deep ultramarine rectangle (0,0,160,150); lemon circle (118, 36) r 22; leaf-green rectangle (14, 104, 70, 34); vermilion Wobble at the centre (`points="52,58 100,40 128,84 96,116 40,100"`) with a white 3 px stroke and two eyes (cx 70 and 90, cy 76, r 5 white with r 2.4 ink); magenta triangle (110, 138, 142, 138, 142, 106). `meta.hue` becomes `#1F3FBF`, `meta.name` stays `Shape Friends` (the bible says the tile name in the brief; use "Shapes" no more).
+
+**Manifest and metadata:** `theme_color` and `<meta name="theme-color">` `#1F3FBF`; `background_color` `#1F3FBF`; the inline `html, body { background }` in `index.html` `#1F3FBF`; `short_name` "Shape Friends"; `description` "Cut-paper shapes, a festival wall and a lopsided friend. A calm picture game for one child and one grown-up."; README rewritten (what it is, how to play, `npm run dev`, `npm test`, `npm run build`, `node docs/design/verify.mjs`).
