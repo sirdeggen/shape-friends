@@ -47,7 +47,7 @@ I played the live build (1024x768 and 768x1024) and read all of `src/games/shape
 
 | Who | What they are | Colour | Voice (`who` in `speak`) | Character |
 |---|---|---|---|---|
-| **Audrey** | The player. Golden blonde ponytail (#E2BD5F), about five, the paper-cutter's helper, holds the big scissors. | pinafore leaf green over a blue long-sleeved top, navy leggings | `audrey` | Curious, brave, kind. Rarely speaks. |
+| **Audrey** | The player. Golden blonde ponytail (cast.js `#E2BD5F`, drawn in this game as a clearer gold, `#EFC942`), about five, the paper-cutter's helper, holds the big scissors. | pinafore leaf green over a blue long-sleeved top, navy leggings | `audrey` | Curious, brave, kind. Rarely speaks. |
 | **Quad** | A square. Tall, kind, a lemon bow tie, wears small round glasses. Runs the town's picture. | ultramarine | `daddy` (M4) | Calm, plain-spoken, gently funny. |
 | **Tri** | A triangle. Quick, jokes, tips over when excited. | lemon | `hugh` (M1) | Impatient but warm. |
 | **Dot** | A circle. Bouncy, bakes the moon cakes. | magenta | `mia` (F5) | Cheerful, curious. |
@@ -293,7 +293,7 @@ After the finale lines, the screen holds on the lit wall for as long as she wish
 
 Everything is cut from the **paper lattice**: a square grid whose cells are cut by both diagonals into four *chips* (N, E, S, W). A shape is a set of chips. That is why a square, a half-square triangle, a parallelogram, a trapezoid and a tangram all share one grid, why pieces turn in quarter-turns and flip exactly, and why every puzzle is solvable and countable by `solve()`. One cell is the unit of area (a half-square triangle is half a cell). The wheel puzzles (ch 4) use a second, circular lattice: 12 sectors, one or two rings.
 
-The picture sits in a **white sheet of paper with a hole cut out of it** (the *stencil*). The hole's bottom is a dark ultramarine base (#0F1F6B) with a faint pencil grid of the cells. Pieces are loose painted paper.
+The picture sits in a **white sheet of paper with a hole cut out of it** (the *stencil*). The hole's bottom is a flat mid-tone ultramarine (`#34489F`) with a soft inner shadow under its top-left lip and a faint pencil grid of the cells (Appendix B 50). Pieces are loose painted paper.
 
 ### 3.2 Gestures (all with pointer events; one code path)
 
@@ -476,7 +476,7 @@ The whole game looks like cut paper lit from the top left: **flat painted shapes
 |---|---|---|
 | Paper | `#FBF8F0` | sheets, text cards, rims |
 | Ultramarine | `#1F3FBF` | Quad, squares, primary scene blue, Home button |
-| Deep ultramarine (night) | `#0F1F6B` | hole base, night sky, shadows tint |
+| Deep ultramarine (night) | `#0F1F6B` | night sky, shadows tint (the hole's base is the lighter `#34489F`) |
 | Vermilion | `#E8391D` | Wobble, primary buttons (Begin, Next), Wobble's frame |
 | Lemon | `#FFD81F` | Tri, sun and moon, Help button, bow tie |
 | Magenta | `#E0218A` | Dot, parallelograms, ch 5 accents |
@@ -487,7 +487,7 @@ The whole game looks like cut paper lit from the top left: **flat painted shapes
 | Rose | `#F7B8D4` | diamonds, cheeks (at 50 %), dawn |
 | Ink | `#1B1B2A` | eyes, mouths, small marks, text on light |
 | Skin | `#F2D0B1` | all people (src/cast.js `SKIN`) |
-| Audrey's hair | `#E2BD5F` | golden blonde (src/cast.js) |
+| Audrey's hair | `#E2BD5F` | golden blonde (src/cast.js; this game mixes it toward lemon for its gouache) |
 | Steel | `#D9DEE8` | scissor blades |
 
 Piece colour by **shape kind** (fixed, so a shape is always the same colour): `sq` ultramarine; `rect2`, `rect3`, `bar` tangerine; `tri`, `tri2`, `tri3` lemon; `para`, `para2` magenta; `trap`, `trap2` leaf green; `house`, `hex`, `arrow` sky; `diamond` rose; `ell`, `ess`, `tee` deep ultramarine `#2A3A9A` lightened by the grain; `wob` vermilion (only Wobble is vermilion among pieces). Wheel wedges by fraction: half ultramarine, third leaf, quarter lemon, sixth magenta, twelfth vermilion, tall pieces tangerine. Text on lemon, sky and rose is ink; text on every other colour is paper.
@@ -600,12 +600,7 @@ Label fit rule (the bible's repeated defect): every label is measured against it
 
 **Studio.** *Landscape:* the sheet (4:3 rectangle 600x450) at the centre-left inside the strip frame; left column: tools (Scissors, Shapes, Move, Colour, Layers) as 72 px buttons; right column: the sheets strip (thumbnails 90x68); bottom: colour swatches (8, 56 px with 72 px hit area), Undo, Copy, Bin; Dot peeks from a corner (height 22 %); Home top-left. *Portrait:* the sheet 720x540 on top; the tool row below; colours and sheets in two rows.
 
-**Grown-ups note** (long-press the title for 1.2 s, or the Grown-ups button): a Paper card, 640x560, centred, 24 px text. *Wording (exact):*
-"**What this teaches.** Names and parts of shapes (sides, corners, right angles), turning and flipping, building big shapes from small ones, symmetry, covering a space and counting its area, tiling with no gaps, and fractions of a circle.
-**Something to talk about.** How can you tell a shape will fit before you try it?
-**Away from the screen.** Cut a square of paper along a diagonal. How many different shapes can you make with the two triangles?
-**Credits.** Drawn and coded for Audrey. Fonts: Bowlby One and Andika, SIL Open Font License. {VOICE_CREDIT}"
-(`VOICE_CREDIT` from `src/sound.js` is "The voices are made by a computer (Supertonic 3).") Close button 84 px, Paper, top-right of the card, and tap outside.
+**Grown-ups note** (long-press the title for 1.2 s, or the Grown-ups button): a Paper card in the strip frame, four short labelled strips of paper (two by two on a tablet, in a column on a phone), as tall as its text and never taller than 80 % of the screen, so it stops above the title's buttons. *Wording (exact):* **What this teaches.** Shape names and parts, turning and flipping, symmetry, area, tiling and fractions of a circle. **Something to talk about.** How can you tell a shape will fit before you try it? **Away from the screen.** Cut a square along a diagonal. How many shapes can two triangles make? **Credits.** Drawn and coded for Audrey. Fonts: Bowlby One and Andika (SIL Open Font License). The voices are made by a computer (Supertonic 3). Close button 84 px, top-right of the card, and tap outside.
 
 **New game dialog:** a Paper card centred, text (26 px), two equal buttons (picture + word), as in section 2.4. It appears once and only if a save exists.
 
@@ -618,8 +613,8 @@ Label fit rule (the bible's repeated defect): every label is measured against it
 | 2 Flag Street (noon) | sky `#8FB8FF` | white huge cloud forms | street of vermilion and ultramarine house blocks with magenta doors, bunting of lemon and leaf pennants across | lemon sun at the top centre-left at (30 %, 10 %) | clouds slide at 3 px/s |
 | 3 The Plaza (afternoon) | lemon `#FFD81F` | warm tangerine arches | tiled floor of ultramarine and white diamonds, a fountain of paper waves in sky and white, leaf trees | tangerine low sun at the left, long cut shadows (dark rose) | leaves drift down |
 | 4 Moon Hill (dusk) | deep ultramarine `#0F1F6B` | magenta and vermilion dusk band | a leaf hill, a picnic cloth, Dot's cakes | huge lemon moon at (68 %, 28 %), radius 16 % with a ring of 20 small ticks | first paper stars fade in; a slow shooting paper dot every 40 s |
-| 5 Lantern Night | deep magenta `#7A1250` over deep ultramarine | the dark wall of the bays | flat cut-paper lanterns of every colour on strings (each a paper shade over a flat lighter disc, no gradient glow) | a lemon moon quarter at (14 %, 12 %) | lanterns sway 1.5 degrees |
-| Wall | deep ultramarine | the wall cells | frame strips | a soft light from the top-left | none |
+| 5 Lantern Night | a clear violet (magenta mixed with ultramarine) over a darker violet floor | the bays of the wall, each lit by a warm glow and holding the pictures she has solved (behind a puzzle, two big lanterns instead) | flat cut-paper lanterns of every colour on strings (each a paper shade over a flat lighter disc, no gradient glow) | a lemon moon quarter at (14 %, 12 %) | lanterns sway 1.5 degrees |
+| Wall | white plaster (paper with a touch of lemon) | the wall cells in their frame, big cut-out leaves and algae in green, magenta, ultramarine and vermilion at the edges, festival bunting above in landscape, a tangerine floor | frame strips | a soft light from the top-left | none |
 | Studio | sky | white sheet | strip frame | a gentle lamp from the top-left | none |
 
 ### 6.8 The icon and the hub tile
@@ -999,7 +994,7 @@ Building the game from this file showed a few flaws in the plan. Each is fixed i
 7. **Save size.** Section 8 said a payload over 200 KB keeps only `v`, `chapter`, `solved` and `settings`. That would throw away a child's studio sheets after her own legal use. The sanitiser now drops the oldest studio sheets until the payload is under 200 KB, and falls back to the short form only if it is still too big.
 8. **Pieces shown from the back.** A flipped piece (orientation 4 to 7) is shown pale with paste streaks while it is loose, and face-up once it is flat in the hole. This keeps the finished picture in the colour of each shape.
 9. **Wheel pieces.** Slices keep upright fraction tags (1/2 1/3 1/4 1/6 1/12 5/12, all written the same way in the display font, so no glyph is thinner than another) laid over the paper, counter-turned so they always read the right way up. A slice in the tray stands with its middle line pointing up.
-10. **Studio labels.** The shape drawer's labels are short ("long rect", "big tri") so that each fits its button at 15 px; the full name and its line are spoken when the shape is added. The Scissors button reads "Cut" in the tool column.
+10. **Studio labels.** (Changed in round 3, note 49: the drawer now uses the full true names, on two lines where they are long, at 15 px.) The full name and its line are spoken when the shape is added. The Scissors button reads "Cut" in the tool column.
 11. **The doorstep in portrait** is a small paper step at the right end of the tray's top edge, not beside the tray.
 12. **Counting in 3.1.** After 3.1 is solved, tapping a tile counts the squares it covers out loud and puts a number badge on it (section 5.3); the final line then says how big the garden is.
 13. **Continue only returns to the story.** Section 8 let `where` hold `wall` and `studio`. A shape cut in Free play before Begin then hid Begin, and Continue led back to the studio for ever. Now `where` records only a puzzle, a place or a rest scene; the wall and the studio are side trips and never decide where Continue goes (`continueTarget`, tested).
@@ -1029,12 +1024,12 @@ Building the game from this file showed a few flaws in the plan. Each is fixed i
 34. **Wheel slices have faces** (`wedgeFace`, asleep in the tray, open in the window, glad when done), kept upright by the same counter-turn as the fraction tag. The fraction (½, ⅓, 5/12) is on a small paper tag at the rim of its slice, not across the paper. The tray of a wheel puzzle is 70 px wider so that its slices are bigger.
 35. **The puzzle screen's paper**: the sheet is printed with pale cut-paper shapes in the chapter's colours, so the margins around the hole are not bare; the tray is a pale pocket with one cut strip under each row of pieces; tray pieces grow up to the size of the board's pieces; the portrait tray starts where Audrey's box ends.
 36. **The wall grows with her.** Only the bays of chapters she has reached hang on it (larger, because there are fewer), with the niche; there are no blank bays. In landscape the frame sits to the right and Audrey stands in the left margin; in portrait she stands below it; on a phone the frame is high and she stands under it.
-37. **The finale beats** hang the wall above a floor of their own (`extraBottom`) where the people stand and the line is read, so nothing covers Wobble's niche. In landscape the speaker stands left of the line and the guests right of it; on a tablet in portrait the speaker stands beside the line and the guests along the bottom; on a phone the line is full width and the speaker and guests stand left of Next. The End banner sits between Home and the toggles at every width. A single quiet line ("That one is not the right shape.") is said once if another shape rests in the niche (the only picture with the `whole` rule).
+37. **The finale beats** hang the wall above a floor of their own (`extraBottom`) where the people stand and the line is read, so nothing covers Wobble's niche. In landscape the speaker stands left of the line and the guests right of it; on a tablet in portrait the speaker stands beside the line and the guests along the bottom; on a phone the line is full width and the speaker and guests stand left of Next. The End banner sits between Home and the toggles at every width. A single quiet line ("That one has its own place. Who fits this gap?") is said once if another shape rests in the niche (the only picture with the `whole` rule).
 38. **Free play** has the paper colours as a drawer of pots in the right column, a larger sheet and a larger Dot; Turn and Flip are 10 px apart; Home is clear of the frame in portrait. Sheets are shown a page at a time (up to 36).
 39. **Cards** use the board's strip frame, are as tall as their text (the grown-ups note and the picture dialogs are measured first), and the two New game pictures differ (an empty folded wall, a full wall).
 40. **Wording.** "On the kerb" became "At the side"; a parallelogram's sides are parallel ("they never meet"); the diamond is "a square turned onto its corner. Same shape."; 4.4 adds "Each ring is cut in twelve."
 41. **Small motion.** A landing piece presses down (140 ms swell and a dropping shadow). The title's bunting is a layer of its own and sways half a degree. Fold in the mirror puzzles is blue and shows its print for three seconds the first time.
-42. **Not done, with reasons.** (a) The clouds do not drift: they are part of one painted background, and splitting each into its own layer was not worth the frames it costs (only the bunting sways). (b) Sound and Voice were not merged into one Settings button: both are 64 px targets with words, and one tap is simpler for her than two. (c) The tools were not moved under the board; the left column stays, now on a strip of paper of its own so no button lies over the scenery. (d) The title shows her growth only in Wobble's face (unsure, shy, glad) and not as a small mural: there is no spare room for a framed mural on the hill at 390 px. (e) The picture fills the sheet as far as the frame allows (a 0.32 cell margin, cells up to 128 px) but a wide board in a tall sheet still has paper above and below it; that paper is printed with the chapter's pale shapes.
+42. **Not done, with reasons.** (a) The clouds do not drift: they are part of one painted background, and splitting each into its own layer was not worth the frames it costs (only the bunting sways). (b) Sound and Voice were not merged into one Settings button: both are 64 px targets with words, and one tap is simpler for her than two. (c) The tools were not moved under the board; the left column stays (in round 3 the strip of paper behind them went: the buttons are loose cut paper on the scenery). (d) The title shows her growth only in Wobble's face (unsure, shy, glad) and not as a small mural: there is no spare room for a framed mural on the hill at 390 px. (e) The picture fills the sheet as far as the frame allows (a 0.32 cell margin, cells up to 128 px) but a wide board in a tall sheet still has paper above and below it; that paper is printed with the chapter's pale shapes.
 
 Measured, not guessed: every label was measured against its button at 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844 (a script visits every scene), as were the text wells, the controls' sizes, overlaps and the page's scroll extent.
 

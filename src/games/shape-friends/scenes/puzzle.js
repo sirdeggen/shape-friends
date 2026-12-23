@@ -390,6 +390,8 @@ export function enter(app, params) {
         v.lab = document.createElement('div');
         v.lab.className = 'sf-wlabel';
         v.lab.textContent = sp.word;
+        v.lab.dataset.full = sp.word;
+        v.lab.dataset.short = sp.word.split(' ')[0];
         // the fraction is on a small paper tag at the outer edge of its slice, clear of the face
         v.lab.style.fontSize = `${Math.max(15, Math.min(R * 0.085, p.len === 1 ? R * 0.06 : R * 0.085))}px`;
         // a wide slice in the inner ring keeps its tag toward one end of its rim, clear of its face
@@ -422,7 +424,18 @@ export function enter(app, params) {
     const tx = wheel ? v.cx - v.ax : v.cx - v.w / 2;
     const ty = wheel ? v.cy - v.ay : v.cy - v.h / 2;
     v.el.style.transform = `translate(${tx}px, ${ty}px) rotate(${v.rot}deg) scale(${v.sc})`;
-    if (v.lab) v.lab.style.transform = `translate(-50%, -50%) rotate(${-v.rot}deg)`;
+    if (v.lab) {
+      // the tag never shrinks with a slice resting small in the tray: it is counter-scaled to stay at least 15 px on the screen, and in the tray it
+      // says only the fraction (the ring is named once the slice is in the window)
+      const small = v.sc < 0.8;
+      const txt = small ? v.lab.dataset.short : v.lab.dataset.full;
+      if (v.lab.textContent !== txt) v.lab.textContent = txt;
+      const fs = parseFloat(v.lab.style.fontSize) || 15;
+      const k = Math.max(1, 15.3 / (fs * v.sc));
+      // two thin slices of one kind stand side by side in the tray: the second one's tag sits lower, so the two never touch
+      const twin = small && v.p.len === 1 ? dealt.pieces.filter((q) => q.k === v.p.k).findIndex((q) => q.uid === v.p.uid) % 2 : 0;
+      v.lab.style.transform = `translate(-50%, calc(-50% + ${twin ? 30 : 0}px)) rotate(${-v.rot}deg) scale(${k})`;
+    }
     if (v.fc) v.fc.style.transform = `translate(-50%, -50%) rotate(${-v.rot}deg)`;
   }
 
@@ -823,6 +836,7 @@ export function enter(app, params) {
       // a piece left under a button could not be picked up again: it goes back to its place in the tray instead
       if (underControl(p)) {
         E.toTray(state, p.uid);
+        state.undo.pop(); // this bounce is part of the drop: one Undo takes back the whole drop, and never leaves the piece under the button
         result = 'tray';
       }
     }
