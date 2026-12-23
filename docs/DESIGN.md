@@ -47,7 +47,7 @@ I played the live build (1024x768 and 768x1024) and read all of `src/games/shape
 
 | Who | What they are | Colour | Voice (`who` in `speak`) | Character |
 |---|---|---|---|---|
-| **Audrey** | The player. Golden blonde ponytail (#E2BD5F), about five, the paper-cutter's helper, holds the big scissors. | dress leaf green | `audrey` | Curious, brave, kind. Rarely speaks. |
+| **Audrey** | The player. Golden blonde ponytail (#E2BD5F), about five, the paper-cutter's helper, holds the big scissors. | pinafore leaf green over a blue long-sleeved top, navy leggings | `audrey` | Curious, brave, kind. Rarely speaks. |
 | **Quad** | A square. Tall, kind, a lemon bow tie, wears small round glasses. Runs the town's picture. | ultramarine | `daddy` (M4) | Calm, plain-spoken, gently funny. |
 | **Tri** | A triangle. Quick, jokes, tips over when excited. | lemon | `hugh` (M1) | Impatient but warm. |
 | **Dot** | A circle. Bouncy, bakes the moon cakes. | magenta | `mia` (F5) | Cheerful, curious. |
@@ -115,9 +115,9 @@ Rules: every line is at most 12 words; one idea a line. Each line is spoken (`vo
 | square | Square. Four equal sides and four right angles. |
 | rectangle, long rectangle, long bar | Rectangle. Four sides, four right angles. |
 | small / middle / big triangle | Triangle. Three sides and three corners. |
-| parallelogram, long parallelogram | Parallelogram. Opposite sides run side by side. |
-| trapezoid, long trapezoid | Trapezoid. Four sides, one pair side by side. |
-| diamond (Studio only) | Diamond. A square standing on its corner. |
+| parallelogram, long parallelogram | Parallelogram. Opposite sides are parallel: they never meet. |
+| trapezoid, long trapezoid | Trapezoid. Four sides, and one pair of parallel sides. |
+| diamond (Studio only) | Diamond. A square turned onto its corner. Same shape. |
 | pentagon | Pentagon. Five sides. |
 | hexagon | Hexagon. Six sides. |
 | L shape | L shape. Six sides, and one corner points in. |
@@ -249,7 +249,7 @@ If Wobble is still waiting at the doorstep when the finale starts, the finale op
 
 | where | who | text |
 |---|---|---|
-| New game dialog | (n) | Start a new story? Your wall will be put away. |
+| New game dialog | (n) | Start a new story? The wall is put away. Your cut-outs stay. |
 | New game, buttons | | picture of the wall folded away + word **Start new**; picture of the wall + word **Keep mine** |
 | Natural pause (once, after about three chapters in a sitting) | Quad | I am yawning. Shall we have supper and rest? |
 | Pause, buttons | | **Supper time** (goes to title), **A little more** |
@@ -351,6 +351,8 @@ Hints never cost anything and never change the score because there is none. Each
 
 Rungs: **1 Look here**: the target region pulses in the hole (a soft lemon edge breathing for 3 s) and Wobble says "Look at this part." **2 A partial step**: the piece that goes there wiggles in the tray and, if it needs turning or flipping, its turn / flip tool pulses; Wobble says "This one goes there." **3 Show me**: a paper hand (cut-out mitten, not a fingertip emoji) carries that piece to the right place in the right orientation over 1.4 s and lets go; the piece becomes flat; Wobble says "Let me show you." For a lift target the rungs are: the piece pulses; Wobble says "Try this one somewhere else."; the hand lifts it back to the tray (rung 3).
 
+**A friend on the doorstep:** Help prefers a piece she can place; when only the friend is left, the rungs are 1 "Someone is waiting on the step." (the doorstep glows), 2 "Tap them, and ask them in.", 3 the friend is asked in for her.
+
 **Idle:** after 25 s without input in a puzzle, Wobble wiggles once (400 ms) and glances at the board. At most twice per puzzle, no voice, and never again until the next puzzle. (If Wobble waits at the doorstep, Quad's face is the help button and Quad does the wiggle.)
 
 ### 3.8 Piece faces, names and accessibility
@@ -432,11 +434,11 @@ Each puzzle's picture is the union of its stored solution; the colours are fixed
 
 ### 5.1 The Festival Wall
 
-The wall is the picture that she builds with every solved picture. It has **six cells**: five **bays** (one per chapter, each holding the four pictures of that chapter in a 2x2 block) and one **niche** in the centre that stays empty until the finale. Her own solution of each puzzle is drawn on the wall exactly as she placed it (the pieces with their real colours, orientations and positions), not the stored solution. If a puzzle has several solutions, the one she last completed is shown.
+The wall is the picture that she builds with every solved picture. It has up to **six cells**: five **bays** (one per chapter, each holding the four pictures of that chapter in a 2x2 block) and one **niche** in the centre that stays empty until the finale. Her own solution of each puzzle is drawn on the wall exactly as she placed it (the pieces with their real colours, orientations and positions), not the stored solution. If a puzzle has several solutions, the one she last completed is shown.
 
 - **Landscape (1024x768):** three columns by two rows. Top: bay 1, bay 2, bay 3. Bottom: bay 4, the niche, bay 5. The wall frame is two layered cut strips (lemon outer, ultramarine inner, corner triangles in magenta) 28 px wide.
 - **Portrait (768x1024):** two columns by three rows: bay 1, bay 2 / bay 3, bay 4 / bay 5, niche.
-- Each bay's cell is a coloured paper field (ch1 lemon, ch2 sky, ch3 leaf, ch4 deep ultramarine, ch5 magenta-deep #7A1250). Unsolved panels are plain white sheets with a faint pencil crease and nothing else (no silhouette, no lock, no number).
+- Each bay's cell is a coloured paper field (ch1 lemon, ch2 sky, ch3 leaf, ch4 deep ultramarine, ch5 magenta-deep #7A1250). Unsolved panels are plain white sheets with a faint pencil crease and nothing else (no silhouette, no lock, no number). Only the bays of chapters she has reached are drawn (plus the niche), larger as there are fewer, so the wall grows with her; no blank bays (see Appendix B, item 36).
 - **Visiting.** Tapping a bay zooms it (400 ms) to full screen at 2x2 large panels. Tapping a panel opens a sheet with the picture, its name tag, **Look**, **Another way** (replays that puzzle with a fresh tray; the old solution stays until she finishes the new one) and **Back**. Home is always top-left.
 - **Where she can visit:** from the title (**Continue** goes to the last place she was; a small **Wall** button beside it goes straight to the wall), from every rest scene (**Stay and look**), and from the chapter place scene (a small **Wall** button).
 - **The niche** is a stencil of Wobble: `wob` orientation 5 (rows `6F / F9 / 9.`), drawn as a dark hole in the centre cell with a faint dashed outline and nothing else until the finale. After the finale it holds Wobble's paper, face open, smiling, and glows warm.
@@ -527,7 +529,7 @@ All art is made by one small module `art/paper.js`. Never CSS filters on large a
 
 | Character | Construction (unit box 100 tall) | States |
 |---|---|---|
-| **Audrey** (always the same girl) | Head: circle r 15 skin at (0,-78). Hair: golden `#E2BD5F` cap (a half disc over the top, with two small side locks and a fringe cut) plus a **ponytail**: a long teardrop from the crown (9,-92) swinging out to (34,-66), tied with a magenta bow of two small triangles. Dress: leaf-green trapezoid (top 26, bottom 44 wide, 40 tall) with a paper-white collar triangle. Arms: tangerine-free skin strips 7 wide, mitten hands r 5. Legs: skin strips 7 wide, shoes ultramarine ovals. A 5- to 6-year-old's proportions (head 1/5 of her height). Props: the big scissors (two vermilion ring handles, steel blades, 38 long). | idle (breathing 1.5 %, 3.2 s, scissors at side), glad (arms up, big smile, hop 8 px), thinking (hand on chin, eyes up-left, head tilt 4 degrees), carry (one arm up holding a piece), cheer (jump, both arms up), snip (scissors open and close once), shy (hands behind her back) |
+| **Audrey** (always the same girl) | **Clothes (binding, see Appendix B 30): a blue long-sleeved top with white cuffs, a leaf-green pinafore to the knee with a magenta hem, navy leggings, red shoes; no bare arms or legs.**  Head: circle r 15 skin at (0,-78). Hair: golden `#E2BD5F` cap (a half disc over the top, with two small side locks and a fringe cut) plus a **ponytail**: a long teardrop from the crown (9,-92) swinging out to (34,-66), tied with a magenta bow of two small triangles. Dress: leaf-green trapezoid (top 26, bottom 44 wide, 40 tall) with a paper-white collar triangle. Arms: tangerine-free skin strips 7 wide, mitten hands r 5. Legs: skin strips 7 wide, shoes ultramarine ovals. A 5- to 6-year-old's proportions (head 1/5 of her height). Props: the big scissors (two vermilion ring handles, steel blades, 38 long). | idle (breathing 1.5 %, 3.2 s, scissors at side), glad (arms up, big smile, hop 8 px), thinking (hand on chin, eyes up-left, head tilt 4 degrees), carry (one arm up holding a piece), cheer (jump, both arms up), snip (scissors open and close once), shy (hands behind her back) |
 | **Quad** | Square 100x100 ultramarine, lemon bow tie, round ink spectacles, arms and legs as strips. | idle, glad, thinking, yawn (O mouth, one arm up) |
 | **Tri** | Isosceles triangle 100 tall, lemon, leans 6 degrees, a tiny ultramarine cap, feet as ovals. | idle, glad, oops (tips 12 degrees then rights itself), talk |
 | **Dot** | Circle r 50 magenta, a tangerine daisy in her hair (six petals), stubby arms, bounces. | idle (bounce 6 px, 1.1 s), glad, sleepy, offer (holds a moon slice) |
@@ -553,7 +555,7 @@ All art is made by one small module `art/paper.js`. Never CSS filters on large a
 | Turn | circle, magenta | clockwise arrow + **Turn** |
 | Flip | parallelogram, leaf | double arrow + **Flip** |
 | Fold | square, sky | a page folding + **Fold** |
-| Sound / Voice | small square, sky; a slash across when off (and the word **Off** under it) | speaker / speech bubble + **Sound** / **Voice** |
+| Sound / Voice | small square, sky; a slash across and paler paper when off (the word stays **Sound** / **Voice**, never "Off") | speaker / speech bubble + **Sound** / **Voice** |
 | Grown-ups | circle, lemon, 96 | a small grown-up and child + **Grown-ups** |
 | Free play | hexagon, magenta, 96 | scissors + **Free play** |
 | Wall | rectangle, deep magenta, 96 | a mini wall + **Wall** |
