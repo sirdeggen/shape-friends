@@ -18,6 +18,7 @@ export function chapterLabel(d) {
  */
 export function continueTarget(d) {
   const w = d.where || {};
+  if (d.finale && d.beats.includes('P')) return ['wall', {}];
   if (w.scene === 'puzzle' && w.puzzle) return ['puzzle', { id: w.puzzle }];
   if (w.scene === 'rest') return ['rest', { chapter: w.chapter || d.chapter }];
   if (d.welcomeBack || !d.beats.includes('P')) return ['story', { key: 'P', then: ['place', { chapter: 1 }], welcome: d.welcomeBack }];

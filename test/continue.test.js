@@ -13,7 +13,7 @@ test('Continue returns to a puzzle, a rest or a place of the story', () => {
 test('a wall or studio visit never traps her away from the story', () => {
   // she cut one shape in Free play before Begin: Continue still starts the prologue
   const cut = sanitize({ v: 2, where: { scene: 'studio', chapter: 1 }, studio: [{ id: 'a', shapes: [{ poly: [[0, 0], [10, 0], [5, 9]], c: 'lemon', x: 1, y: 1, rot: 0, flip: false, s: 1 }] }] });
-  assert.equal(hasSave(cut), true);
+  assert.equal(hasSave(cut), false); // the title shows Begin, and her sheets stay
   const t = continueTarget(cut);
   assert.equal(t[0], 'story');
   assert.equal(t[1].key, 'P');

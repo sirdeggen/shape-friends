@@ -110,11 +110,21 @@ test('the store writes at once, flushes later writes and resets to a clean save'
   store.flush();
   assert.equal(JSON.parse(m.peek()).studio.length, 1);
   store.change((d) => { d.settings.sound = false; });
+  store.change((d) => { d.chapter = 3; d.solved['1.1'] = { p: [], ways: 1 }; });
   store.reset();
-  assert.equal(m.peek(), null);
   assert.equal(store.data.settings.sound, false);
   assert.equal(store.has(), false);
   assert.equal(store.data.chapter, 1);
+  assert.deepEqual(store.data.solved, {});
+  // New game never deletes her Free play sheets
+  assert.equal(store.data.studio.length, 1);
+  assert.equal(JSON.parse(m.peek()).studio.length, 1);
+});
+
+test('a save which holds only Free play sheets is not a story save', () => {
+  const only = sanitize({ v: 2, studio: [{ id: 'a', shapes: [{ poly: [[0, 0], [10, 0], [5, 9]], c: 'lemon', x: 1, y: 1, rot: 0, flip: false, s: 1 }] }] });
+  assert.equal(only.studio.length, 1);
+  assert.equal(hasSave(only), false);
 });
 
 test('the key is a string literal in save.js', () => {

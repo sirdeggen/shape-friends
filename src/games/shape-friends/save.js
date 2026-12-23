@@ -154,7 +154,7 @@ export function loadSave(storage = globalThis.localStorage) {
 }
 
 export function hasSave(d) {
-  return d.chapter > 1 || Object.keys(d.solved).length > 0 || d.beats.length > 0 || d.current !== null || d.welcomeBack === true || d.studio.length > 0;
+  return d.chapter > 1 || Object.keys(d.solved).length > 0 || d.beats.length > 0 || d.current !== null || d.welcomeBack === true;
 }
 
 /**
@@ -193,13 +193,13 @@ export function createStore(storage = globalThis.localStorage) {
       if (timer) clearTimeout(timer);
       if (dirty || timer) write();
     },
-    /** New game: a fresh save that keeps only the settings. */
+    /** New game: a fresh story that keeps the settings and her Free play sheets (a picture is never lost). */
     reset() {
-      const settings = data.settings;
-      data = { ...defaultSave(), settings };
+      const { settings, studio } = data;
+      data = { ...defaultSave(), settings, studio };
       if (timer) clearTimeout(timer);
       try {
-        if (storage) storage.removeItem(KEY);
+        if (storage) storage.setItem(KEY, JSON.stringify(data));
       } catch {
         // storage may be blocked
       }

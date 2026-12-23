@@ -65,7 +65,7 @@ export const LINES = {
   F7: L('audrey', 'Look what we made together.'),
   F_MEND: L('audrey', 'Wobble, will you come to the wall?'),
 
-  NEW_Q: L('narrator', 'Start a new story? Your wall will be put away.'),
+  NEW_Q: L('narrator', 'Start a new story? Your wall will be put away. Your cut-outs stay.'),
   PAUSE: L('quad', 'I am yawning. Shall we have supper and rest?'),
   HINT1: L('wobble', 'Look at this part.'),
   HINT2: L('wobble', 'This one goes there.'),
