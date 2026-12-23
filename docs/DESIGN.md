@@ -1009,5 +1009,8 @@ Building the game from this file showed a few flaws in the plan. Each is fixed i
 19. **The doorstep in portrait** keeps a corner of the tray (the pieces make room for it while a friend waits), because the 104 px well above the tray would otherwise hide it.
 20. **The rest scene in portrait** puts the bay at the top, Audrey beside the text at 27 % of the screen height (the spec's 25 % rule) and the friend next to her; on a phone the figures stand beside the bay.
 21. **Same-place trips are one trip.** `app.go` ignores a second request for the place it is already heading to, so a double tap on the last Next cannot replace the screen under the following tap.
+22. **Continue replays a chapter's arrival** (its beats, and the chapter 2 choice) if a reload cut them short; otherwise Wobble's choice could be skipped for good.
+23. **The place scene's first line sits at the top** and steps aside once it is said, so it covers neither Audrey nor a friend. The yawning pause line is Quad's, so Quad stands there when it plays, whoever the chapter's friend is.
+24. **`src/kit/motion.js` and `src/kit/touch.js` are deleted** with their tests: the new game uses CSS and the Web Animations API for motion and `press.js` for taps, so nothing imports them (section 1 said to keep them).
 
 Measured, not guessed: every label was measured against its button at 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844 (a script visits every scene), as were the text wells, the controls' sizes, overlaps and the page's scroll extent.
