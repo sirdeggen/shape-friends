@@ -245,8 +245,8 @@ function drawAudrey(pen, o) {
 // ---- the friends ----
 function drawQuad(pen, o) {
   const pose = o.pose || 'idle';
-  const arms = { idle: [[18, 8], [18, 8]], glad: [[148, 170], [150, 170]], thinking: [[16, 6], [40, -150]], yawn: [[16, 6], [150, 172]] }[pose] || [[18, 8], [18, 8]];
-  const mood = { idle: 'idle', glad: 'glad', thinking: 'thinking', yawn: 'yawn' }[pose] || 'idle';
+  const arms = { idle: [[18, 8], [18, 8]], glad: [[148, 170], [150, 170]], thinking: [[16, 6], [40, -150]], yawn: [[16, 6], [150, 172]], wave: [[18, 8], [126, 150]] }[pose] || [[18, 8], [18, 8]];
+  const mood = { idle: 'idle', glad: 'glad', thinking: 'thinking', yawn: 'yawn', wave: 'idle' }[pose] || 'idle';
   const hop = pose === 'glad' ? 4 : 0;
   const Y = -hop;
   for (const s of [-1, 1]) {
@@ -300,9 +300,9 @@ function drawTri(pen, o) {
     pen.part([strip(s * 14, -22, s * 15, -5, 6)], PAL.deep, { rim: 0.3, strokes: 1 });
     pen.part([ellipsePoly(s * 17, -2.8, 8, 3.8, 16)], PAL.ultra, { rim: 0.3, strokes: 1 });
   }
-  arm(pen, -31, -42, -1, arms[0][0], arms[0][1], 11, 10, 5.6, PAL.lemon, PAL.skin, 4.2);
+  arm(pen, -31, -42, -1, arms[0][0], arms[0][1], 11, 10, 5.6, PAL.ultra, PAL.skin, 4.2);
   pen.part([roundedPoly([[0, -104], [47, -18], [-47, -18]], 3.5)], PAL.lemon, { rim: 0.8, strokes: 8 });
-  arm(pen, 31, -42, 1, arms[1][0], arms[1][1], 11, 10, 5.6, PAL.lemon, PAL.skin, 4.2);
+  arm(pen, 31, -42, 1, arms[1][0], arms[1][1], 11, 10, 5.6, PAL.ultra, PAL.skin, 4.2);
   // cap and pompom
   pen.part([roundedPoly([[0, -112], [11, -91], [-11, -91]], 1.2)], PAL.ultra, { rim: 0.4, strokes: 2 });
   pen.part([roundedPoly([[-13, -92], [13, -92], [13, -88.5], [-13, -88.5]], 1)], PAL.paper, { rim: 0.2, strokes: 0, shadow: false });
@@ -362,7 +362,7 @@ function drawRo(pen, o) {
       pen.ink([ellipsePoly(s * 8 + (o.look ? o.look[0] * 1.6 : 0), -83.4 + nod, 2.5, 2.5, 10)]);
     }
   }
-  pen.line([[-5, -72 + nod], [5, -72 + nod]], 1.1);
+  pen.line(arcPts(0, -75.5 + nod, 6, Math.PI * 0.2, Math.PI * 0.8, 6), 1.1);
 }
 
 /** Wobble: the real lopsided pentagon of the lattice, with feet, arms and an unsure face */
@@ -432,7 +432,7 @@ function drawGuest(pen, o) {
 const DRAW = { audrey: drawAudrey, quad: drawQuad, tri: drawTri, dot: drawDot, ro: drawRo, wobble: drawWobble, guest: drawGuest };
 export const FOLK_POSES = {
   audrey: Object.keys(AUDREY_POSES),
-  quad: ['idle', 'glad', 'thinking', 'yawn'],
+  quad: ['idle', 'glad', 'thinking', 'yawn', 'wave'],
   tri: ['idle', 'glad', 'oops', 'talk'],
   dot: ['idle', 'glad', 'sleepy', 'offer'],
   ro: ['idle', 'nod', 'carry'],

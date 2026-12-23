@@ -23,8 +23,8 @@ export function titleLayout(w, h) {
         { x0: 0.145 * w, y0: 0.235 * h, x1: 0.655 * w, y1: 0.265 * h, sag: 0.04 * h, text: 'FRIENDS', pw },
       ],
       count,
-      figures: { audrey: [0.30, 0.34], quad: [0.47, 0.24], tri: [0.585, 0.19], dot: [0.69, 0.17], ro: [0.86, 0.22], wobble: [0.115, 0.16] },
-      feet: { audrey: 0.85, quad: 0.84, tri: 0.855, dot: 0.86, ro: 0.835, wobble: 0.82 },
+      figures: { audrey: [0.335, 0.34], quad: [0.5, 0.24], tri: [0.61, 0.19], dot: [0.715, 0.17], ro: [0.885, 0.22], wobble: [0.2, 0.2] },
+      feet: { audrey: 0.85, quad: 0.84, tri: 0.855, dot: 0.86, ro: 0.835, wobble: 0.85 },
     };
   }
   const phone = Math.min(w, h) < 500;
@@ -33,15 +33,15 @@ export function titleLayout(w, h) {
     const q7 = Math.min(112, (0.92 * w) / 7);
     return {
       port, u, phone,
-      sun: { x: 0.78 * w, y: 0.44 * h, r: 0.075 * w },
-      hillTop: 0.5 * h,
-      pole: { x: 0.04 * w, y0: 0.12 * h, y1: 0.58 * h },
+      sun: { x: 0.76 * w, y: 0.43 * h, r: 0.07 * w },
+      hillTop: 0.56 * h,
+      pole: { x: 0.04 * w, y0: 0.12 * h, y1: 0.66 * h },
       strings: [
         { x0: 0.04 * w, y0: 0.14 * h, x1: 0.96 * w, y1: 0.152 * h, sag: 0.02 * h, text: 'SHAPE', pw: q5 },
         { x0: 0.04 * w, y0: 0.26 * h, x1: 0.96 * w, y1: 0.272 * h, sag: 0.02 * h, text: 'FRIENDS', pw: q7 },
       ],
-      figures: { audrey: [0.2, 0.2], quad: [0.42, 0.15], tri: [0.59, 0.115], dot: [0.75, 0.105], ro: [0.91, 0.13], wobble: [0.12, 0.07] },
-      feet: { audrey: 0.655, quad: 0.645, tri: 0.66, dot: 0.665, ro: 0.64, wobble: 0.66 },
+      figures: { audrey: [0.21, 0.27], quad: [0.47, 0.18], tri: [0.66, 0.135], dot: [0.81, 0.12], ro: [0.92, 0.14], wobble: [0.1, 0.085] },
+      feet: { audrey: 0.735, quad: 0.715, tri: 0.73, dot: 0.735, ro: 0.71, wobble: 0.73 },
     };
   }
   const pw5 = Math.min(112, (0.9 * w) / 5);
@@ -141,8 +141,8 @@ export function paintTitle(w, h, dpr) {
   S.form(() => F.seaweed(3, sw, sh), 0.07 * w, L.hillTop - sh * 0.38, PAL.magenta, {});
   S.form(() => F.seaweed(8, sw * (L.port ? 0.9 : 0.74), sh * 0.85), (L.port ? 0.94 : 0.955) * w, L.hillTop - sh * 0.3, PAL.tangerine, { sx: 1 });
   S.form(() => F.coralForm(4, 0.12 * w, 0.2 * h), 0.2 * w, L.hillTop - 0.03 * h, PAL.rose, {});
-  // stars
-  (L.port ? [[0.5, 0.52, 22], [0.62, 0.04, 20], [0.9, 0.06, 28]] : [[0.52, 0.45, 26], [0.66, 0.08, 20], [0.9, 0.14, 30]]).forEach(([x, y, r], i) => S.form(() => F.starForm(70 + i, r * u * 1.4), x * w, y * h, i === 1 ? PAL.rose : PAL.lemon, { sdy: 5, sblur: 6 }));
+  // one small star on the cloud; the others sat on the pole's lemon cap and beside the Sound button, so they are gone
+  (L.port ? [[0.5, 0.52, 22]] : [[0.52, 0.45, 26]]).forEach(([x, y, r], i) => S.form(() => F.starForm(70 + i, r * u * 1.4), x * w, y * h, PAL.lemon, { sdy: 5, sblur: 6 }));
   // the hill, a path winding up it, and leaves in the foreground
   const hillH = h - L.hillTop;
   S.form(() => F.hillForm(12, w * 1.05, hillH + 0.06 * h, 3, 0.3), 0.5 * w, L.hillTop + (hillH + 0.06 * h) / 2 - 0.0 * h, PAL.leaf, { sdy: -8, sblur: 14 });
