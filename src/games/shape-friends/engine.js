@@ -231,7 +231,14 @@ function push(state) {
 export function undo(state) {
   const last = state.undo.pop();
   if (!last) return false;
-  state.pieces = JSON.parse(last);
+  // put the saved fields back into the same piece objects, so a screen holding a piece still holds the right one
+  const byUid = new Map(state.pieces.map((p) => [p.uid, p]));
+  for (const saved of JSON.parse(last)) {
+    const p = byUid.get(saved.uid);
+    if (!p) continue;
+    for (const k of Object.keys(p)) delete p[k];
+    Object.assign(p, saved);
+  }
   return true;
 }
 const find = (state, uid) => state.pieces.find((p) => p.uid === uid);

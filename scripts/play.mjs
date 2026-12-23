@@ -16,7 +16,8 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   };
   const tapButton = async (name, timeout = 12000) => {
     await until((n) => !!window.__sparkleTest.button(n), name, `button ${name} to appear`, timeout);
-    await page.waitForTimeout(120);
+    // a screen ignores new fingers for a moment after it opens (so a double tap cannot press twice)
+    await page.waitForTimeout(420);
     const b = await button(name);
     assert(b, `button ${name} is on screen`);
     await tap(b.x, b.y);

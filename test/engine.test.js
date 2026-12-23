@@ -187,3 +187,29 @@ test('chapter 1 deals pieces already in their solution look', () => {
     for (const q of st.pieces) assert.ok(p.solution.some((s) => s[0] === q.k && s[1] === q.o), `${id} ${q.k}`);
   }
 });
+
+test('undo restores the very same piece objects, so a screen never holds a stale piece', () => {
+  const p = P('1.2');
+  const st = E.deal(p, 0);
+  const held = st.pieces.map((q) => q);
+  const a = st.pieces.find((q) => q.k === 'tri3');
+  const sol = p.solution.find((s) => s[0] === 'tri3');
+  a.o = sol[1];
+  assert.equal(E.dropCover(p, st, a.uid, sol[2], sol[3]), 'flat');
+  assert.equal(a.at, 'board');
+  assert.ok(E.undo(st));
+  assert.equal(a.at, 'tray');
+  assert.equal(a.proud, false);
+  held.forEach((q, i) => assert.equal(st.pieces[i], q));
+  assert.equal(E.placedCount(st), 0);
+  // and the puzzle can still be finished from there
+  let n = 0;
+  while (!E.isComplete(p, st) && n < 12) {
+    const s = E.nextStep(p, st);
+    const pc = st.pieces.find((q) => q.uid === s.uid);
+    pc.o = s.o;
+    E.dropCover(p, st, s.uid, s.x, s.y);
+    n += 1;
+  }
+  assert.ok(E.isComplete(p, st));
+});
