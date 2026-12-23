@@ -83,14 +83,15 @@ export function miniMarch(w, h, dpr, { front = true } = {}) {
     { poly: (x, s) => [[x, base], [x + s, base], [x + s / 2, base - s * 1.1]], c: PAL.lemon },
     { poly: (x, s) => Array.from({ length: 24 }, (_, i) => [x + s / 2 + Math.cos((i / 24) * Math.PI * 2) * s / 2, base - s / 2 + Math.sin((i / 24) * Math.PI * 2) * s / 2]), c: PAL.magenta },
   ];
-  const s = h * 0.23;
-  const start = front ? w * 0.39 : w * 0.1;
+  const k = h / 150; // everything scales with the card
+  const s = h * 0.27;
+  const start = front ? w * 0.31 : w * 0.06;
   who.forEach((f, i) => {
     paintPolys(ctx, [f.poly(start + i * (s + 8), s)], f.c, { seed: 4 + i, rim: 1, shadow: { dx: 1.5, dy: 3, blur: 4, colour: 'rgba(15,31,107,0.3)' }, strokes: 1, blotch: 0.2, speck: 0 });
     for (const dx of [0.3, 0.7]) {
       ctx.fillStyle = PAL.ink;
       ctx.beginPath();
-      ctx.arc(start + i * (s + 8) + s * dx, base - s * 0.55, 2.2, 0, Math.PI * 2);
+      ctx.arc(start + i * (s + 8) + s * dx, base - s * 0.55, 2.2 * k, 0, Math.PI * 2);
       ctx.fill();
     }
   });
@@ -103,11 +104,11 @@ export function miniMarch(w, h, dpr, { front = true } = {}) {
   for (const dx of [0.35, 0.7]) {
     ctx.fillStyle = PAL.paper;
     ctx.beginPath();
-    ctx.arc(wx + ws * dx, wy - ws * 0.5, 4, 0, Math.PI * 2);
+    ctx.arc(wx + ws * dx, wy - ws * 0.5, 4 * k, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = PAL.ink;
     ctx.beginPath();
-    ctx.arc(wx + ws * dx + 0.5, wy - ws * 0.5, 2, 0, Math.PI * 2);
+    ctx.arc(wx + ws * dx + 0.5, wy - ws * 0.5, 2 * k, 0, Math.PI * 2);
     ctx.fill();
   }
   if (front) {

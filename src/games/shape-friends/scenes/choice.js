@@ -22,35 +22,41 @@ export function enter(app, params) {
   bg.className = 'sf-bg';
   bg.style.cssText = `width:${w}px;height:${h}px`;
   root.append(bg);
-  const veil = document.createElement('div');
-  veil.style.cssText = 'position:absolute;inset:0;background:rgba(251,248,240,0.4)';
-  root.append(veil);
   app.chrome(root);
   const port = h > w;
   const friendId = key === 'c2' ? 'wobble' : 'dot';
-  const friend = makeFigure(app, friendId, (port ? 0.26 : 0.4) * h, { pose: key === 'c2' ? 'shy' : 'offer', x: port ? 0.2 * w : 0.17 * w, footY: port ? 0.93 * h : 0.9 * h, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe' });
+  const phone = Math.min(w, h) < 500;
+  // Wobble (or Dot) stands whole, at about a third of the screen, never cut by the edge
+  const friend = makeFigure(app, friendId, (port ? 0.26 : 0.34) * h, { pose: key === 'c2' ? 'shy' : 'offer', x: port ? 0.2 * w : 0.125 * w, footY: port ? 0.93 * h : 0.9 * h, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', keepIn: [10, w - 10] });
   friend.el.style.zIndex = '4';
   root.append(friend.el);
 
   const q = key === 'c2' ? LINES.C2_Q : LINES.C4_Q;
-  const ww = port ? w - 48 : Math.min(0.62 * w, 640);
-  const well = makeWell(app, root, { x: (w - ww) / 2, y: Math.max(app.ins.t, 12) + (port ? 100 : 20), w: ww, h: w < 500 ? 150 : 112 }, { size: w < 500 ? 24 : 26, name: 'question', zIndex: 20 });
+  const ww = port ? w - 48 : Math.min(0.58 * w, 600);
+  // the question sits on the floor of the picture on a tablet in landscape (off the bunting); at the top in portrait
+  const wellY = port ? Math.max(app.ins.t, 12) + 100 : h - Math.max(app.ins.b, 12) - 124;
+  const wellX = port ? (w - ww) / 2 : Math.max(0.27 * w, (w - ww) / 2);
+  const well = makeWell(app, root, { x: wellX, y: wellY, w: ww, h: phone ? 150 : 112 }, { size: phone ? 24 : 26, name: 'question', zIndex: 20 });
   well.show(q);
   app.lines.say([q], () => {});
 
-  const cw = 220;
-  const gap = 40;
+  // two equal cards, big enough to read at a glance: a large picture and one word
+  const gap = phone ? 14 : 32;
+  const cw = phone ? Math.floor((w - 2 * Math.max(12, app.ins.l) - gap) / 2) : port ? 300 : 300;
+  const chh = phone ? 250 : 300;
+  const pw = cw - 28;
+  const ph = Math.round(pw * 0.75);
   const cards = key === 'c2'
-    ? [['A', 'In front', miniMarch(200, 150, app.dpr, { front: true })], ['B', 'At the side', miniMarch(200, 150, app.dpr, { front: false })]]
-    : [['A', 'In the moon', miniSlice(200, 150, app.dpr, { inside: true })], ['B', 'In the box', miniSlice(200, 150, app.dpr, { inside: false })]];
-  const top = port ? Math.max(0.34 * h, Math.max(app.ins.t, 12) + (w < 500 ? 280 : 100)) : (h - 220) / 2 + 40;
-  const left = port ? (w - cw) / 2 : Math.max((w - (2 * cw + gap)) / 2, Math.min(0.62 * w - cw - gap / 2, w - (2 * cw + gap) - 24));
+    ? [['A', 'In front', miniMarch(pw, ph, app.dpr, { front: true })], ['B', 'At the side', miniMarch(pw, ph, app.dpr, { front: false })]]
+    : [['A', 'In the moon', miniSlice(pw, ph, app.dpr, { inside: true })], ['B', 'In the box', miniSlice(pw, ph, app.dpr, { inside: false })]];
+  const top = port ? Math.max(0.36 * h, Math.max(app.ins.t, 12) + (phone ? 270 : 230)) : Math.max(Math.max(app.ins.t, 12) + 96, (wellY - chh) / 2 + 30);
+  const left = port ? (w - (2 * cw + gap)) / 2 : Math.min(w - (2 * cw + gap) - 36, Math.max(0.3 * w, (w - (2 * cw + gap)) / 2 + 0.1 * w));
   let chosen = false;
   cards.forEach(([name, word, pic], i) => {
-    const x = port ? left : left + i * (cw + gap);
-    const y = port ? top + i * (220 + 24) : top;
-    const b = app.btn({ name: `card:${name}`, label: word, font: 'display', size: 22, shape: 'rect', colour: PAL.paper, w: cw, h: 220, x, y, labelBottom: 14, onPress: () => choose(i) });
-    pic.style.cssText = 'position:absolute;left:22px;top:16px;width:176px;height:132px;pointer-events:none';
+    const x = left + i * (cw + gap);
+    const y = top;
+    const b = app.btn({ name: `card:${name}`, label: word, font: 'display', size: phone ? 20 : 26, shape: 'rect', colour: PAL.paper, w: cw, h: chh, x, y, labelBottom: 16, onPress: () => choose(i) });
+    pic.style.cssText = `position:absolute;left:20px;top:18px;width:${pw}px;height:${Math.round(pw * 0.75)}px;pointer-events:none`;
     b.append(pic);
     b.style.zIndex = '22';
     b.dataset.card = name;
