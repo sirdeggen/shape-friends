@@ -151,7 +151,7 @@ Rules: every line is at most 12 words; one idea a line. Each line is spoken (`vo
 | 2 arrive | Tri | Flags march in front. Only neat shapes march in front. |
 | 2 choice | (n) | Where should Wobble march? |
 | 2 choice A card | | picture: Wobble in the front row. Word: **In front** |
-| 2 choice B card | | picture: Wobble on the kerb. Word: **On the kerb** |
+| 2 choice B card | | picture: Wobble sitting at the side. Word: **At the side** |
 | 2 A result | Wobble | In front? Me? My knees wobble! |
 | 2 B result | Wobble | That is all right. I will watch from here. |
 | 2 mend (tap Wobble at the doorstep) | Audrey | Wobble, will you march with us? |
@@ -264,7 +264,7 @@ If Wobble is still waiting at the doorstep when the finale starts, the finale op
 
 Both screens are a full-bleed place illustration with two **equal-weight** picture cards side by side (each 220x220 minimum, both the same size and style, no "recommended" glow, the same Bowlby One word under the picture). Neither choice ends the game, loses progress or blocks the chapter.
 
-- **Ch 2, "Where should Wobble march?"** `A` In front, `B` On the kerb. Save field `waiting.wobble = (B)`.
+- **Ch 2, "Where should Wobble march?"** `A` In front, `B` At the side. Save field `waiting.wobble = (B)`.
 - **Ch 4, "Does Little Slice go in the moon?"** `A` In the moon, `B` In the box. Save field `waiting.twelfth = (B)`.
 
 A piece that is *waiting* is not in the tray. It sits at the **doorstep**: a small paper step beside the tray with the friend drawn on it, drooped, eyes open and looking at the board (never crying). Rules, identical for both friends:
@@ -454,7 +454,7 @@ An open-ended cut-paper studio on one white sheet (a 4:3 rectangle in a frame). 
 | **Colour** | Eight paper swatches (ultramarine, vermilion, lemon, magenta, leaf, tangerine, sky, white) plus ink for faces. Picking a colour recolours the selected shape or sets the colour for the next cut. |
 | **Layers** | Front, Back (move one step), **Copy**, **Bin** (removes the selected shape; Undo restores it). |
 | **Undo** | 20 steps. |
-| **New sheet / Sheets** | A strip along the edge shows saved sheets as small thumbnails (up to 12); tapping one opens it. The twelfth sheet replaces the oldest after one confirm dialog with a picture. |
+| **New sheet / Sheets** | A strip along the edge shows saved sheets as small thumbnails (up to 36, a page at a time with Older and Newer buttons); tapping one opens it. A new sheet never replaces one; only when all 36 places are full does the oldest go, after one confirm dialog with a picture. |
 
 A sheet holds at most 60 shapes (the Scissors tool then says "The sheet is full." with a soft snip). The studio is also reachable from every rest scene. The first time she opens it, Dot says "Cut anything you like. The paper is yours."
 
@@ -675,7 +675,7 @@ Key: `'sparkle-games:shape-friends'`, written as a **string literal** in `src/ga
   waiting: { wobble: false, twelfth: false },
   choices: { c2: 0, c4: 0 }, // 0 not asked, 1 A, 2 B
   settings: { sound: true, voice: true },
-  studio: [],            // up to 12 sheets: { id, shapes: [{ poly: [[x,y]...], c, x, y, rot, flip, s }] }
+  studio: [],            // up to 36 sheets: { id, shapes: [{ poly: [[x,y]...], c, x, y, rot, flip, s }] }
   finale: false,
   tips: [],              // 'turn','flip','fold','names','right','studio'
   welcomeBack: false     // true once after migrating from v1
@@ -691,7 +691,7 @@ Key: `'sparkle-games:shape-friends'`, written as a **string literal** in `src/ga
 - `solved`: only keys that are known puzzle ids (20); each `p` is replayed through `lattice`/`wheel` against the puzzle's board: every placement's shape exists, `orient` is an integer 0..7, offsets are integers, every chip lies on the board and none overlaps, and the cells covered equal the board exactly (decoys allowed for 5.4); anything invalid drops that entry only. `ways` integer 1..99.
 - `current`: valid only if `id` is a known puzzle and every piece is a pool member whose counts match the pool; positions integers or numbers in 0..1; otherwise `null`. A board-resting set that is not a valid non-overlapping set is dropped to the tray.
 - `waiting`, `choices`, `settings`, `finale`, `welcomeBack`: coerced to booleans or the 0/1/2 set.
-- `studio`: at most 12 sheets, 60 shapes per sheet, 48 points per shape, every coordinate a finite number clamped to -2000..2000, colour in the nine-colour set, `rot` 0..359, `s` 0.2..4.
+- `studio`: at most 36 sheets, 60 shapes per sheet, 48 points per shape, every coordinate a finite number clamped to -2000..2000, colour in the nine-colour set, `rot` 0..359, `s` 0.2..4.
 - The whole payload over 200 KB keeps only `v`, `chapter`, `solved`, `settings`.
 - Extra keys are discarded.
 
@@ -1012,5 +1012,26 @@ Building the game from this file showed a few flaws in the plan. Each is fixed i
 22. **Continue replays a chapter's arrival** (its beats, and the chapter 2 choice) if a reload cut them short; otherwise Wobble's choice could be skipped for good.
 23. **The place scene's first line sits at the top** and steps aside once it is said, so it covers neither Audrey nor a friend. The yawning pause line is Quad's, so Quad stands there when it plays, whoever the chapter's friend is.
 24. **`src/kit/motion.js` and `src/kit/touch.js` are deleted** with their tests: the new game uses CSS and the Web Animations API for motion and `press.js` for taps, so nothing imports them (section 1 said to keep them).
+
+### Round 2: what the two reviews changed
+
+25. **New game keeps her Free play sheets** (`reset()` keeps `settings` and `studio`), and a save with only studio sheets is not a story save (`hasSave` ignores them), so the title shows Begin and her cut-paper work is never in the way or lost. The dialog says so: "The wall is put away. Your cut-outs stay."
+26. **A finished chapter has a way on.** When all four pictures of the chapter are solved the table shows an **All done** button (name `rest`) which opens the rest scene, and Continue from a finished chapter's table opens the rest scene directly. After the ending Continue always opens the wall, even if she last stood in chapter 5's rest scene.
+27. **Help for a friend on the doorstep** has its own ladder: Quad says who waits ("Someone is waiting on the step."), then how ("Tap them, and ask them in."), then asks them in for her (mending is a kind act, not a loss). `nextStep` returns a piece she can place before it returns `mend`, so Help stays useful while other pieces remain.
+28. **Every picture can be played again.** The won screen always has *Again* (labelled *Another way* when the picture has several solutions). On a phone the three won buttons are Next (wide) and two short ones, *Again* and *Table*, so that no label crosses its frame.
+29. **Sound and Voice keep their words** when off (a diagonal strike and paler paper show the state, the label never reads "Off"). A tool which cannot be used yet is paler paper, not a ghost. Table has its own icon (a pegged sheet); the grid is only the Wall.
+30. **Audrey's clothes (bible rule).** Blue long-sleeved top with white cuffs, a green pinafore to the knee, navy leggings, red shoes; a smooth swept fringe and one ponytail; shoulders joined by a round sleeve cap; thumbs. The open smile is a wide crescent, not a black D. Guests wear sleeves and trousers in the colour of their clothes. Tri's arms are blue so that they read against the yellow body; Ro smiles; Quad has a `wave` pose.
+31. **Audrey's size.** Title (phone) 27 %, wall about 20 to 24 %, the rest scene on a phone 19 %, the portrait puzzle stands beside the tray, not inside it, the phone puzzle 17.5 %.
+32. **The table shows what each picture will be**: an unsolved sheet is the flat silhouette of its pieces in one pale colour (`silhouetteCanvas`, no faces); a solved sheet is the picture in full colour. In portrait and on a phone the line of text sits above the sheets and clear of Home (`placeLayout().well`).
+33. **A finished picture is named in paper** (`art/details.js`): a pale lemon halo behind it and a few cut details, wiped in from the left after the sheet lifts: the lamp's rays, the fox's nose and whiskers, the lantern's rays, cap and tassel, a moon cake's golden rim and sprinkles, the window's frame and rivets, the garden's flowers and stepping stones. The same details show on the table, the wall and the bays. Round pictures have a rim, not a halo.
+34. **Wheel slices have faces** (`wedgeFace`, asleep in the tray, open in the window, glad when done), kept upright by the same counter-turn as the fraction tag. The fraction (½, ⅓, 5/12) is on a small paper tag at the rim of its slice, not across the paper. The tray of a wheel puzzle is 70 px wider so that its slices are bigger.
+35. **The puzzle screen's paper**: the sheet is printed with pale cut-paper shapes in the chapter's colours, so the margins around the hole are not bare; the tray is a pale pocket with one cut strip under each row of pieces; tray pieces grow up to the size of the board's pieces; the portrait tray starts where Audrey's box ends.
+36. **The wall grows with her.** Only the bays of chapters she has reached hang on it (larger, because there are fewer), with the niche; there are no blank bays. In landscape the frame sits to the right and Audrey stands in the left margin; in portrait she stands below it; on a phone the frame is high and she stands under it.
+37. **The finale beats** hang the wall above a floor of their own (`extraBottom`) where the people stand and the line is read, so nothing covers Wobble's niche. A single quiet line ("That one is not the right shape.") is said once if another shape rests in the niche (the only picture with the `whole` rule).
+38. **Free play** has the paper colours as a drawer of pots in the right column, a larger sheet and a larger Dot; Turn and Flip are 10 px apart; Home is clear of the frame in portrait. Sheets are shown a page at a time (up to 36).
+39. **Cards** use the board's strip frame, are as tall as their text (the grown-ups note and the picture dialogs are measured first), and the two New game pictures differ (an empty folded wall, a full wall).
+40. **Wording.** "On the kerb" became "At the side"; a parallelogram's sides are parallel ("they never meet"); the diamond is "a square turned onto its corner. Same shape."; 4.4 adds "Each ring is cut in twelve."
+41. **Small motion.** A landing piece presses down (140 ms swell and a dropping shadow). The title's bunting is a layer of its own and sways half a degree. Fold in the mirror puzzles is blue and shows its print for three seconds the first time.
+42. **Not done, with reasons.** (a) The clouds do not drift: they are part of one painted background, and splitting each into its own layer was not worth the frames it costs. (b) Sound and Voice were not merged into one Settings button: both are 64 px targets with words, and one tap is simpler for her than two. (c) The tools were not moved under the board: the left column already keeps them off the scenery, and a row under the board would take the well's place.
 
 Measured, not guessed: every label was measured against its button at 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844 (a script visits every scene), as were the text wells, the controls' sizes, overlaps and the page's scroll extent.
