@@ -195,10 +195,14 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   }
   app.go = async (name, params = {}, { quick = false } = {}) => {
     if (!app.alive) return;
+    const wanted = `${name}${JSON.stringify(params)}`;
+    // the same place asked for twice in a row (a double tap on Next) is one journey
+    if (app.busy && (app.heading === wanted || (app.pending && `${app.pending[0]}${JSON.stringify(app.pending[1])}` === wanted))) return;
     if (app.busy) {
       app.pending = [name, params, quick];
       return;
     }
+    app.heading = wanted;
     app.busy = true;
     try {
       if (!quick) await wipeIn();

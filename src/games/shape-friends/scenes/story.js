@@ -90,7 +90,9 @@ export function enter(app, params) {
     if (i + 1 < list.length) app.lines.prepare([list[i + 1]]);
   }
 
+  let finished = false;
   function advance() {
+    if (finished) return;
     app.lines.cancel();
     if (i + 1 < list.length) {
       i += 1;
@@ -101,6 +103,8 @@ export function enter(app, params) {
     finish();
   }
   function finish() {
+    if (finished) return;
+    finished = true;
     if (key === 'F' || key === 'F2') {
       app.save((d) => { if (!d.beats.includes('F')) d.beats.push('F'); });
     } else if (BEATS[key]) {
