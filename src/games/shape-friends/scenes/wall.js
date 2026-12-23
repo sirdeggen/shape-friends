@@ -11,22 +11,26 @@ import { CHAPTERS, LINES } from '../story.js';
 import { openCard } from './overlays.js';
 import { makeWell } from './well.js';
 
-export function wallLayout(W, H, ins, extraBottom = 0) {
+export function wallLayout(W, H, ins, extraBottom = 0, extraLeft = 0, reached = 5) {
   const port = H > W;
+  const phone = Math.min(W, H) < 500;
   const pad = Math.max(16, ins.l, ins.r);
   const top = Math.max(106, ins.t + 94);
   const bottom = Math.max(18, ins.b + 8) + extraBottom;
   const gap = 14;
   const fr = 40;
-  const cols = port ? 2 : 3;
-  const rows = port ? 3 : 2;
-  const cs = Math.floor(Math.min((W - 2 * pad - 2 * fr - (cols - 1) * gap) / cols, (H - top - bottom - 2 * fr - (rows - 1) * gap) / rows));
+  // only the bays she has reached hang on the wall, with the niche: so the wall grows as she does
+  const n = reached + 1;
+  const cols = port ? (n <= 2 ? 1 : 2) : n <= 3 ? n : n === 4 ? 2 : 3;
+  const rows = Math.ceil(n / cols);
+  const cs = Math.floor(Math.min((W - 2 * pad - extraLeft - 2 * fr - (cols - 1) * gap) / cols, (H - top - bottom - 2 * fr - (rows - 1) * gap) / rows));
   const ww = cols * cs + (cols - 1) * gap + 2 * fr;
   const wh = rows * cs + (rows - 1) * gap + 2 * fr;
-  const x0 = Math.round((W - ww) / 2);
-  const y0 = Math.round(top + (H - top - bottom - wh) / 2);
+  const x0 = Math.round(extraLeft + (W - extraLeft - ww) / 2);
+  // on a phone the frame stays high, so that Audrey has the floor below it
+  const y0 = Math.round(phone ? top - 6 : top + (H - top - bottom - wh) / 2);
   // bays 1..5 and the niche, in reading order of the picture
-  const order = port ? [1, 2, 3, 4, 5, 'niche'] : [1, 2, 3, 4, 'niche', 5];
+  const order = reached < 5 ? [...Array.from({ length: reached }, (_, i) => i + 1), 'niche'] : port ? [1, 2, 3, 4, 5, 'niche'] : [1, 2, 3, 4, 'niche', 5];
   const cells = order.map((who, i) => ({ who, x: x0 + fr + (i % cols) * (cs + gap), y: y0 + fr + Math.floor(i / cols) * (cs + gap), w: cs, h: cs }));
   return { port, frame: { x: x0, y: y0, w: ww, h: wh }, cells, cs };
 }
@@ -82,14 +86,16 @@ function paintNiche(w, h, dpr, { filled = false, seed = 4 } = {}) {
 }
 
 /** The wall itself: the field, the frame, five bays and the niche. Returns the layout and the bay buttons. */
-export function buildWall(app, root, { finale = false, extraBottom = 0, interactive = true, zoom = () => {} } = {}) {
+export function buildWall(app, root, { finale = false, extraBottom = 0, extraLeft = 0, interactive = true, zoom = () => {} } = {}) {
   const data = app.store.data;
+  // only the chapters she has reached show a bay; at the end the whole wall is there
+  const reached = finale || data.finale ? 5 : Math.max(1, data.chapter);
   const { w, h } = app;
   const bg = paintWall(w, h, app.dpr).canvas;
   bg.className = 'sf-bg';
   bg.style.cssText = `width:${w}px;height:${h}px`;
   root.append(bg);
-  const Lw = wallLayout(w, h, app.ins, extraBottom);
+  const Lw = wallLayout(w, h, app.ins, extraBottom, extraLeft, reached);
   const frame = paintFrame(Lw.frame.w, Lw.frame.h, app.dpr, { outer: 28, inner: 14, seed: 33 });
   frame.style.cssText = `position:absolute;left:${Lw.frame.x - 12}px;top:${Lw.frame.y - 12}px;width:${Lw.frame.w + 24}px;height:${Lw.frame.h + 24}px;pointer-events:none`;
   const inner = document.createElement('div');
@@ -130,14 +136,17 @@ export function enter(app, params) {
   app.info.kind = null;
   app.info.phase = 'play';
   const finaleDone = data.finale || !!params.ending;
-  const Lw = buildWall(app, root, { finale: finaleDone, extraBottom: params.ending ? 112 : 0, zoom: (n) => zoom(n) });
+  const land = w > h;
+  const phoneW = Math.min(w, h) < 500;
+  const audH = land ? Math.min(0.24 * h, 190) : phoneW ? 0.2 * h : 0.17 * h;
+  // Audrey keeps watch on the floor beside or below the wall, at about a fifth of the screen height
+  const Lw = buildWall(app, root, { finale: finaleDone, extraBottom: (params.ending ? 112 : 0) + (!land && !phoneW ? 110 : 0), extraLeft: land ? 150 : 0, zoom: (n) => zoom(n) });
   app.chrome(root);
   const m = Math.max(12, app.ins.l);
   const back = params.back || ['title', {}];
   const backBtn = app.btn({ name: 'back', label: 'Back', icon: 'arrowleft', shape: 'para', colour: PAL.sky, w: 84, h: 72, x: m + 96, y: Math.max(12, app.ins.t), onPress: () => app.go(back[0], back[1]) });
   root.append(backBtn);
-  // Audrey keeps watch, small, at the lower left
-  const aud = makeFigure(app, 'audrey', Math.min(0.14 * h, 120), { pose: finaleDone ? 'cheer' : 'idle', x: Math.max(60, m + 40), footY: h - Math.max(8, app.ins.b + 4), anim: 'sf-breathe' });
+  const aud = makeFigure(app, 'audrey', audH, { pose: finaleDone ? 'cheer' : 'idle', x: land ? 78 : phoneW ? 0.2 * w : 0.15 * w, footY: h - Math.max(8, app.ins.b + 4) - (params.ending && !land ? 96 : 0), anim: 'sf-breathe' });
   aud.el.style.zIndex = '12';
   root.append(aud.el);
   let wob = null;
