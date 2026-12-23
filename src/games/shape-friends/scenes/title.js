@@ -129,13 +129,13 @@ export function enter(app) {
       pictureDialog(app, root, {
         line: LINES.NEW_Q,
         options: [
-          { name: 'yes', word: 'Start new', picture: miniWall(200, 150, app.dpr, { folded: true }), onPress: () => {
+          { name: 'yes', word: 'Start new', picture: miniWall(200, 150, app.dpr, { folded: true, filled: 0 }), onPress: () => {
             app.store.reset();
             app.puz = null;
             app.session.placeSaid = false;
             app.go('title', {}, { quick: true });
           } },
-          { name: 'keep', word: 'Keep mine', picture: miniWall(200, 150, app.dpr, { filled: 6 }), onPress: () => {} },
+          { name: 'keep', word: 'Keep mine', picture: miniWall(200, 150, app.dpr, { filled: 6, niche: true }), onPress: () => {} },
         ],
       });
     } }));
