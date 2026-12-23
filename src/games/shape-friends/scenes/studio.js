@@ -118,7 +118,7 @@ export function enter(app, params) {
 
   // ---- layout ----
   const big = phone ? 64 : 72;
-  const sheetScale = port ? Math.min((w - 2 * m - 56) / SHEET_W, 1.2) : Math.min(0.97, (w - 112 - m - 310) / SHEET_W, (h - 100 - 170 - mb) / SHEET_H);
+  const sheetScale = port ? Math.min((w - 2 * m - 56) / SHEET_W, 1.2) : Math.min(1.5, (w - 112 - m - 310) / SHEET_W, (h - 100 - 170 - mb) / SHEET_H);
   const sw = Math.round(SHEET_W * sheetScale);
   const sh = Math.round(SHEET_H * sheetScale);
   const sx = port ? Math.round((w - sw) / 2) : m + 100;
@@ -428,7 +428,7 @@ export function enter(app, params) {
   });
   const swatches = [];
   const mkSwatch = (name, x0, y0) => {
-    const b = app.btn({ name: `colour:${name}`, aria: `Paper colour ${name}`, shape: 'circle', colour: SWATCH[name], w: big, h: big, x: x0, y: y0, ink: name === 'ink' ? PAL.paper : PAL.ink, onPress: () => pickColour(name) });
+    const b = app.btn({ name: `colour:${name}`, aria: `Paper colour ${name}`, shape: 'circle', colour: SWATCH[name], w: 64, h: 64, x: x0, y: y0, ink: name === 'ink' ? PAL.paper : PAL.ink, onPress: () => pickColour(name) });
     b.style.zIndex = '20';
     root.append(b);
     swatches.push(b);
@@ -437,14 +437,14 @@ export function enter(app, params) {
     place(tools, m, y, 1, 10);
     place(acts, sx - 4, sy + sh + 28, 8, 6, big + 6);
     const swY = sy + sh + 28 + big + 14;
-    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, sx - 4 + i * (big - 2), swY));
+    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, sx - 4 + i * 66, swY));
   } else if (!phone) {
     const rowY = sy + sh + 24;
     place(tools, Math.max(m, (w - (5 * big + 4 * 8)) / 2), rowY, 5, 8);
     place(acts, Math.max(m, (w - (8 * big + 7 * 6)) / 2), rowY + big + 12, 8, 6, big + 6);
     const swY = rowY + 2 * (big + 12) + 8;
-    const total = PAPER_COLOURS.length * (big - 2);
-    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, Math.max(m, (w - total) / 2) + i * (big - 2), swY));
+    const total = PAPER_COLOURS.length * 66;
+    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, Math.max(m, (w - total) / 2) + i * 66, swY));
   } else {
     // a phone: rows which fit 366 px
     let ry = sy + sh + 14;
@@ -452,7 +452,7 @@ export function enter(app, params) {
     ry += big + 8;
     place(acts, m, ry, 4, 8);
     ry += 2 * (big + 8) - 2;
-    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, m + (i % 5) * (big + 2), ry + Math.floor(i / 5) * (big + 2)));
+    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, m + (i % 5) * 70, ry + Math.floor(i / 5) * 68));
   }
 
   function syncTools() {

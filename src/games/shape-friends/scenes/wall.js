@@ -239,11 +239,13 @@ export function enter(app, params) {
   if (params.ending) {
     // the ending: three equal pictures and nothing else, no promise of more
     const bw0 = Math.min(420, w - 2 * 200);
-    const card = makeWell(app, root, { x: (w - Math.max(bw0, 260)) / 2, y: Math.max(12, app.ins.t) + 4, w: Math.max(bw0, 260), h: 76 }, { size: 30, name: 'end', zIndex: 25 });
+    const card = makeWell(app, root, { x: (w - Math.max(bw0, 260)) / 2, y: Math.max(12, app.ins.t) + 4, w: Math.max(bw0, 260), h: 84 }, { size: 30, name: 'end', zIndex: 25 });
     card.show({ who: 'narrator', text: 'The End', tag: 'Shape Friends' });
     card.text.style.fontFamily = "'Bowlby One', Andika, sans-serif";
     card.text.style.justifyContent = 'center';
-    card.text.style.fontSize = '34px';
+    card.text.style.fontSize = '32px';
+    card.text.style.paddingTop = '0';
+    card.text.style.paddingBottom = '0';
     card.speaker.style.display = 'none';
     card.text.style.paddingRight = '0';
     const bw = Math.min(210, (w - 60) / 3);

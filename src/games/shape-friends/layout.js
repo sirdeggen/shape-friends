@@ -10,6 +10,7 @@ const rect = (x, y, w, h) => ({ x, y, w, h });
  * Returns every rectangle the puzzle screen needs.
  */
 export function puzzleLayout(W, H, ins, size, opts = {}) {
+  const door = !!opts.door; // a friend waits: portrait keeps a corner of the tray for the doorstep
   const md = mode(W, H);
   const m = { l: Math.max(12, ins.l), t: Math.max(12, ins.t), r: Math.max(12, ins.r), b: Math.max(12, ins.b) };
   const L = { mode: md, W, H, m };
@@ -49,7 +50,7 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
     const phone = md === 'phone';
     const strip = phone ? med + 8 : 0; // sound, voice and the tools get their own strip on a phone
     const trayH = phone ? Math.round(H * 0.225) : Math.round(H * 0.285);
-    const wh = phone ? 156 : wellH;
+    const wh = phone ? 168 : wellH;
     const fh = H - frameY - wh - 8 - strip - trayH - m.b - (phone ? 8 : 16);
     L.frame = rect(m.l, frameY, W - m.l - m.r, fh);
     L.well = rect(m.l, frameY + fh + 8, W - m.l - m.r, wh);
@@ -58,8 +59,9 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
     L.tray = rect(m.l, trayY, W - m.l - m.r, H - m.b - trayY);
     const aw = phone ? 78 : 170;
     L.audreyBox = aw;
-    L.piecesRect = rect(L.tray.x + aw + 4, L.tray.y + 8, L.tray.w - aw - 14, L.tray.h - 16);
-    L.doorstep = rect(L.tray.x + L.tray.w - 110, L.tray.y - (phone ? 0 : 56) + (phone ? 40 : 0), 104, 84);
+    const reserve = door ? 112 : 0;
+    L.piecesRect = rect(L.tray.x + aw + 4, L.tray.y + 8, L.tray.w - aw - 14 - reserve, L.tray.h - 16);
+    L.doorstep = rect(L.tray.x + L.tray.w - 110, L.tray.y + 10, 104, 84);
     const row = {};
     row.home = rect(m.l, top, big, big);
     row.table = rect(m.l + big + 10, top, med, med);

@@ -15,8 +15,8 @@ const sizesOfBoards = [...new Set(puzzleList.filter((p) => p.type !== 'wheel').m
 test('the puzzle screen fits at every size: controls big enough, inside, apart', () => {
   for (const [W, H] of SIZES) {
     for (const size of sizesOfBoards) {
-      for (const ins of [NO_INS, { t: 24, r: 0, b: 20, l: 0 }]) {
-        const L = puzzleLayout(W, H, ins, size);
+      for (const [ins, door] of [[NO_INS, false], [{ t: 24, r: 0, b: 20, l: 0 }, true]]) {
+        const L = puzzleLayout(W, H, ins, size, { door });
         const tag = `${W}x${H} board ${size.w}x${size.h}`;
         for (const [name, r] of Object.entries(L.buttons)) {
           assert.ok(r.w >= 64 && r.h >= 64, `${tag} ${name} is ${r.w}x${r.h}`);
@@ -31,6 +31,11 @@ test('the puzzle screen fits at every size: controls big enough, inside, apart',
         assert.ok(!overlap(L.frame, L.well) && !overlap(L.well, L.tray), `${tag} the well overlaps`);
         for (const [name, r] of Object.entries(L.buttons)) {
           for (const area of ['frame', 'well', 'tray']) assert.ok(!overlap(r, L[area]), `${tag} ${name} sits on the ${area}`);
+        }
+        if (door) {
+          assert.ok(inside(L.doorstep, W, H), `${tag} doorstep leaves the screen`);
+          assert.ok(!overlap(L.doorstep, L.piecesRect), `${tag} the doorstep sits on the pieces`);
+          assert.ok(!overlap(L.doorstep, L.well) && !overlap(L.doorstep, L.frame), `${tag} the doorstep sits on the well or the frame`);
         }
         assert.ok(L.cell >= 20, `${tag} cell ${L.cell}`);
         assert.ok(L.origin.x >= L.sheet.x && L.origin.x + size.w * L.cell <= L.sheet.x + L.sheet.w + 1, `${tag} board is wider than its sheet`);
