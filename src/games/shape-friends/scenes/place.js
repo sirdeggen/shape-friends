@@ -83,7 +83,7 @@ export function enter(app, params) {
   const friend = makeFigure(app, friendId, P.friend.h, { pose: friendId === 'quad' ? 'wave' : 'idle', x: P.friend.x, footY: P.friend.footY, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.5 });
   root.append(audrey.el, friend.el);
   // Ro, who builds things and never speaks, keeps the bench in the Cutting Room and the plaza
-  const ro = ch === 1 || ch === 3 ? makeFigure(app, 'ro', P.friend.h * 0.78, { pose: 'idle', x: (P.port ? 0.35 : 0.32) * w, footY: P.friend.footY - 0.012 * h, anim: 'sf-breathe', delay: 0.9 }) : null;
+  const ro = ch === 1 || ch === 3 ? makeFigure(app, 'ro', P.friend.h * 0.78, { pose: 'idle', x: (P.port ? (small ? 0.3 : 0.35) : 0.32) * w, footY: P.friend.footY - 0.012 * h, anim: 'sf-breathe', delay: 0.9 }) : null;
   if (ro) root.append(ro.el);
   let wob = null;
   if (data.waiting.wobble) {
@@ -129,24 +129,26 @@ export function enter(app, params) {
   // small buttons
   const mr = Math.max(12, app.ins.r);
   const mb = Math.max(12, app.ins.b);
-  const wallBtn = app.btn({ name: 'wall', label: 'Wall', icon: 'wall', shape: 'rect', colour: PAL.deepMag, w: 96, h: 92, x: w - mr - 96, y: h - mb - 92, onPress: () => app.go('wall', { back: ['place', { chapter: ch }] }) });
-  const freeBtn = app.btn({ name: 'free', label: 'Free play', icon: 'scissors', shape: 'hex', colour: PAL.magenta, w: 124, h: 98, x: w - mr - 96 - 8 - 124, y: h - mb - 98, onPress: () => app.go('studio', { back: ['place', { chapter: ch }] }) });
+  // on a phone Free play sits in the top bar beside Home and Wall alone in the bottom corner, so that neither covers a pair of feet
+  const bw = small ? 84 : 96;
+  const bh = small ? 84 : 92;
+  const wallBtn = app.btn({ name: 'wall', label: 'Wall', icon: 'wall', shape: 'rect', colour: PAL.deepMag, w: bw, h: bh, x: w - mr - bw, y: h - mb - bh, onPress: () => app.go('wall', { back: ['place', { chapter: ch }] }) });
+  const freeBtn = small
+    ? app.btn({ name: 'free', label: 'Free play', icon: 'scissors', shape: 'rect', colour: PAL.magenta, w: 98, h: 76, x: Math.max(12, app.ins.l) + 84 + 8, y: Math.max(12, app.ins.t) + 4, size: 15, onPress: () => app.go('studio', { back: ['place', { chapter: ch }] }) })
+    : app.btn({ name: 'free', label: 'Free play', icon: 'scissors', shape: 'hex', colour: PAL.magenta, w: 124, h: 98, x: w - mr - 96 - 8 - 124, y: h - mb - 98, onPress: () => app.go('studio', { back: ['place', { chapter: ch }] }) });
   [wallBtn, freeBtn].forEach((b) => { b.style.zIndex = '20'; root.append(b); });
   // all four pictures are done: a plain way on, to the quiet scene which shows what she made
   if (chapter.puzzles.every((q) => done.has(q))) {
     const ow = small ? 132 : 156;
     const oh = 96;
     // in portrait it sits where the line of text stood (the line has stepped aside by then); in landscape between Ro and the friend
-    const ox = P.port ? (w - ow) / 2 : 0.5 * w - ow / 2 - 40;
-    const oy = P.port ? P.well.y + (P.well.h - oh) / 2 : h - mb - oh;
+    // on a phone it stands above Wall, in the free corner; on a tablet in portrait where the line of text stood
+    const ox = small ? w - mr - ow : P.port ? (w - ow) / 2 : 0.5 * w - ow / 2 - 40;
+    const oy = small ? h - mb - bh - 10 - oh : P.port ? P.well.y + (P.well.h - oh) / 2 : h - mb - oh;
     const onward = app.btn({ name: 'rest', label: 'All done', aria: 'All four pictures are done. Go on', icon: 'arrow', font: 'display', size: 19, shape: 'rect', colour: PAL.leaf, w: ow, h: oh, x: Math.max(12, ox), y: oy, onPress: () => { app.sounds.pat(); app.go('rest', { chapter: ch }); } });
     onward.style.zIndex = '21';
     onward.classList.add('sf-next');
     root.append(onward);
-  }
-  if (P.port) {
-    // in portrait the people stand lower; keep the buttons clear of them
-    wallBtn.style.top = `${h - mb - 92}px`;
   }
 
   function openPuzzle(pid) {

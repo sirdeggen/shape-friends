@@ -34,8 +34,8 @@ export function placeLayout(W, H, ins = { t: 0, r: 0, b: 0, l: 0 }) {
   const well = port ? { y: Math.max(12, ins.t) + 110, h: small ? 132 : 84 } : null;
   return {
     port, sheet, sheets, lines, well,
-    audrey: port ? { x: 0.2 * W, footY: 0.965 * H, h: 0.26 * H } : { x: 0.14 * W, footY: 0.94 * H, h: 0.34 * H },
-    friend: port ? { x: 0.72 * W, footY: 0.955 * H, h: 0.21 * H } : { x: 0.66 * W, footY: 0.93 * H, h: 0.3 * H },
+    audrey: port ? { x: (small ? 0.17 : 0.2) * W, footY: 0.965 * H, h: 0.26 * H } : { x: 0.14 * W, footY: 0.94 * H, h: 0.34 * H },
+    friend: port ? { x: (small ? 0.5 : 0.72) * W, footY: 0.955 * H, h: (small ? 0.175 : 0.21) * H } : { x: 0.66 * W, footY: 0.93 * H, h: 0.3 * H },
     doorstep: port ? { x: 0.48 * W, footY: 0.965 * H, h: 0.11 * H } : { x: 0.46 * W, footY: 0.965 * H, h: 0.12 * H },
   };
 }
