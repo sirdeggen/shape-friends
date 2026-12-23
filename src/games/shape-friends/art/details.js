@@ -57,6 +57,30 @@ const COVER = {
   },
 };
 
+// the Garden: a flower on every covered tile, and stepping stones through the gap in the hedge
+COVER['3.1'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    const petals = [PAL.rose, PAL.lemon, PAL.paper, PAL.tangerine, PAL.rose, PAL.paper];
+    for (let cy = 0; cy < 3; cy += 1) {
+      for (let cx = 0; cx < 5; cx += 1) {
+        if (cx === 2 && cy === 2) continue;
+        const k = cx * 3 + cy;
+        const fx = X(cx + 0.27);
+        const fy = Y(cy + 0.3);
+        for (let i = 0; i < 6; i += 1) {
+          const a = (i / 6) * Math.PI * 2 + k;
+          flat(ctx, ellipsePoly(fx + Math.cos(a) * c * 0.085, fy + Math.sin(a) * c * 0.085, c * 0.07, c * 0.04, 10, a), petals[(k + i) % petals.length], { rim: 0.3, seed: k + i });
+        }
+        flat(ctx, ellipsePoly(fx, fy, c * 0.05, c * 0.05, 10), k % 2 ? PAL.vermilion : PAL.ink, { rim: 0.2, seed: k });
+      }
+    }
+    flat(ctx, ellipsePoly(X(2.5), Y(2.3), c * 0.22, c * 0.13, 14), PAL.paper, { rim: 0.5, seed: 3 });
+    flat(ctx, ellipsePoly(X(2.5), Y(2.72), c * 0.22, c * 0.13, 14), PAL.paper, { rim: 0.5, seed: 4 });
+  },
+  center: [2.5, 1.5], radius: 3.1,
+};
+
 const WHEEL = {
   '4.1': {
     front: (ctx, c) => {
