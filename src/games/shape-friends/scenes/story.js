@@ -64,11 +64,16 @@ export function enter(app, params) {
     // in portrait the wall's floor holds the line with the speaker standing beside it, and the guests along the bottom, left of Next
     const figW = small ? 0 : 124; // on a tablet in portrait the speaker stands beside the line; on a phone the line is full width and she stands left of Next
     const wellBottom = h - Math.max(24, app.ins.b + 8) - 96;
-    const feet = onWall ? (portrait ? (small ? h - Math.max(14, app.ins.b + 6) : wellBottom - 4) : h - Math.max(24, app.ins.b + 20)) : portrait ? 0.67 * h : 0.76 * h;
+    // in portrait the people stand on the line of text's upper edge, never behind it
+    const phoneWell = small ? (beat.wall ? 178 : 210) : 150;
+    const wellTop = h - phoneWell - Math.max(24, app.ins.b + 8) - 96;
+    const feet = onWall ? (portrait ? (small ? h - Math.max(14, app.ins.b + 6) : wellBottom - 4) : h - Math.max(24, app.ins.b + 20)) : portrait ? Math.min(0.67 * h, wellTop - 10) : 0.76 * h;
     // a beat may set its own composition (ms, mx, os, ox); in portrait the people are drawn a little smaller
     const pk = portrait ? 0.74 : 1;
-    const speakerH = onWall ? (portrait ? (small ? 0.12 : 0.14) * h : 0.27 * h) : beat.ms ? beat.ms * pk * h : (portrait ? 0.34 : 0.44) * h;
-    const speakerX = onWall ? (portrait ? (small ? 48 : 24 + figW / 2 - 6) : 0.125 * w) : beat.mx ? (portrait ? 0.3 + (beat.mx - 0.3) * 0.5 : beat.mx) * w : main === 'audrey' ? (portrait ? 0.3 * w : 0.24 * w) : (portrait ? 0.34 * w : 0.28 * w);
+    const speakerHRaw = onWall ? (portrait ? (small ? 0.12 : 0.14) * h : 0.27 * h) : beat.ms ? beat.ms * pk * h : (portrait ? 0.34 : 0.44) * h;
+    // in portrait the speaker never takes more than 0.6 of the width, so that the listener stands beside and not behind
+    const speakerH = onWall ? speakerHRaw : Math.min(speakerHRaw, feet - Math.max(app.ins.t, 12) - 96, portrait && other ? 0.5 * w : 1e9);
+    const speakerX = onWall ? (portrait ? (small ? 48 : 24 + figW / 2 - 6) : 0.125 * w) : beat.mx ? (portrait ? 0.27 : beat.mx) * w : main === 'audrey' ? (portrait ? 0.3 * w : 0.24 * w) : (portrait ? 0.34 * w : 0.28 * w);
     const poseOf = (id, isMain) => {
       if (id === 'audrey') return beat.mood === 'glad' ? 'glad' : beat.mood === 'cheer' ? 'cheer' : beat.mood === 'thinking' ? 'thinking' : beat.mood === 'shy' ? 'shy' : 'idle';
       if (id === 'wobble') return beat.peek ? 'peek' : beat.mood === 'glad' ? 'glad' : isMain ? 'shy' : 'idle';
@@ -86,7 +91,7 @@ export function enter(app, params) {
       root.append(f.el);
       figs.push(f);
     };
-    if (other && !beat.guests) add(other, onWall ? (portrait ? (small ? 118 : w - 60) : 0.72 * w) : beat.ox ? (portrait ? 0.76 : beat.ox) * w : portrait ? 0.76 * w : 0.74 * w, onWall ? (portrait ? (small ? 0.1 : 0.16) : 0.22) * h : beat.os ? beat.os * pk * h : (portrait ? 0.24 : 0.32) * h, false);
+    if (other && !beat.guests) add(other, onWall ? (portrait ? (small ? 118 : w - 60) : 0.72 * w) : beat.ox ? (portrait ? 0.8 : beat.ox) * w : portrait ? 0.76 * w : 0.74 * w, onWall ? (portrait ? (small ? 0.1 : 0.16) : 0.22) * h : beat.os ? beat.os * pk * h : (portrait ? 0.24 : 0.32) * h, false);
     if (beat.guests) {
       ['mommy', 'daddy', 'mia', 'olivia'].forEach((g, k) => {
         const gy = portrait ? h - Math.max(14, app.ins.b + 6) : 0.97 * h;
