@@ -2,7 +2,7 @@
 import { folk } from './folk.js';
 
 /**
- * makeFigure(app, id, height, { pose, x, footY, anim, delay, guest }) -> { el, set(pose), say(), destroy() }
+ * makeFigure(app, id, height, { pose, x, footY, anim, delay, guest, keepIn }) -> { el, set(pose), say(), destroy() }
  * x is the horizontal centre of the feet, footY is the y of the feet, both in scene px.
  */
 export function makeFigure(app, id, height, o = {}) {
@@ -29,7 +29,12 @@ export function makeFigure(app, id, height, o = {}) {
     cv.getContext('2d').drawImage(f.canvas, 0, 0);
     el.style.width = `${f.w}px`;
     el.style.height = `${f.h}px`;
-    if (o.x != null) el.style.left = `${o.x - f.footX}px`;
+    if (o.x != null) {
+      let left = o.x - f.footX;
+      // keepIn: [min, max] of the box on screen; a figure never stands half out of the picture or under a button
+      if (o.keepIn) left = Math.max(o.keepIn[0], Math.min(o.keepIn[1] - f.w, left));
+      el.style.left = `${left}px`;
+    }
     if (o.footY != null) el.style.top = `${o.footY - f.footY}px`;
     el.style.transformOrigin = `${f.footX}px ${f.footY}px`;
     box = f;

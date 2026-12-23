@@ -296,7 +296,7 @@ export function paintPolys(ctx, polys, colour, opts = {}) {
   if (!polys.length) return;
   const b = bounds(polys);
   const rand = mulberry(seed * 7919 + 13);
-  const base = back ? mix(colour, PAL.paper, 0.38) : colour;
+  const base = back ? mix(colour, PAL.paper, 0.2) : colour; // the reverse is the same paper, a little paler, with paste streaks
   ctx.save();
   if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
   ctx.lineJoin = 'round';
@@ -345,7 +345,7 @@ export function paintPolys(ctx, polys, colour, opts = {}) {
     const y = b.y0 + rand() * b.h;
     const w = 1.5 + rand() * Math.min(18, Math.max(2.5, size / 26));
     const bow = (rand() - 0.5) * len * 0.12;
-    const calm = size > 500 ? 0.6 : 1;
+    const calm = (size > 500 ? 0.6 : 1) * 0.55; // the brush is a faint grain, not a filter laid over every sheet
     ctx.strokeStyle = rand() < 0.7 ? `rgba(255,250,235,${(back ? 0.06 : 0.055 + rand() * 0.06) * calm})` : `rgba(10,15,58,${(0.035 + rand() * 0.05) * calm})`;
     ctx.lineWidth = w;
     ctx.beginPath();

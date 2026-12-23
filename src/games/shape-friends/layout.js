@@ -46,11 +46,11 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
   } else {
     const top = m.t;
     const barH = big;
-    const frameY = top + barH + 8;
+    const frameY = top + barH + (md === 'phone' ? 16 : 8);
     const phone = md === 'phone';
     const strip = phone ? med + 8 : 0; // sound, voice and the tools get their own strip on a phone
-    const trayH = phone ? Math.round(H * 0.225) : Math.round(H * 0.285);
-    const wh = phone ? 168 : wellH;
+    const trayH = phone ? Math.round(H * 0.25) : Math.round(H * 0.285);
+    const wh = phone ? 140 : wellH;
     const fh = H - frameY - wh - 8 - strip - trayH - m.b - (phone ? 8 : 16);
     L.frame = rect(m.l, frameY, W - m.l - m.r, fh);
     L.well = rect(m.l, frameY + fh + 8, W - m.l - m.r, wh);
@@ -85,11 +85,23 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
   }
   // the sheet of white paper inside the frame, with room for the title tab on top
   const tabH = md === 'phone' ? 36 : 44;
+  const tabW = md === 'phone' ? 300 : 380;
   L.sheet = rect(L.frame.x + fpad, L.frame.y + fpad + tabH - 6, L.frame.w - fpad * 2, L.frame.h - fpad * 2 - tabH + 6);
-  L.tab = rect(L.frame.x + L.frame.w / 2 - 190, L.frame.y + 2, 380, tabH);
+  L.tab = rect(L.frame.x + L.frame.w / 2 - tabW / 2, L.frame.y + 2, tabW, tabH);
   const maxCell = opts.maxCell || (md === 'phone' ? 80 : 128);
   const pad = 0.32; // the picture fills most of the sheet
   L.cell = Math.max(20, Math.floor(Math.min(L.sheet.w / (size.w + pad * 2), L.sheet.h / (size.h + pad * 2), maxCell)));
+  if (md !== 'land') {
+    // a tall picture does not sit in a wide box with bare paper at both sides: the frame takes the picture's own shape
+    // and the place shows beside it
+    const want = Math.ceil((size.w + pad * 2) * L.cell + fpad * 2);
+    const fw = Math.max(Math.min(L.frame.w, 400), Math.min(L.frame.w, want));
+    if (fw < L.frame.w) {
+      L.frame = rect(Math.round(L.frame.x + (L.frame.w - fw) / 2), L.frame.y, fw, L.frame.h);
+      L.sheet = rect(L.frame.x + fpad, L.frame.y + fpad + tabH - 6, L.frame.w - fpad * 2, L.frame.h - fpad * 2 - tabH + 6);
+      L.tab = rect(L.frame.x + L.frame.w / 2 - tabW / 2, L.frame.y + 2, tabW, tabH);
+    }
+  }
   L.origin = {
     x: Math.round(L.sheet.x + (L.sheet.w - size.w * L.cell) / 2),
     y: Math.round(L.sheet.y + (L.sheet.h - size.h * L.cell) / 2),

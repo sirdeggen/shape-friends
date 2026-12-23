@@ -25,7 +25,7 @@ export class Stage {
   /** gradient-free paper field with the grain of the sheet, for backgrounds */
   paperField(colour) {
     this.n += 1;
-    paintPolys(this.ctx, [rectPoly(-4, -4, this.w + 8, this.h + 8)], colour, { seed: this.seed + this.n, rim: 0, shadow: null, flat: true, strokes: 40, blotch: 2.4, speck: 0 });
+    paintPolys(this.ctx, [rectPoly(-4, -4, this.w + 8, this.h + 8)], colour, { seed: this.seed + this.n, rim: 0, shadow: null, flat: true, strokes: 14, blotch: 2.4, speck: 0 });
   }
 
   /** paint polys (already placed) as one sheet */

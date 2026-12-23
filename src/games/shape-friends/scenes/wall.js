@@ -39,7 +39,7 @@ function paintNiche(w, h, dpr, { filled = false, seed = 4 } = {}) {
   const cv = makeCanvas(w * dpr, h * dpr);
   const ctx = cv.getContext('2d');
   ctx.scale(dpr, dpr);
-  paintPolys(ctx, cutEdge([rectPoly(1, 1, w - 2, h - 2)], { seed, unit: 60, step: 0.8, side: 0.01, corner: 0.006, over: 0 }), mix(PAL.deep, PAL.paper, 0.05), { seed, rim: 1.5, shadow: { dx: 3, dy: 6, blur: 8, colour: 'rgba(7,16,74,0.4)' }, strokes: 4, blotch: 0.6, speck: 0 });
+  paintPolys(ctx, cutEdge([rectPoly(1, 1, w - 2, h - 2)], { seed, unit: 60, step: 0.8, side: 0.01, corner: 0.006, over: 0 }), '#34489F', { seed, rim: 1.5, shadow: { dx: 3, dy: 6, blur: 8, colour: 'rgba(7,16,74,0.4)' }, strokes: 4, blotch: 0.6, speck: 0 });
   const cell = Math.floor(Math.min(w, h) * 0.26);
   const ox = (w - 3 * cell) / 2;
   const oy = (h - 3 * cell) / 2;
@@ -68,7 +68,13 @@ function paintNiche(w, h, dpr, { filled = false, seed = 4 } = {}) {
     ctx.arc(ox + 1.15 * cell, oy + 1.5 * cell, 0.3 * cell, 0.2 * Math.PI, 0.8 * Math.PI);
     ctx.stroke();
   } else {
-    paintPolys(ctx, loops, PAL.night, { seed: 8, rim: 0, shadow: null, flat: true, strokes: 2, blotch: 0.5, speck: 0 });
+    // the niche is lit from the start: a warm pool of light waits on the empty shape
+    paintPolys(ctx, loops, '#22337F', { seed: 8, rim: 0, shadow: null, flat: true, strokes: 0, blotch: 0.4, speck: 0 });
+    const g = ctx.createRadialGradient(w / 2, h * 0.42, 0, w / 2, h * 0.42, w * 0.62);
+    g.addColorStop(0, 'rgba(255,216,31,0.45)');
+    g.addColorStop(1, 'rgba(255,216,31,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
     ctx.save();
     ctx.setLineDash([6, 6]);
     ctx.strokeStyle = 'rgba(251,248,240,0.35)';

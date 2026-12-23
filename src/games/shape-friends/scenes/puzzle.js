@@ -150,21 +150,6 @@ export function enter(app, params) {
   const fr = paintFrame(Ly.frame.w, Ly.frame.h, dpr, { seed: 5 + ch });
   fr.style.cssText = `position:absolute;left:${Ly.frame.x - 12}px;top:${Ly.frame.y - 12}px;width:${Ly.frame.w + 24}px;height:${Ly.frame.h + 24}px;z-index:1;pointer-events:none`;
   root.append(fr);
-  if (mode === 'land') {
-    // the tools sit on a strip of paper of their own, so that no button lies over the scenery
-    const need = { turn: needsTurn, flip: needsFlip, fold: mirror };
-    const used = ['home', 'table', 'undo', 'help', ...['turn', 'flip', 'fold'].filter((n) => need[n])].map((n) => Ly.buttons[n]);
-    const bottom = Math.max(...used.map((r) => r.y + r.h)) + 12;
-    const shelf = makeCanvas((200 + 24) * dpr, (bottom - Ly.m.t + 16 + 24) * dpr);
-    const c = shelf.getContext('2d');
-    c.scale(dpr, dpr);
-    c.translate(12, 12);
-    const sw0 = Ly.buttons.help.x + Ly.buttons.help.w - Ly.m.l + 16;
-    const strip = cutEdge([roundedPoly([[0, 0], [sw0, 0], [sw0, bottom - Ly.m.t + 16], [0, bottom - Ly.m.t + 16]], 6)], { seed: 12 + ch, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 });
-    paintPolys(c, strip, mix(['#FFF1A8', '#D4E4FF', '#CFEBD6', '#CCD3F7', '#F2C9DD'][ch - 1], PAL.paper, 0.35), { seed: 21, rim: 1.4, shadow: { dx: 2, dy: 4, blur: 6, colour: 'rgba(15,31,107,0.3)' }, strokes: 3, blotch: 0.5, speck: 0 });
-    shelf.style.cssText = `position:absolute;left:${Ly.m.l - 8 - 12}px;top:${Ly.m.t - 8 - 12}px;width:${224}px;height:${bottom - Ly.m.t + 16 + 24}px;z-index:1;pointer-events:none`;
-    root.append(shelf);
-  }
   const mat = makeCanvas(sh.w * dpr, sh.h * dpr);
   {
     const c = mat.getContext('2d');
@@ -175,11 +160,11 @@ export function enter(app, params) {
   pos(mat, sh, 2);
   const tab = document.createElement('div');
   tab.className = 'sf-tabtitle';
-  tab.style.cssText = `left:${Ly.frame.x + Ly.frame.w / 2 - 190}px;top:${Ly.frame.y - 6}px;width:380px;height:${mode === 'phone' ? 34 : 44}px;z-index:9`;
+  tab.style.cssText = `left:${Ly.tab.x}px;top:${Ly.frame.y - 6}px;width:${Ly.tab.w}px;height:${mode === 'phone' ? 34 : 44}px;z-index:9`;
   tab.textContent = puzzle.title;
   tab.dataset.name = 'title';
   root.append(tab);
-  tab.style.fontSize = `${Math.min(22, Math.floor((360 / Math.max(10, puzzle.title.length)) * 1.55))}px`;
+  tab.style.fontSize = `${Math.max(16, Math.min(22, Math.floor(((Ly.tab.w - 20) / Math.max(10, puzzle.title.length)) * 1.55)))}px`;
 
   const ox = origin.x - sh.x;
   const oy = origin.y - sh.y;
@@ -320,8 +305,9 @@ export function enter(app, params) {
     const th = Ly.tray.h;
     const cut = (pts, seed) => cutEdge([roundedPoly(pts, 6)], { seed, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 });
     const pale = (hex) => mix(hex, PAL.paper, 0.62);
-    const tones = [[PAL.rose, PAL.lemon], [PAL.sky, PAL.rose], [PAL.lemon, PAL.leaf], [PAL.sky, PAL.rose], [PAL.rose, PAL.lemon]][ch - 1];
-    paintPolys(c, cut([[1, 14], [tw - 1, 14], [tw - 1, th - 1], [1, th - 1]], 17), pale(PAL.tangerine), { seed: 3, rim: 1.6, shadow: { dx: 3, dy: 6, blur: 8, colour: 'rgba(15,31,107,0.3)' }, strokes: 4, blotch: 0.6, speck: 0 });
+    // one plain white strip under every row: pieces of any colour read on it, and no pastel competes with them
+    const tones = [PAL.paper, PAL.paper];
+    paintPolys(c, cut([[1, 14], [tw - 1, 14], [tw - 1, th - 1], [1, th - 1]], 17), mix(PAL.tangerine, PAL.paper, 0.78), { seed: 3, rim: 1.6, shadow: { dx: 3, dy: 6, blur: 8, colour: 'rgba(15,31,107,0.3)' }, strokes: 4, blotch: 0.6, speck: 0 });
     // one strip for every row of the packed pieces
     const rowsY = new Map();
     for (const q of pack.slots) {
@@ -337,7 +323,7 @@ export function enter(app, params) {
       const y1 = Math.min(th - 8, offY + r.y1 + 10);
       const inset = 7 + (i % 2) * 8;
       const strip = cutEdge([roundedPoly([[inset, y0], [tw - 9 - (i % 2) * 4, y0 + (i % 2 ? 2 : -1)], [tw - 9 - (i % 2) * 4, y1], [inset, y1 + 1]], 3)], { seed: 30 + i, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 });
-      paintPolys(c, strip, pale(tones[i % 2]), { seed: 40 + i, rim: 1, shadow: { dx: 1, dy: 3, blur: 3, colour: 'rgba(15,31,107,0.22)' }, strokes: 3, blotch: 0.5, speck: 0 });
+      paintPolys(c, strip, tones[i % 2], { seed: 40 + i, rim: 1, shadow: { dx: 1, dy: 3, blur: 3, colour: 'rgba(15,31,107,0.22)' }, strokes: 3, blotch: 0.5, speck: 0 });
     });
     paintPolys(c, cutEdge([[[1, 0], [tw - 1, 0], [tw - 1, 34], [tw / 2, 44], [1, 34]]], { seed: 19, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 }), PAL.tangerine, { seed: 5, rim: 1.6, shadow: { dx: 2, dy: 4, blur: 5, colour: 'rgba(15,31,107,0.3)' }, strokes: 3, blotch: 0.5, speck: 0 });
   }

@@ -357,12 +357,21 @@ export function paintPlace(ch, w, h, dpr, opts = {}) {
 }
 
 export function paintWall(w, h, dpr) {
+  // a white plaster wall with big cut-out leaves and algae in the corners and a floor of tiles: the wall of the festival is a bright place
   const S = new Stage(w, h, dpr, 77);
-  S.paperField(PAL.deep);
-  S.form(() => F.leafForm(3, 0.4 * w, 0.8 * h), 0.9 * w, 0.5 * h, mix(PAL.deep, PAL.ultra, 0.3), { rot: 24, shadow: false, rim: 0 });
-  S.form(() => F.cloverForm(5, 0.5 * Math.min(w, h)), 0.1 * w, 0.85 * h, mix(PAL.deep, PAL.ultra, 0.22), { shadow: false, rim: 0 });
-  stars(S, 14, [0.02 * w, 0.02 * h, 0.98 * w, 0.98 * h], mix(PAL.deep, PAL.paper, 0.2), 0.8);
-  S.light(0.15 * w, 0.1 * h, 0.8 * w, 0.14);
+  const u = S.u;
+  S.paperField(mix(PAL.paper, PAL.lemon, 0.22));
+  S.form(() => F.leafForm(3, 0.5 * Math.min(w, h * 1.3), 0.95 * h), 0.06 * w, 0.42 * h, PAL.leaf, { rot: -24, rim: 1.6 * u, sdx: 8, sdy: 12, sblur: 16 });
+  S.form(() => F.leafForm(8, 0.4 * Math.min(w, h * 1.3), 0.8 * h), 0.96 * w, 0.5 * h, PAL.magenta, { rot: 28, rim: 1.6 * u });
+  S.form(() => F.seaweed(21, 0.16 * w, 0.62 * h), 0.03 * w, 0.78 * h, PAL.ultra, { rim: 1.4 * u });
+  S.form(() => F.seaweed(22, 0.14 * w, 0.5 * h), 0.99 * w, 0.2 * h, PAL.vermilion, { rim: 1.4 * u, rot: 180 });
+  S.form(() => F.cloverForm(5, 0.34 * Math.min(w, h)), 0.9 * w, 0.9 * h, PAL.lemon, { rot: 14 });
+  S.form(() => F.starForm(33, 0.07 * Math.min(w, h)), 0.5 * w, 0.045 * h, PAL.tangerine, { rot: 8 });
+  // the floor: tangerine boards under a lemon edge, where the people stand
+  const fy = 0.9 * h;
+  S.sheet([rectPoly(-10, fy, w + 20, h - fy + 10)], PAL.tangerine, { sdy: -5, sblur: 8, rim: 1.4 * u });
+  S.sheet([rectPoly(-10, fy, w + 20, 0.018 * h)], PAL.lemon, { shadow: false, rim: 0.8, strokes: 1 });
+  S.light(0.15 * w, 0.1 * h, 0.8 * w, 0.18);
   return { canvas: S.canvas };
 }
 

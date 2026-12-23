@@ -4,6 +4,8 @@ import * as L from '../lattice.js';
 import * as F from './forms.js';
 import { PAL, makeCanvas, paintPolys, cutEdge, rectPoly, tracePolys, grain, mulberry, mix, lighten, darken, alpha, ellipsePoly } from './paper.js';
 
+const HOLE = '#34489F';
+
 function pins(ctx, w, h) {
   for (const [x, y] of [[16, 16], [w - 16, 16], [16, h - 16], [w - 16, h - 16]]) {
     ctx.save();
@@ -103,11 +105,23 @@ export function paintStencil({ w, h, dpr, cell, ox, oy, chips, guides = null, se
 
   const bx = base.getContext('2d');
   bx.scale(dpr, dpr);
-  paintPolys(bx, hole, PAL.deep, { seed: seed + 2, rim: 0, shadow: null, flat: true, strokes: 14, blotch: 1, speck: 0 });
+  // the hole shows a mid-tone shadow of the chapter's ink (not a dark slab): flat paper, a soft inner shadow under its top-left lip
+  paintPolys(bx, hole, HOLE, { seed: seed + 2, rim: 0, shadow: null, flat: true, strokes: 0, blotch: 0.5, speck: 0 });
   bx.save();
   tracePolys(bx, hole);
   bx.clip();
-  bx.strokeStyle = 'rgba(255,255,255,0.09)';
+  bx.translate(5, 6);
+  tracePolys(bx, hole);
+  bx.translate(-5, -6);
+  bx.lineJoin = 'round';
+  bx.strokeStyle = 'rgba(8,18,80,0.45)';
+  bx.lineWidth = 10;
+  bx.stroke();
+  bx.restore();
+  bx.save();
+  tracePolys(bx, hole);
+  bx.clip();
+  bx.strokeStyle = 'rgba(255,255,255,0.1)';
   bx.lineWidth = 1;
   for (let x = 0; x <= 12; x += 1) {
     bx.beginPath();
@@ -325,7 +339,7 @@ export function paintWheelSheet({ w, h, dpr, cx, cy, R, rings, seed = 11, tones 
   pins(sx, w, h);
   const bx = base.getContext('2d');
   bx.scale(dpr, dpr);
-  paintPolys(bx, hole, PAL.deep, { seed: seed + 2, rim: 0, shadow: null, flat: true, strokes: 12, blotch: 1, speck: 0 });
+  paintPolys(bx, hole, HOLE, { seed: seed + 2, rim: 0, shadow: null, flat: true, strokes: 0, blotch: 0.5, speck: 0 });
   bx.save();
   tracePolys(bx, hole);
   bx.clip();

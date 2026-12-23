@@ -63,9 +63,9 @@ export function enter(app, params) {
     // in portrait the wall's floor holds the line with the speaker standing beside it, and the guests along the bottom, left of Next
     const figW = small ? 0 : 124; // on a tablet in portrait the speaker stands beside the line; on a phone the line is full width and she stands left of Next
     const wellBottom = h - Math.max(24, app.ins.b + 8) - 96;
-    const feet = onWall ? (portrait ? (small ? h - Math.max(14, app.ins.b + 6) : wellBottom - 4) : h - Math.max(8, app.ins.b + 4)) : portrait ? 0.67 * h : 0.76 * h;
+    const feet = onWall ? (portrait ? (small ? h - Math.max(14, app.ins.b + 6) : wellBottom - 4) : h - Math.max(24, app.ins.b + 20)) : portrait ? 0.67 * h : 0.76 * h;
     const speakerH = onWall ? (portrait ? (small ? 0.12 : 0.14) * h : 0.27 * h) : (portrait ? 0.34 : 0.44) * h;
-    const speakerX = onWall ? (portrait ? (small ? 48 : 24 + figW / 2 - 6) : 0.1 * w) : main === 'audrey' ? (portrait ? 0.3 * w : 0.24 * w) : (portrait ? 0.34 * w : 0.28 * w);
+    const speakerX = onWall ? (portrait ? (small ? 48 : 24 + figW / 2 - 6) : 0.125 * w) : main === 'audrey' ? (portrait ? 0.3 * w : 0.24 * w) : (portrait ? 0.34 * w : 0.28 * w);
     const poseOf = (id, isMain) => {
       if (id === 'audrey') return beat.mood === 'glad' ? 'glad' : beat.mood === 'cheer' ? 'cheer' : beat.mood === 'thinking' ? 'thinking' : beat.mood === 'shy' ? 'shy' : 'idle';
       if (id === 'wobble') return beat.peek ? 'peek' : beat.mood === 'glad' ? 'glad' : isMain ? 'shy' : 'idle';
@@ -74,14 +74,16 @@ export function enter(app, params) {
       return 'idle';
     };
     const peekers = [];
+    // Next stands at the bottom right: a figure on the floor of the wall keeps clear of it and of the screen's edges
+    const nextLeft = w - Math.max(14, app.ins.r) - 200;
     const add = (id, x, ht, isMain) => {
       if (id === 'wobble' && beat.peek) peekers.push({ x, ht });
-      const f = makeFigure(app, id, ht, { pose: poseOf(id, isMain), x, footY: feet, anim: id === 'dot' ? 'sf-bounce' : 'sf-breathe' });
+      const f = makeFigure(app, id, ht, { pose: poseOf(id, isMain), x, footY: feet, anim: id === 'dot' ? 'sf-bounce' : 'sf-breathe', keepIn: [8, onWall && !isMain ? nextLeft - 8 : w - 8] });
       f.el.style.zIndex = '6';
       root.append(f.el);
       figs.push(f);
     };
-    if (other && !beat.guests) add(other, onWall ? (portrait ? (small ? 118 : w - 60) : 0.7 * w) : portrait ? 0.76 * w : 0.74 * w, onWall ? (portrait ? (small ? 0.1 : 0.16) : 0.22) * h : (portrait ? 0.24 : 0.32) * h, false);
+    if (other && !beat.guests) add(other, onWall ? (portrait ? (small ? 118 : w - 60) : 0.72 * w) : portrait ? 0.76 * w : 0.74 * w, onWall ? (portrait ? (small ? 0.1 : 0.16) : 0.22) * h : (portrait ? 0.24 : 0.32) * h, false);
     if (beat.guests) {
       ['mommy', 'daddy', 'mia', 'olivia'].forEach((g, k) => {
         const gy = portrait ? h - Math.max(14, app.ins.b + 6) : 0.97 * h;
@@ -105,8 +107,8 @@ export function enter(app, params) {
     well?.destroy();
     const phone = Math.min(w, h) < 500;
     const wh = phone ? (beat.wall ? 178 : 210) : 150;
-    const ww = portrait ? w - 48 : beat.wall ? Math.min(0.46 * w, w - 440) : Math.min(0.62 * w, w - 440);
-    const rect = { x: portrait ? 24 + (beat.wall ? figW : 0) : Math.max(24, app.ins.l + 24) + (beat.wall ? 0.13 * w : 0), y: h - wh - Math.max(24, app.ins.b + 8) - (portrait ? 96 : 0), w: beat.wall && portrait ? w - 48 - figW : ww, h: wh };
+    const ww = portrait ? w - 48 : beat.wall ? Math.min(0.36 * w, w - 440) : Math.min(0.62 * w, w - 440);
+    const rect = { x: portrait ? 24 + (beat.wall ? figW : 0) : Math.max(24, app.ins.l + 24) + (beat.wall ? 0.19 * w : 0), y: h - wh - Math.max(24, app.ins.b + 8) - (portrait ? 96 : 0), w: beat.wall && portrait ? w - 48 - figW : ww, h: wh };
     well = makeWell(app, root, rect, { size: phone ? 24 : 26, name: 'beat-text', zIndex: 20 });
     well.show(beat);
     app.lines.say([beat], () => {});
