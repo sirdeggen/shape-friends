@@ -46,7 +46,7 @@ export function enter(app, params) {
   const feet = phone ? by + bay : port ? by + bay + 0.26 * h : 0.8 * h;
   const tallFeet = 0.83 * h; // a tablet in portrait: the figures stand beside the line, Audrey at more than a quarter of the height
   const aud = makeFigure(app, 'audrey', phone ? 0.19 * h : (port ? 0.27 : 0.36) * h, { pose: 'glad', x: phone ? w - 88 : port ? 0.2 * w : 0.7 * w, footY: phone ? feet : port ? tallFeet : 0.8 * h, anim: 'sf-breathe' });
-  const friendSpot = { height: phone ? 0.12 * h : (port ? 0.18 : 0.3) * h, x: phone ? w - 34 : port ? 0.86 * w : 0.88 * w, footY: phone ? feet : port ? tallFeet : 0.8 * h };
+  const friendSpot = { height: phone ? 0.12 * h : (port ? 0.18 : 0.3) * h, x: phone ? w - 46 : port ? 0.86 * w : 0.88 * w, footY: phone ? feet : port ? tallFeet : 0.8 * h };
   const makeFriend = (id, pose) => makeFigure(app, id, friendSpot.height, { pose, x: friendSpot.x, footY: friendSpot.footY, anim: id === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.4 });
   let fr = makeFriend(friendId, 'glad');
   root.append(aud.el, fr.el);

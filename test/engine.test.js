@@ -165,7 +165,6 @@ test('waiting friends sit at the doorstep and mend into the tray', () => {
   const p = P('2.4');
   const st = E.deal(p, 0, new Set(['wob']));
   assert.equal(st.pieces.find((q) => q.k === 'wob').at, 'doorstep');
-  assert.deepEqual(E.nextStep(p, E.deal(p, 0, new Set(['wob']))).type === 'mend' || true, true);
   E.mend(st, new Set(['wob']));
   assert.equal(st.pieces.find((q) => q.k === 'wob').at, 'tray');
 });
@@ -212,4 +211,30 @@ test('undo restores the very same piece objects, so a screen never holds a stale
     n += 1;
   }
   assert.ok(E.isComplete(p, st));
+});
+
+test('Help points at a piece she can place before it asks for the friend on the doorstep', () => {
+  for (const [id, kind] of [['2.4', 'wob'], ['4.2', 'twelfth']]) {
+    const p = P(id);
+    const st = E.deal(p, 0, new Set([kind]));
+    const first = E.nextStep(p, st);
+    assert.equal(first.type, 'place', `${id}: Help places a piece first, it does not mend (got ${first.type})`);
+    // following Help to the end asks for the friend only when nothing else is left, and the picture completes
+    let mends = 0;
+    for (let i = 0; i < p.solution.length + 4 && !E.isComplete(p, st); i += 1) {
+      const s2 = E.nextStep(p, st);
+      assert.ok(s2, `${id} step ${i}`);
+      if (s2.type === 'mend') {
+        mends += 1;
+        assert.ok(E.flatPieces(st).length >= 1, `${id}: pieces were placed before the friend was asked for`);
+        E.mend(st, new Set([s2.kind]));
+        continue;
+      }
+      const pc = st.pieces.find((q) => q.uid === s2.uid);
+      if (p.type === 'wheel') E.dropWheel(p, st, s2.uid, (s2.start + pc.len / 2) * 30, pc.ring === 'in' ? 0.3 : 0.8);
+      else { pc.o = s2.o; E.dropCover(p, st, s2.uid, s2.x, s2.y); }
+    }
+    assert.equal(mends, 1, `${id}: the friend is asked in once`);
+    assert.ok(E.isComplete(p, st), `${id} completes by following Help`);
+  }
 });

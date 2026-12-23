@@ -83,6 +83,21 @@ test('the wall: six cells inside the screen and apart, at every size', () => {
   }
 });
 
+test('the wall grows with the chapters: only the bays she has reached, and the niche, each whole on the screen', () => {
+  for (const [W, H] of SIZES) {
+    for (let reached = 1; reached <= 5; reached += 1) {
+      const L = wallLayout(W, H, NO_INS, 0, 0, reached);
+      assert.equal(L.cells.length, reached + 1, `${W}x${H} reached ${reached}`);
+      assert.deepEqual(L.cells.filter((c) => c.who !== 'niche').map((c) => c.who), Array.from({ length: reached }, (_, i) => i + 1));
+      L.cells.forEach((c, i) => {
+        assert.ok(inside(c, W, H), `${W}x${H} reached ${reached} cell ${c.who}`);
+        for (let j = i + 1; j < L.cells.length; j += 1) assert.ok(!overlap(c, L.cells[j]), `${W}x${H} ${c.who} overlaps ${L.cells[j].who}`);
+      });
+      assert.ok(L.cs >= 60);
+    }
+  }
+});
+
 test('the place keeps its four sheets on screen and apart', () => {
   for (const [W, H] of SIZES) {
     const P = placeLayout(W, H);
