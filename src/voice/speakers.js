@@ -4,6 +4,7 @@
 
 /** The narrator of each speaking game. */
 export const NARRATORS = {
+  'shape-friends': { voice: 'F3', speed: 0.78, pitch: 1 },
   'shape-of-the-world': { voice: 'F3', speed: 0.9, pitch: 1 },
   'texas-grit': { voice: 'F3', speed: 0.78, pitch: 1 },
   'starship-merit': { voice: 'M5', speed: 0.78, pitch: 0.9 },
