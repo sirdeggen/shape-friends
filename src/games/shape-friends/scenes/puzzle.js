@@ -615,7 +615,7 @@ export function enter(app, params) {
     }
     app.lines.say(lines, (l) => well.show(l)).then(() => restoreLine());
   }
-  function select(uid) {
+  function select(uid, quiet = false) {
     sel = uid;
     for (const v of viewList()) v.el.classList.toggle('sel', v.p.uid === sel);
     for (const k of ['turn', 'flip']) chrome[k]?.classList.toggle('dim', !sel);
@@ -624,7 +624,7 @@ export function enter(app, params) {
       zTop += 1;
       v.z = zTop;
       if (v.lay === 'top') v.el.style.zIndex = String(zTop);
-      announceShape(v.p);
+      if (!quiet) announceShape(v.p);
     }
   }
 
@@ -886,6 +886,7 @@ export function enter(app, params) {
   // ---- hints: look here, a partial step, show me ----
   let hintKey = null;
   let hintRung = 0;
+  let foldNudged = false; // the first Help in a mirror puzzle points at Fold; after that the ladder goes on
   let hintLayer = null;
   const clearHint = () => {
     hintLayer?.remove();
@@ -904,7 +905,8 @@ export function enter(app, params) {
   function doHint() {
     lastInput = performance.now();
     if (app.info.phase === 'won') return;
-    if (mirror && !state.folded) {
+    if (mirror && !state.folded && !foldNudged) {
+      foldNudged = true;
       pulse('fold');
       app.lines.say([LINES.FOLD_TIP], (l) => well.show(l)).then(() => restoreLine());
       return;
@@ -951,9 +953,9 @@ export function enter(app, params) {
       hintLine(LINES.HINT1.text);
       showTarget(step);
     } else if (rung === 2) {
+      select(step.uid, true);
       hintLine(LINES.HINT2.text);
       showTarget(step);
-      select(step.uid);
       wiggle(v.el);
       if (plan && plan.flip) pulse('flip');
       else if (plan && plan.turns) pulse('turn');
