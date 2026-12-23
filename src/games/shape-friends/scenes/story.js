@@ -5,6 +5,7 @@ import { makeFigure } from '../art/figure.js';
 import { makeWell } from './well.js';
 import { BEATS, LINES } from '../story.js';
 import { buildWall } from './wall.js';
+import { paintBarrel } from '../art/scenes.js';
 
 export function enter(app, params) {
   const key = params.key;
@@ -22,6 +23,7 @@ export function enter(app, params) {
   let i = params.i || 0;
   const bgs = new Map();
   let figs = [];
+  let barrels = [];
   let well = null;
   const bgHolder = document.createElement('div');
   bgHolder.style.cssText = 'position:absolute;inset:0';
@@ -37,6 +39,8 @@ export function enter(app, params) {
     app.info.chapter = beat.place;
     figs.forEach((f) => f.destroy());
     figs = [];
+    barrels.forEach((b) => b.remove());
+    barrels = [];
     bgHolder.textContent = '';
     if (beat.wall) {
       // the Festival Wall itself, with its niche filled from the moment Wobble is named
@@ -62,7 +66,9 @@ export function enter(app, params) {
       if (id === 'quad') return 'idle';
       return 'idle';
     };
+    const peekers = [];
     const add = (id, x, ht, isMain) => {
+      if (id === 'wobble' && beat.peek) peekers.push({ x, ht });
       const f = makeFigure(app, id, ht, { pose: poseOf(id, isMain), x, footY: feet, anim: id === 'dot' ? 'sf-bounce' : 'sf-breathe' });
       f.el.style.zIndex = '6';
       root.append(f.el);
@@ -78,6 +84,15 @@ export function enter(app, params) {
       });
     }
     add(main, speakerX, speakerH, true);
+    // Wobble watches from behind the paint barrel
+    for (const pk of peekers) {
+      const bw = 0.34 * pk.ht;
+      const bh = 0.42 * pk.ht;
+      const bar = paintBarrel(bw, bh, app.dpr);
+      bar.canvas.style.cssText = `position:absolute;pointer-events:none;z-index:7;width:${bw + 24}px;height:${bh + 24}px;left:${pk.x - bw * 0.5 - 0.2 * pk.ht - 12}px;top:${feet - bh + 6 - 12}px`;
+      root.append(bar.canvas);
+      barrels.push(bar.canvas);
+    }
     well?.destroy();
     const phone = Math.min(w, h) < 500;
     const wh = phone ? 210 : 150;
