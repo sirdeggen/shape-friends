@@ -370,12 +370,18 @@ export function nextStep(puzzle, state) {
     const comp = cachedSolve(key, () => wheelCompletion(puzzle, flat));
     if (comp && comp.length) {
       const sorted = comp.slice().sort((a, b) => a.start - b.start);
+      // Help points at a piece she can place before it asks her to fetch the friend on the doorstep
+      let mend = null;
       for (const step of sorted) {
         const pc = pickLoose(step.id);
         if (!pc) continue;
-        if (pc.at === 'doorstep') return { type: 'mend', kind: step.id };
+        if (pc.at === 'doorstep') {
+          mend = mend || { type: 'mend', kind: step.id };
+          continue;
+        }
         return { type: 'place', uid: pc.uid, k: pc.k, start: step.start, ring: pc.ring };
       }
+      if (mend) return mend;
     }
     if (comp && !comp.length) return null;
     // a flat wedge blocks: take away the first one that cannot be part of any completion
@@ -407,12 +413,17 @@ export function nextStep(puzzle, state) {
       return best;
     };
     const ordered = found.first.slice().sort((a, b) => lowest(a)[1] - lowest(b)[1] || lowest(a)[0] - lowest(b)[0]);
+    let mend = null;
     for (const s of ordered) {
       const pc = pickLoose(s.id);
       if (!pc) continue;
-      if (pc.at === 'doorstep') return { type: 'mend', kind: s.id };
+      if (pc.at === 'doorstep') {
+        mend = mend || { type: 'mend', kind: s.id };
+        continue;
+      }
       return { type: 'place', uid: pc.uid, k: s.id, o: s.orient, x: s.dx, y: s.dy };
     }
+    if (mend) return mend;
   }
   // a flat piece blocks: find the whole-board solution that agrees with the most flat pieces
   const kinds = poolKinds(puzzle);
