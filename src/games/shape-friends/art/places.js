@@ -130,7 +130,7 @@ export function lightFor(ch, mode, w, h) {
   if (mode === 'place') return port ? (ch >= 3 ? { x: 0.5 * w, y: (ch === 4 ? 0.125 : 0.1) * h, k: ch === 4 ? 0.5 : 0.7 } : { x: 0.5 * w, y: 0.69 * h, k: 0.72 }) : { x: 0.88 * w, y: ch === 1 ? 0.45 * h : ch === 3 ? 0.16 * h : 0.3 * h, k: ch === 4 ? 0.62 : 0.8 };
   if (mode === 'story') return port ? { x: 0.78 * w, y: ch === 1 ? 0.3 * h : 0.2 * h, k: 0.8 } : { x: (ch === 3 ? 0.3 : 0.52) * w, y: ch === 1 ? 0.5 * h : ch === 4 ? 0.3 * h : ch === 3 ? 0.15 * h : 0.26 * h, k: 0.85 };
   if (mode === 'choice') return port ? { x: 0.78 * w, y: 0.8 * h, k: 0.7 } : { x: 0.86 * w, y: ch === 2 ? 0.26 * h : 0.3 * h, k: 0.75 };
-  if (mode === 'rest') return port ? { x: 0.7 * w, y: 0.76 * h, k: 0.65 } : { x: 0.6 * w, y: 0.6 * h, k: 0.62 };
+  if (mode === 'rest') return port ? { x: 0.115 * w, y: 0.2 * h, k: 0.45 } : { x: 0.6 * w, y: 0.6 * h, k: 0.62 };
   // a puzzle: the frame fills the middle, so a small sun or moon rises in the free left column
   if (mode === 'puzzle' && !port && ch !== 5) return { x: 0.1 * w, y: 0.52 * h, k: 0.42 };
   return { x: (port ? 0.7 : 0.8) * w, y: port && ch === 4 ? 0.28 * h : y1 * h, k: 1, fallback: true };

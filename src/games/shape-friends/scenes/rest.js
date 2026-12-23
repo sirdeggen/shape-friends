@@ -44,13 +44,14 @@ export function enter(app, params) {
   // the friend of the chapter and Audrey, glad
   const friendId = chapter.friend;
   const feet = phone ? by + bay : port ? by + bay + 0.26 * h : 0.8 * h;
-  const aud = makeFigure(app, 'audrey', phone ? 0.14 * h : (port ? 0.22 : 0.36) * h, { pose: 'glad', x: phone ? w - 68 : port ? 0.28 * w : 0.7 * w, footY: port ? feet : 0.8 * h, anim: 'sf-breathe' });
-  const fr = makeFigure(app, friendId, phone ? 0.11 * h : (port ? 0.2 : 0.3) * h, { pose: 'glad', x: phone ? w - 30 : port ? 0.72 * w : 0.88 * w, footY: port ? feet : 0.8 * h, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.4 });
+  const tallFeet = 0.83 * h; // a tablet in portrait: the figures stand beside the line, Audrey at more than a quarter of the height
+  const aud = makeFigure(app, 'audrey', phone ? 0.14 * h : (port ? 0.27 : 0.36) * h, { pose: 'glad', x: phone ? w - 68 : port ? 0.2 * w : 0.7 * w, footY: phone ? feet : port ? tallFeet : 0.8 * h, anim: 'sf-breathe' });
+  const fr = makeFigure(app, friendId, phone ? 0.11 * h : (port ? 0.18 : 0.3) * h, { pose: 'glad', x: phone ? w - 30 : port ? 0.86 * w : 0.88 * w, footY: phone ? feet : port ? tallFeet : 0.8 * h, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.4 });
   root.append(aud.el, fr.el);
 
   // the line
   const ww = port ? w - 48 : Math.min(w - bx - bay - 60, 480);
-  const wrect = port ? { x: phone ? 12 : 24, y: by + bay + 12, w: phone ? w - 24 : ww, h: phone ? 130 : 104 } : { x: bx + bay + 28, y: by + 6, w: ww, h: 120 };
+  const wrect = port ? (phone ? { x: 12, y: by + bay + 12, w: w - 24, h: 130 } : { x: 0.38 * w, y: by + bay + 14, w: w - 24 - 0.38 * w, h: 104 }) : { x: bx + bay + 28, y: by + 6, w: ww, h: 120 };
   const well = makeWell(app, root, wrect, { size: 24, name: 'well', zIndex: 20 });
   const lines = REST[ch] || [];
   const intro = () => app.lines.say(lines, (l) => well.show(l));
