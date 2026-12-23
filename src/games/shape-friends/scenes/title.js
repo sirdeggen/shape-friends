@@ -61,10 +61,12 @@ export function enter(app) {
   root.append(bg);
   const paint = () => {
     if (!alive.v) return;
-    const { canvas } = paintTitle(w, h, app.dpr);
+    const { canvas, bunting } = paintTitle(w, h, app.dpr);
     canvas.style.cssText = `width:${w}px;height:${h}px;display:block`;
+    // the pennants hang from the left pole and move half a degree, slowly (not at all with reduced motion)
+    bunting.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;transform-origin:${L.pole.x}px ${L.pole.y0}px;animation:sf-sway 7s ease-in-out infinite;pointer-events:none`;
     bg.textContent = '';
-    bg.append(canvas);
+    bg.append(canvas, bunting);
   };
   const fontsReady = document.fonts?.load ? Promise.race([document.fonts.load('52px "Bowlby One"'), new Promise((r) => setTimeout(r, 900))]) : Promise.resolve();
   const timer = setTimeout(() => fontsReady.then(() => { paint(); document.fonts?.ready?.then(() => {}); }), 0);

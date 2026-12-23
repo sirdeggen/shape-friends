@@ -70,6 +70,7 @@ export const LINES = {
   HINT1: L('wobble', 'Look at this part.'),
   HINT2: L('wobble', 'This one goes there.'),
   HINT3: L('wobble', 'Let me show you.'),
+  F_NOTSHAPE: L('quad', 'That one is not the right shape.'),
   HINT_MEND: L('quad', 'Someone is waiting on the step.'),
   HINT_MEND2: L('quad', 'Tap them, and ask them in.'),
   HINT_LIFT: L('wobble', 'Try this one somewhere else.'),

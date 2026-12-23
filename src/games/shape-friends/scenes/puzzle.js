@@ -241,7 +241,7 @@ export function enter(app, params) {
   chrome.help = makeHelp();
   if (needsTurn) chrome.turn = place('turn', { label: 'Turn', icon: 'turn', shape: 'circle', colour: PAL.magenta, repeat: true, onPress: () => doTool('turn') });
   if (needsFlip) chrome.flip = place('flip', { label: 'Flip', icon: 'flip', shape: 'para', colour: PAL.leaf, repeat: true, onPress: () => doTool('flip') });
-  if (mirror) chrome.fold = place('fold', { label: 'Fold', icon: 'fold', shape: 'rect', colour: PAL.sky, onPress: () => doFold() });
+  if (mirror) chrome.fold = place('fold', { label: 'Fold', icon: 'fold', shape: 'rect', colour: PAL.ultra, onPress: () => doFold() });
   chrome.sound = place('sound', { label: 'Sound', icon: 'sound', shape: 'rect', colour: PAL.sky, onPress: () => toggleSetting('sound') });
   chrome.voice = place('voice', { label: 'Voice', icon: 'voice', shape: 'rect', colour: PAL.sky, onPress: () => toggleSetting('voice') });
   function syncToggles() {
@@ -809,13 +809,21 @@ export function enter(app, params) {
     if (result === 'flat') {
       app.sounds.tock(wheel ? wheelNote(p.k) : SIDE_NOTE[SHAPES[p.k].sides] || 440);
       dust(v);
+      // the paper presses down: a short swell and a dropping shadow
+      if (!app.reduced) v.cv.animate?.([{ transform: 'scale(1.06)', filter: 'drop-shadow(0 7px 5px rgba(15,31,107,0.4))' }, { transform: 'scale(1)', filter: 'drop-shadow(0 0 0 rgba(15,31,107,0))' }], { duration: 140, easing: 'ease-out' });
       audreyDo('glad', 900);
       if (p.k === 'wob' && id === '1.4' && !told.has('wobfit')) {
         told.add('wobfit');
         app.lines.say([LINES.W_FIT], (l) => well.show(l)).then(() => restoreLine());
       }
-    } else if (result === 'proud') app.sounds.rustle();
-    else app.sounds.pat();
+    } else if (result === 'proud') {
+      app.sounds.rustle();
+      // the wall's niche is the one picture which takes a single whole piece: a quiet word, once, if another shape rests in it
+      if (isFinale && puzzle.whole && p.k !== 'wob' && !told.has('notshape')) {
+        told.add('notshape');
+        app.lines.say([LINES.F_NOTSHAPE], (l) => well.show(l)).then(() => restoreLine());
+      }
+    } else app.sounds.pat();
     sync();
     refreshFaces();
     persist();
@@ -1329,6 +1337,11 @@ export function enter(app, params) {
     if (mirror && !state.folded && !data.tips.includes('fold')) {
       lines.push(LINES.FOLD_TIP);
       chrome.fold.classList.add('pulse');
+      // she sees at once what Fold does: the faint print of the left half shows on the right for three seconds
+      if (printCv) {
+        printCv.style.opacity = '0.55';
+        later(() => { if (!state.folded) printCv.style.opacity = '0'; }, 3200);
+      }
     }
     lastInstruction = lines[lines.length - 1];
     app.lines.prepare([...lines, ...puzzleLines(id, 'out', { n: 14 })]);

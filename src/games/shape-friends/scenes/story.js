@@ -44,7 +44,9 @@ export function enter(app, params) {
     bgHolder.textContent = '';
     if (beat.wall) {
       // the Festival Wall itself, with its niche filled from the moment Wobble is named
-      buildWall(app, bgHolder, { finale: ['F4', 'F5', 'F6', 'F7'].includes(beat.id), interactive: false });
+      // the wall hangs above a floor of its own, where the people stand and the line is read: nothing covers the niche
+      const floorH = h > w ? (Math.min(w, h) < 500 ? 210 : 150) + 96 + 40 : 176;
+      buildWall(app, bgHolder, { finale: ['F4', 'F5', 'F6', 'F7'].includes(beat.id), interactive: false, extraBottom: floorH });
     } else {
       if (!bgs.has(beat.place)) {
         const cv = paintPlace(beat.place, w, h, app.dpr, { noLine: true, mode: 'story' }).canvas;
@@ -56,9 +58,10 @@ export function enter(app, params) {
     // the speaker large on one side, a listener smaller on the other
     const [main, other] = beat.show;
     const portrait = h > w;
-    const feet = portrait ? 0.67 * h : 0.76 * h;
-    const speakerH = (portrait ? 0.34 : 0.44) * h;
-    const speakerX = main === 'audrey' ? (portrait ? 0.3 * w : 0.24 * w) : (portrait ? 0.34 * w : 0.28 * w);
+    const onWall = !!beat.wall;
+    const feet = onWall ? h - Math.max(8, app.ins.b + 4) - (portrait ? 96 + 24 : 0) : portrait ? 0.67 * h : 0.76 * h;
+    const speakerH = onWall ? (portrait ? 0.2 : 0.27) * h : (portrait ? 0.34 : 0.44) * h;
+    const speakerX = onWall ? (portrait ? 0.13 * w : 0.1 * w) : main === 'audrey' ? (portrait ? 0.3 * w : 0.24 * w) : (portrait ? 0.34 * w : 0.28 * w);
     const poseOf = (id, isMain) => {
       if (id === 'audrey') return beat.mood === 'glad' ? 'glad' : beat.mood === 'cheer' ? 'cheer' : beat.mood === 'thinking' ? 'thinking' : beat.mood === 'shy' ? 'shy' : 'idle';
       if (id === 'wobble') return beat.peek ? 'peek' : beat.mood === 'glad' ? 'glad' : isMain ? 'shy' : 'idle';
@@ -74,10 +77,11 @@ export function enter(app, params) {
       root.append(f.el);
       figs.push(f);
     };
-    if (other && !beat.guests) add(other, portrait ? 0.76 * w : 0.74 * w, (portrait ? 0.24 : 0.32) * h, false);
+    if (other && !beat.guests) add(other, onWall ? (portrait ? 0.33 * w : 0.7 * w) : portrait ? 0.76 * w : 0.74 * w, onWall ? (portrait ? 0.16 : 0.22) * h : (portrait ? 0.24 : 0.32) * h, false);
     if (beat.guests) {
       ['mommy', 'daddy', 'mia', 'olivia'].forEach((g, k) => {
-        const f = makeFigure(app, 'guest', 0.19 * h, { pose: 'clap', guest: g, x: (0.62 + k * 0.062) * w, footY: 0.86 * h + (k % 2) * 0.015 * h, anim: 'sf-breathe', delay: k * 0.3 });
+        const gy = portrait ? feet : 0.97 * h;
+        const f = makeFigure(app, 'guest', (portrait ? 0.13 : 0.17) * h, { pose: 'clap', guest: g, x: (portrait ? 0.3 + k * 0.1 : 0.64 + k * 0.045) * w, footY: gy - (k % 2) * 0.012 * h, anim: 'sf-breathe', delay: k * 0.3 });
         f.el.style.zIndex = '5';
         root.append(f.el);
         figs.push(f);
@@ -96,8 +100,8 @@ export function enter(app, params) {
     well?.destroy();
     const phone = Math.min(w, h) < 500;
     const wh = phone ? 210 : 150;
-    const ww = portrait ? w - 48 : Math.min(0.62 * w, w - 440);
-    const rect = { x: portrait ? 24 : Math.max(24, app.ins.l + 24), y: h - wh - Math.max(24, app.ins.b + 8) - (portrait ? 96 : 0), w: ww, h: wh };
+    const ww = portrait ? w - 48 : beat.wall ? Math.min(0.46 * w, w - 440) : Math.min(0.62 * w, w - 440);
+    const rect = { x: portrait ? 24 : Math.max(24, app.ins.l + 24) + (beat.wall ? 0.13 * w : 0), y: h - wh - Math.max(24, app.ins.b + 8) - (portrait ? 96 : 0), w: ww, h: wh };
     well = makeWell(app, root, rect, { size: phone ? 24 : 26, name: 'beat-text', zIndex: 20 });
     well.show(beat);
     app.lines.say([beat], () => {});

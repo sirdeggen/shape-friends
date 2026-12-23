@@ -60,6 +60,10 @@
 .sf-wiggle {
   animation: sf-wiggle 0.4s ease-in-out 2;
 }
+@keyframes sf-sway {
+  0%, 100% { transform: rotate(-0.25deg); }
+  50% { transform: rotate(0.3deg); }
+}
 @keyframes sf-breathe {
   0%, 100% { transform: scale(1, 1); }
   50% { transform: scale(1.0, 1.015); }

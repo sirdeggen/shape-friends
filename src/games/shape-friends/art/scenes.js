@@ -161,12 +161,14 @@ export function paintTitle(w, h, dpr) {
     S.sheet([rectPoly(second - 4.5 * u, L.strings[0].y1 - 18 * u, 9 * u, L.hillTop + 0.08 * h - (L.strings[0].y1 - 18 * u))], PAL.paper, { sdx: 4, sdy: 6, sblur: 6, rim: 0.8 });
     S.disc(second, L.strings[0].y1 - 18 * u, 9 * u, PAL.lemon, { sdx: 3, sdy: 5, sblur: 5, rim: 1.2 });
   }
-  L.strings.forEach((str) => bunting(S, str));
+  // the bunting is a layer of its own, so that it can sway a very little in the wind
+  const B = new Stage(w, h, dpr, 7);
+  L.strings.forEach((str) => bunting(B, str));
   // the lamp: warm light from the top left
   S.light(0.18 * w, 0.12 * h, 0.7 * w, 0.2);
   ctx.save();
   ctx.restore();
-  return { canvas: S.canvas, layout: L };
+  return { canvas: S.canvas, bunting: B.canvas, layout: L };
 }
 
 export { mulberry, ellipsePoly, roundedPoly, moved, alpha };
