@@ -12,16 +12,17 @@ export function chapterLabel(d) {
   return `Chapter ${ch.n}: ${ch.name}`;
 }
 
-/** where Continue goes */
+/**
+ * Where Continue goes. Only a place in the story brings her back (a puzzle, a place, a rest); the wall and the studio
+ * are side trips, so they never decide: otherwise one cut shape in Free play would hide Begin and trap her there.
+ */
 export function continueTarget(d) {
   const w = d.where || {};
   if (w.scene === 'puzzle' && w.puzzle) return ['puzzle', { id: w.puzzle }];
   if (w.scene === 'rest') return ['rest', { chapter: w.chapter || d.chapter }];
-  if (w.scene === 'wall') return ['wall', {}];
-  if (w.scene === 'studio') return ['studio', {}];
   if (d.welcomeBack || !d.beats.includes('P')) return ['story', { key: 'P', then: ['place', { chapter: 1 }], welcome: d.welcomeBack }];
   if (d.finale) return ['wall', {}];
-  return ['place', { chapter: w.chapter || d.chapter }];
+  return ['place', { chapter: w.scene === 'place' ? w.chapter || d.chapter : d.chapter }];
 }
 
 export function enter(app) {
@@ -121,6 +122,8 @@ export function enter(app) {
         options: [
           { name: 'yes', word: 'Start new', picture: miniWall(200, 150, app.dpr, { folded: true }), onPress: () => {
             app.store.reset();
+            app.puz = null;
+            app.session.placeSaid = false;
             app.go('title', {}, { quick: true });
           } },
           { name: 'keep', word: 'Keep mine', picture: miniWall(200, 150, app.dpr, { filled: 6 }), onPress: () => {} },

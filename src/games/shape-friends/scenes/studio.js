@@ -107,7 +107,6 @@ export function enter(app, params) {
   app.info.puzzle = null;
   app.info.kind = null;
   app.info.phase = 'play';
-  app.save((d) => { d.where = { scene: 'studio', chapter: d.chapter, puzzle: null }; });
   const bg = paintStudio(w, h, app.dpr).canvas;
   bg.className = 'sf-bg';
   bg.style.cssText = `width:${w}px;height:${h}px`;

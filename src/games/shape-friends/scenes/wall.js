@@ -131,7 +131,6 @@ export function enter(app, params) {
   app.info.puzzle = null;
   app.info.kind = null;
   app.info.phase = 'play';
-  app.save((d) => { if (!params.ending) d.where = { scene: 'wall', chapter: d.chapter, puzzle: null }; });
   const finaleDone = data.finale || !!params.ending;
   const Lw = buildWall(app, root, { finale: finaleDone, extraBottom: params.ending ? 112 : 0, zoom: (n) => zoom(n) });
   const chrome = app.chrome(root);
