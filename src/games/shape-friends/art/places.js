@@ -425,7 +425,35 @@ export function paintWall(w, h, dpr) {
   S.form(() => F.seaweed(21, 0.16 * w, 0.62 * h), 0.03 * w, 0.78 * h, PAL.ultra, { rim: 1.4 * u });
   S.form(() => F.seaweed(22, 0.14 * w, 0.5 * h), 0.99 * w, 0.2 * h, PAL.vermilion, { rim: 1.4 * u, rot: 180 });
   S.form(() => F.cloverForm(5, 0.34 * Math.min(w, h)), 0.9 * w, 0.9 * h, PAL.lemon, { rot: 14 });
-  S.form(() => F.starForm(33, 0.07 * Math.min(w, h)), 0.5 * w, 0.045 * h, PAL.tangerine, { rot: 8 });
+  if (w <= h) S.form(() => F.starForm(33, 0.07 * Math.min(w, h)), 0.5 * w, 0.045 * h, PAL.tangerine, { rot: 8 });
+  if (w > h) {
+    // festival bunting across the top of the wall, between Home and the toggles
+    const x0 = 0.2 * w;
+    const x1 = 0.8 * w;
+    const n = 15;
+    const cols = [PAL.lemon, PAL.leaf, PAL.paper, PAL.magenta, PAL.ultra, PAL.vermilion];
+    const ctx = S.ctx;
+    ctx.save();
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 2 * u;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i += 1) {
+      const t = i / 40;
+      const px = x0 + (x1 - x0) * t;
+      const py = 0.045 * h + Math.sin(Math.PI * t) * 0.035 * h;
+      if (i) ctx.lineTo(px, py);
+      else ctx.moveTo(px, py);
+    }
+    ctx.stroke();
+    ctx.restore();
+    for (let i = 0; i < n; i += 1) {
+      const t = (i + 0.5) / n;
+      const x = x0 + (x1 - x0) * t;
+      const y = 0.045 * h + Math.sin(Math.PI * t) * 0.035 * h;
+      const pw = ((x1 - x0) / n) * 0.74;
+      S.poly([[x - pw / 2, y], [x + pw / 2, y], [x, y + pw * 1.15]], cols[i % cols.length], { sdx: 2, sdy: 4, sblur: 5, rim: 1, strokes: 1, speck: 0 });
+    }
+  }
   // the floor: tangerine boards under a lemon edge, where the people stand
   const fy = 0.9 * h;
   S.sheet([rectPoly(-10, fy, w + 20, h - fy + 10)], PAL.tangerine, { sdy: -5, sblur: 8, rim: 1.4 * u });
