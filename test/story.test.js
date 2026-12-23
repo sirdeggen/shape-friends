@@ -40,7 +40,8 @@ test('every picture closes by naming the piece which was different (the virtue i
     assert.ok(p.odd, `${p.id} has a different piece`);
     // the line says the name of that piece, or the picture's own closing lines do not need it
     const name = (SHAPES[p.odd]?.name || (WHEEL_NAMES[p.odd] || [p.odd])[0]).toLowerCase();
-    if (!['2.4', '3.1', '3.4', '5.2'].includes(p.id)) assert.ok(text.includes(name.split(' ').pop()), `${p.id} never names the ${name}`);
+    if (!['2.4', '3.1', '3.4', '5.2'].includes(p.id))  assert.ok(text.includes(name.split(' ').pop()), `${p.id} never names the ${name}`);
   }
-  assert.ok(named >= 5);
+  assert.ok(named >= 2);
+  for (const p of puzzleList) assert.doesNotMatch(oddLine(p)?.text || '', /the Wobble/, 'Wobble is a person, not a shape with an article');
 });

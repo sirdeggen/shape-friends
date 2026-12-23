@@ -127,23 +127,23 @@ export const PUZ = {
   '1.4': { in: [L('wobble', 'None of your shapes fit that heart. Not like me, anyway.'), L('narrator', 'One piece is not like the others. Which one?')], out: [L('narrator', 'The heart needed Wobble. Five sides, and lopsided.')] },
   '2.1': { in: [L('dot', 'The bunting needs three flags. Turn each one to fit.')], out: [L('narrator', 'Turning does not change a shape. It changes where it points.'), L('dot', 'Only the triangles could be the flags.')] },
   '2.2': { in: [L('quad', 'Four sails, one shape. Turn each a different way.')], out: [L('quad', 'Each sail is a quarter turn from the next.'), L('quad', 'Only the rectangle could be the pole.')] },
-  '2.3': { in: [L('tri', 'Make the lightning bolt for the parade flag.')], out: [L('narrator', 'Flipping turns a shape over. It gives the mirror twin.'), L('tri', 'Two turned, two flipped: one bolt.')] },
+  '2.3': { in: [L('tri', 'Make the lightning bolt for the parade flag.')], out: [L('narrator', 'Flipping turns a shape over. It gives the mirror twin.'), L('tri', 'Four parallelograms make one bolt.')] },
   '2.4': { in: [L('dot', 'The fox is our parade mascot. Fill its face.')], out: [L('wobble', "I made the fox's cheek.")] },
   '3.1': { in: [L('quad', 'Cover the garden. Then tap a tile to count the squares.')], out: [L('quad', 'The garden is {n} squares big.'), L('quad', 'Big tiles cover the same space with fewer pieces.')] },
   '3.2': { in: [L('tri', 'Make me big! Build one big triangle from smaller ones.')], out: [L('tri', 'Small triangles can build a big triangle.'), L('tri', 'The three big triangles made its corners.')] },
-  '3.3': { in: [L('narrator', 'Wobble has mirror twins. Together they fill the space.')], out: [L('narrator', 'Shapes that fit with no gaps tessellate.')] },
+  '3.3': { in: [L('narrator', 'Wobble has mirror twins. Together they fill the space.')], out: [L('narrator', 'Shapes that fit with no gaps tessellate.'), L('wobble', 'Only Wobble, three times over, fills it.')] },
   '3.4': { in: [L('dot', 'The mosaic needs ten pieces. Not one is the same!')], out: [L('quad', 'Ten different friends, one mosaic. Each was needed.')] },
   '4.1': { in: [L('dot', 'Fill the moon. Which slices make one whole?')], out: [L('dot', 'A half and two quarters make one whole moon.'), L('dot', 'A quarter and a third are left for me!')] },
   '4.2': { in: [L('narrator', 'Make a whole moon. Each slice has its own name.')], out: [L('narrator', 'A third is one of three equal slices.'), L('narrator', 'A twelfth is one of twelve.'), L('narrator', 'The quarter stays in the box this time.')] },
-  '4.3': { in: [L('dot', 'The moon has two gaps. Fill each gap exactly.')], out: [L('dot', 'Two, four, one, two, three: twelve twelfths, one whole moon.'), L('dot', 'The half is too big for either gap.')] },
-  '4.4': { in: [L('quad', 'The window has two rings. Some slices stand tall in both.'), L('quad', 'Each ring is cut in twelve. Count each ring on its own.')], out: [L('quad', 'Two rings, one window. Everyone fits.'), L('quad', 'The smallest slice finished the inner ring.')] },
+  '4.3': { in: [L('dot', 'The moon has two gaps. Fill each gap exactly.')], out: [L('dot', 'Twelve twelfths make one whole moon.'), L('dot', 'The half is too big for either gap.')] },
+  '4.4': { in: [L('quad', 'The window has two rings. Some slices stand tall in both.'), L('quad', 'Each ring is cut in twelve. Count each ring on its own.')], out: [L('quad', 'Two rings, one window. Everyone fits.'), L('quad', 'The smallest slice, one twelfth, finished the inner ring.')] },
   '5.1': { in: [L('quad', 'Butterfly wings match. Build the right half to match the left.')], out: [L('quad', 'The crease is a line of symmetry. Both sides match.')] },
   '5.2': { in: [L('wobble', 'Make my mask. My shape will need to flip.')], out: [L('wobble', 'I flipped, and I am still me.')] },
   '5.3': { in: [L('quad', 'A tangram has seven shapes. Use them all.'), L('narrator', 'Tangrams come from China, long ago.')], out: [L('narrator', 'Seven shapes, one dog. He is running home.')] },
-  '5.4': { in: [L('quad', 'Ten pieces, but the lantern needs only eight.')], out: [L('quad', 'The Great Lantern is lit.')] },
+  '5.4': { in: [L('quad', 'Ten pieces, but the lantern needs only eight.')], out: [L('quad', 'The Great Lantern is lit.'), L('quad', 'Wobble is in the lantern, too.')] },
 };
 /** Pictures whose closing line already says who the different piece was (or whose line does it in a better way). */
-const ODD_SAID = new Set(['2.4', '3.1', '3.4', '5.2']);
+const ODD_SAID = new Set(['2.3', '2.4', '3.1', '3.3', '3.4', '4.4', '5.2', '5.4']);
 const ODD_TEMPLATES = ['The {name} was needed here.', 'Nobody else could be the {name}.', 'This picture needed the {name}.'];
 /**
  * The closing line which names the piece that was different from the rest, so that "everyone is needed" is
