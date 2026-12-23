@@ -7,14 +7,19 @@ export function createLines(audio, settings) {
   const voice = createVoice({ audio, game: 'shape-friends' });
   let token = 0;
 
+  /** how long a line stays up, at least, when it is not being spoken: a child reads slowly */
   const readTime = (text) => Math.max(2200, 900 + text.length * 62);
+  /** a line is never gone sooner than this, even when speech ends at once or cannot start */
+  const minShow = (text) => Math.max(1800, 700 + text.length * 48);
 
-  /** speak one line (resolves when done, cut off, or when a reading-time has passed) */
+  /** speak one line; resolves when it is done and has been up long enough to read */
   function one(line) {
     if (!line || !line.text) return Promise.resolve();
+    const held = new Promise((r) => setTimeout(r, minShow(line.text)));
     if (settings.voice === false) return new Promise((r) => setTimeout(r, readTime(line.text)));
     const spoken = voice.speak(line.text, { who: VOICE_OF[line.who] || 'narrator' }).then(() => {}, () => {});
-    return Promise.race([spoken, new Promise((r) => setTimeout(r, readTime(line.text) + 5000))]);
+    const capped = Promise.race([spoken, new Promise((r) => setTimeout(r, readTime(line.text) + 5000))]);
+    return Promise.all([capped, held]).then(() => {});
   }
 
   return {
