@@ -277,6 +277,27 @@
 .sf-card-body p {
   margin: 0 0 12px;
 }
+.sf-gu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+}
+.sf-gu section {
+  background: rgba(255, 216, 31, 0.24);
+  border-left: 7px solid #1F3FBF;
+  border-radius: 3px;
+  padding: 8px 14px 4px;
+}
+.sf-gu h3 {
+  margin: 0 0 4px;
+  font-family: 'Bowlby One', Andika, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  color: #1F3FBF;
+}
+.sf-gu p {
+  margin: 0 0 8px;
+}
 
 /* the puzzle */
 .sf-layer {

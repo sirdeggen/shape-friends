@@ -55,33 +55,41 @@ export function openCard(app, parent, { w, h, onClose, closeable = true, name = 
 export function grownups(app, parent, onClose) {
   app.info.scene = 'grownups';
   const g = UI.grownups;
+  // four short labelled strips of paper, not one wall of text
+  const strip = (label, text) => `<section><h3>${label}</h3><p>${text}</p></section>`;
   const html = `
     <h2>For grown-ups</h2>
-    <p><b>What this teaches.</b> ${g.teaches}</p>
-    <p><b>Something to talk about.</b> ${g.talk}</p>
-    <p><b>Away from the screen.</b> ${g.away}</p>
-    <p><b>Credits.</b> ${g.credits} ${VOICE_CREDIT}</p>`;
+    <div class="sf-gu">
+      ${strip('What this teaches', g.teaches)}
+      ${strip('Something to talk about', g.talk)}
+      ${strip('Away from the screen', g.away)}
+      ${strip('Credits', `${g.credits} ${VOICE_CREDIT}`)}
+    </div>`;
   // touch scrolling is switched off app-wide, so on a phone the note is set a little smaller to fit whole
-  const fontSize = Math.min(app.w, app.h) < 500 ? '20px' : app.h < 700 ? '22px' : '24px';
+  const fontSize = Math.min(app.w, app.h) < 500 ? '18px' : app.h < 700 ? '22px' : '24px';
   const h2Size = Math.min(app.w, app.h) < 500 ? '24px' : '30px';
-  const cw = Math.min(700, app.w - 24);
+  const h3Size = Math.min(app.w, app.h) < 500 ? '15px' : '18px';
+  const cw = Math.min(app.w > app.h ? 860 : 700, app.w - 24);
   // the card is as tall as its text, no taller
   const probe = document.createElement('div');
   probe.className = 'sf-card-body';
-  probe.style.cssText = `position:absolute;visibility:hidden;width:${cw}px;box-sizing:border-box;padding:34px 36px;font-size:${fontSize}`;
+  probe.style.cssText = `position:absolute;visibility:hidden;width:${cw}px;box-sizing:border-box;padding:${Math.min(app.w, app.h) < 500 ? '26px 24px' : '34px 36px'};font-size:${fontSize}`;
   probe.innerHTML = html;
   probe.querySelector('h2').style.cssText = `font-size:${h2Size};margin-right:90px`;
+  probe.querySelectorAll('h3').forEach((e) => { e.style.fontSize = h3Size; });
   parent.append(probe);
   const need = probe.offsetHeight + 8;
   probe.remove();
-  const c = openCard(app, parent, { w: 700, h: Math.min(need, app.h - 24), onClose, name: 'grownups', scroll: true });
+  // it never reaches the buttons along the bottom of the title
+  const c = openCard(app, parent, { w: cw, h: Math.min(need, Math.round(app.h * (Math.min(app.w, app.h) < 500 ? 0.9 : 0.8))), onClose, name: 'grownups', scroll: true });
   c.body.innerHTML = html;
-  c.body.style.padding = '34px 36px';
+  c.body.style.padding = Math.min(app.w, app.h) < 500 ? '26px 24px' : '34px 36px';
   c.body.style.boxSizing = 'border-box';
   c.body.style.fontSize = fontSize;
   const h2 = c.body.querySelector('h2');
   h2.style.fontSize = h2Size;
   h2.style.marginRight = '90px';
+  c.body.querySelectorAll('h3').forEach((e) => { e.style.fontSize = h3Size; });
   return c;
 }
 
@@ -91,7 +99,7 @@ export function grownups(app, parent, onClose) {
  */
 export function pictureDialog(app, parent, { line, options, onClose }) {
   const prev = app.info.scene;
-  const cw = Math.min(640, app.w - 24);
+  const cw = Math.min(700, app.w - 24);
   // the card is as tall as its question and its two pictures, with nothing floating between them
   const probe = document.createElement('p');
   probe.style.cssText = `position:absolute;visibility:hidden;width:${cw - 64}px;font-size:26px;margin:0;line-height:1.35;text-align:center`;
@@ -99,7 +107,8 @@ export function pictureDialog(app, parent, { line, options, onClose }) {
   parent.append(probe);
   const qh = probe.offsetHeight;
   probe.remove();
-  const ch = Math.min(app.h - 24, 36 + qh + 22 + 250 + 36);
+  const cardH = Math.min(app.w, app.h) < 500 ? 250 : 280;
+  const ch = Math.min(app.h - 24, 36 + qh + 22 + cardH + 36);
   const c = openCard(app, parent, { w: cw, h: ch, closeable: false, onClose, name: 'dialog' });
   app.info.scene = prev;
   c.body.style.padding = '36px 32px';
@@ -109,11 +118,11 @@ export function pictureDialog(app, parent, { line, options, onClose }) {
   c.body.append(p);
   const left = (app.w - cw) / 2;
   const top = (app.h - ch) / 2;
-  const bw = Math.min(220, Math.floor((cw - 56) / 2));
+  const bw = Math.min(270, Math.floor((cw - 56) / 2));
   const gap = Math.max(10, Math.min(40, cw - 2 * bw - 40));
   const x0 = left + (cw - 2 * bw - gap) / 2;
   const made = options.map((o, i) => {
-    const b = app.btn({ name: o.name, label: o.word, font: 'display', size: 22, shape: 'rect', colour: o.colour || PAL.paper, w: bw, h: 250, x: x0 + i * (bw + gap), y: top + ch - 250 - 36, labelBottom: 16, onPress: () => {
+    const b = app.btn({ name: o.name, label: o.word, font: 'display', size: bw < 200 ? 21 : 28, shape: 'rect', colour: o.colour || PAL.paper, w: bw, h: cardH, x: x0 + i * (bw + gap), y: top + ch - cardH - 36, labelBottom: 18, onPress: () => {
       close();
       o.onPress();
     } });

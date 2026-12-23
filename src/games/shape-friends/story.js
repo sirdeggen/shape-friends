@@ -215,10 +215,10 @@ export const shapeName = (kind) => (SHAPES[kind] ? SHAPES[kind].name : (WHEEL_NA
 
 export const UI = {
   grownups: {
-    teaches: 'Names and parts of shapes (sides, corners, right angles), turning and flipping, building big shapes from small ones, symmetry, covering a space and counting its area, tiling with no gaps, and fractions of a circle.',
+    teaches: 'Shape names and parts, turning and flipping, symmetry, area, tiling and fractions of a circle.',
     talk: 'How can you tell a shape will fit before you try it?',
-    away: 'Cut a square of paper along a diagonal. How many different shapes can you make with the two triangles?',
-    credits: 'Drawn and coded for Audrey. Fonts: Bowlby One and Andika, SIL Open Font License.',
+    away: 'Cut a square along a diagonal. How many shapes can two triangles make?',
+    credits: 'Drawn and coded for Audrey. Fonts: Bowlby One and Andika (SIL Open Font License).',
   },
 };
 
