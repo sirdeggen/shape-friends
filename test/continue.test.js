@@ -25,6 +25,8 @@ test('a wall or studio visit never traps her away from the story', () => {
 
 test('after the finale Continue shows the wall, and a v1 save welcomes her back through the prologue', () => {
   assert.deepEqual(continueTarget({ ...defaultSave(), beats: ['P'], finale: true, chapter: 5 }), ['wall', {}]);
+  // even if the last place she stood in was the rest scene of chapter 5
+  assert.deepEqual(continueTarget({ ...defaultSave(), beats: ['P'], finale: true, chapter: 5, where: { scene: 'rest', chapter: 5, puzzle: null } }), ['wall', {}]);
   const t = continueTarget({ ...defaultSave(), welcomeBack: true });
   assert.equal(t[0], 'story');
   assert.equal(t[1].welcome, true);
