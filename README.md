@@ -25,8 +25,7 @@ npm run dev        # http://localhost:5173
 npm test           # node --test: lattice, puzzles, engine, hints, save, story, layout, sound, studio
 npm run build      # vite build, then stamps the service worker
 npm run icons      # redraws public/icons and the apple touch icon
-node docs/design/verify.mjs   # re-solves all 20 puzzles and checks the design rules
-node scripts/play.mjs         # (used by the studio gate, see below)
+npm run verify    # re-solves all 20 puzzles and checks the design rules
 ```
 
 The design, the story and every puzzle are written down in `docs/DESIGN.md`.
