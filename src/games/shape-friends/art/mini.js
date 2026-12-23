@@ -70,7 +70,7 @@ export function miniSlice(w, h, dpr, { inside = true, fraction = 12 } = {}) {
 }
 export { CHAPTERS, darken };
 
-/** Wobble marching in front of the parade, or sitting on the kerb while it goes by */
+/** Wobble marching in front of the parade, or sitting at the side while it goes by */
 export function miniMarch(w, h, dpr, { front = true } = {}) {
   const cv = makeCanvas(w * dpr, h * dpr);
   const ctx = cv.getContext('2d');
@@ -83,20 +83,20 @@ export function miniMarch(w, h, dpr, { front = true } = {}) {
     { poly: (x, s) => [[x, base], [x + s, base], [x + s / 2, base - s * 1.1]], c: PAL.lemon },
     { poly: (x, s) => Array.from({ length: 24 }, (_, i) => [x + s / 2 + Math.cos((i / 24) * Math.PI * 2) * s / 2, base - s / 2 + Math.sin((i / 24) * Math.PI * 2) * s / 2]), c: PAL.magenta },
   ];
-  const s = h * 0.3;
-  const start = front ? w * 0.42 : w * 0.18;
+  const s = h * 0.23;
+  const start = front ? w * 0.39 : w * 0.1;
   who.forEach((f, i) => {
-    paintPolys(ctx, [f.poly(start + i * (s + 10), s)], f.c, { seed: 4 + i, rim: 1, shadow: { dx: 1.5, dy: 3, blur: 4, colour: 'rgba(15,31,107,0.3)' }, strokes: 1, blotch: 0.2, speck: 0 });
+    paintPolys(ctx, [f.poly(start + i * (s + 8), s)], f.c, { seed: 4 + i, rim: 1, shadow: { dx: 1.5, dy: 3, blur: 4, colour: 'rgba(15,31,107,0.3)' }, strokes: 1, blotch: 0.2, speck: 0 });
     for (const dx of [0.3, 0.7]) {
       ctx.fillStyle = PAL.ink;
       ctx.beginPath();
-      ctx.arc(start + i * (s + 10) + s * dx, base - s * 0.55, 2.4, 0, Math.PI * 2);
+      ctx.arc(start + i * (s + 8) + s * dx, base - s * 0.55, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
   });
-  // Wobble: a lopsided pentagon, in front of the line, or low at the kerb
+  // Wobble: a lopsided pentagon, in front of the line, or low at the side
   const ws = s * 1.15;
-  const wx = front ? w * 0.08 : w * 0.72;
+  const wx = front ? w * 0.05 : w * 0.72;
   const wy = front ? base : h * 0.93;
   const pent = [[wx, wy], [wx + ws * 0.15, wy - ws * 0.8], [wx + ws, wy - ws * 0.95], [wx + ws * 1.05, wy - ws * 0.1], [wx + ws * 0.55, wy]];
   paintPolys(ctx, [pent], PAL.vermilion, { seed: 11, rim: 1, shadow: { dx: 1.5, dy: 3, blur: 4, colour: 'rgba(15,31,107,0.3)' }, strokes: 1, blotch: 0.2, speck: 0 });
@@ -113,7 +113,7 @@ export function miniMarch(w, h, dpr, { front = true } = {}) {
   if (front) {
     // a little flag in front
     paintPolys(ctx, [rectPoly(wx + ws * 1.08, wy - ws * 1.5, 3, ws * 1.2)], PAL.paper, { seed: 12, rim: 0, shadow: null, flat: true, strokes: 0, blotch: 0, speck: 0 });
-    paintPolys(ctx, [[[wx + ws * 1.08 + 3, wy - ws * 1.5], [wx + ws * 1.08 + 24, wy - ws * 1.3], [wx + ws * 1.08 + 3, wy - ws * 1.1]]], PAL.lemon, { seed: 13, rim: 0.6, shadow: null, strokes: 0, blotch: 0, speck: 0 });
+    paintPolys(ctx, [[[wx + ws * 1.08 + 3, wy - ws * 1.5], [wx + ws * 1.08 + 17, wy - ws * 1.3], [wx + ws * 1.08 + 3, wy - ws * 1.1]]], PAL.lemon, { seed: 13, rim: 0.6, shadow: null, strokes: 0, blotch: 0, speck: 0 });
   }
   return cv;
 }

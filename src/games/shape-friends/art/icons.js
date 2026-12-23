@@ -106,6 +106,17 @@ const ICONS = {
     ctx.fillRect(-0.28, 0.1, 0.56, 0.7);
     ctx.fillRect(0.4, 0.1, 0.55, 0.7);
   },
+  /** the table: one paper picture pegged to the line, with a small cut shape on it */
+  table(ctx) {
+    ctx.fillRect(-0.95, -0.55, 1.9, 0.12);
+    poly(ctx, [[-0.62, -0.42], [0.62, -0.42], [0.66, 0.9], [-0.66, 0.9]]);
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    poly(ctx, [[-0.34, 0.5], [0.0, -0.02], [0.34, 0.5]]);
+    ctx.restore();
+    poly(ctx, ellipsePoly(-0.5, -0.62, 0.17, 0.2, 10));
+    poly(ctx, ellipsePoly(0.5, -0.62, 0.17, 0.2, 10));
+  },
   look(ctx) {
     ctx.beginPath();
     ctx.ellipse(0, 0, 0.95, 0.6, 0, 0, Math.PI * 2);

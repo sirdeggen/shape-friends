@@ -41,16 +41,16 @@ export function enter(app, params) {
   const cw = 220;
   const gap = 40;
   const cards = key === 'c2'
-    ? [['A', 'In front', miniMarch(200, 150, app.dpr, { front: true })], ['B', 'On the kerb', miniMarch(200, 150, app.dpr, { front: false })]]
+    ? [['A', 'In front', miniMarch(200, 150, app.dpr, { front: true })], ['B', 'At the side', miniMarch(200, 150, app.dpr, { front: false })]]
     : [['A', 'In the moon', miniSlice(200, 150, app.dpr, { inside: true })], ['B', 'In the box', miniSlice(200, 150, app.dpr, { inside: false })]];
   const top = port ? Math.max(0.34 * h, Math.max(app.ins.t, 12) + (w < 500 ? 280 : 100)) : (h - 220) / 2 + 40;
-  const left = port ? (w - cw) / 2 : (w - (2 * cw + gap)) / 2;
+  const left = port ? (w - cw) / 2 : Math.max((w - (2 * cw + gap)) / 2, Math.min(0.62 * w - cw - gap / 2, w - (2 * cw + gap) - 24));
   let chosen = false;
   cards.forEach(([name, word, pic], i) => {
     const x = port ? left : left + i * (cw + gap);
     const y = port ? top + i * (220 + 24) : top;
     const b = app.btn({ name: `card:${name}`, label: word, font: 'display', size: 22, shape: 'rect', colour: PAL.paper, w: cw, h: 220, x, y, labelBottom: 14, onPress: () => choose(i) });
-    pic.style.cssText = 'position:absolute;left:10px;top:12px;width:200px;height:150px;pointer-events:none';
+    pic.style.cssText = 'position:absolute;left:22px;top:16px;width:176px;height:132px;pointer-events:none';
     b.append(pic);
     b.style.zIndex = '22';
     b.dataset.card = name;

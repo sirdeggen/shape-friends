@@ -137,8 +137,6 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
           b.classList.toggle('pb-off', !on);
           b.setAttribute('aria-pressed', String(on));
           b.setAttribute('aria-label', `${kind === 'sound' ? 'Sound' : 'Voice'} ${on ? 'on' : 'off'}`);
-          const lab = b.querySelector('.pb-label');
-          if (lab) lab.textContent = on ? (kind === 'sound' ? 'Sound' : 'Voice') : 'Off';
         }
       };
       sync();

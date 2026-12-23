@@ -247,7 +247,7 @@ export function enter(app, params) {
     store.flush();
     app.onHome();
   } });
-  chrome.table = place('table', { label: 'Table', aria: 'Back to the table', icon: 'wall', shape: 'para', colour: PAL.deepMag, onPress: () => leave() });
+  chrome.table = place('table', { label: 'Table', aria: 'Back to the table', icon: 'table', shape: 'para', colour: PAL.deepMag, onPress: () => leave() });
   chrome.undo = place('undo', { label: 'Undo', icon: 'undo', shape: 'trap', colour: PAL.tangerine, repeat: true, onPress: () => doUndo() });
   const waitingFriend = () => state.pieces.some((p) => p.at === 'doorstep');
   const helpIcon = () => (waitingFriend() ? (wheel ? 'dotface' : 'quadface') : 'wobbleface');
@@ -263,7 +263,6 @@ export function enter(app, params) {
       const on = data.settings[k] !== false;
       chrome[k].classList.toggle('pb-off', !on);
       chrome[k].setAttribute('aria-label', `${k === 'sound' ? 'Sound' : 'Voice'} ${on ? 'on' : 'off'}`);
-      chrome[k].querySelector('.pb-label').textContent = on ? (k === 'sound' ? 'Sound' : 'Voice') : 'Off';
     }
   }
   function toggleSetting(k) {
@@ -932,9 +931,18 @@ export function enter(app, params) {
     root.append(hintLayer);
     app.sounds.bell(660);
     if (step.type === 'mend') {
-      hintLine(rung === 1 ? LINES.HINT1.text : LINES.HINT2.text);
+      // a friend waits on the step: say so, then show her the way in, then ask them in for her (asking is a kind act)
+      doorEl.classList.add('sf-callout');
+      later(() => doorEl.classList.remove('sf-callout'), 3200);
       wiggle(doorEl);
-      doorFig?.wiggle();
+      doorFig?.hop();
+      if (rung === 1) hintLine(LINES.HINT_MEND.text);
+      else if (rung === 2) hintLine(LINES.HINT_MEND2.text);
+      else {
+        hintKey = null;
+        hintRung = 0;
+        later(doMend, 500);
+      }
       return;
     }
     if (step.type === 'lift') {
@@ -1199,16 +1207,23 @@ export function enter(app, params) {
     }
     const goNext = () => (nextId && !allDone ? app.go('puzzle', { id: nextId }) : app.go('rest', { chapter: ch }));
     const col = mode === 'land';
-    const bw = col ? Math.min(Ly.tray.w, 220) : Math.min(196, (Ly.tray.w - (Ly.audreyBox || 0) - 40) / 3);
+    const phone = mode === 'phone';
+    const aw = Ly.audreyBox || 0;
     const many = wheel || E.allSolutions(puzzle, 3).count > 1;
+    // on a phone the two small buttons get short words, so that no label crosses its frame
+    const bw = col ? Math.min(Ly.tray.w, 220) : phone ? Math.floor((Ly.tray.w - aw - 34) / 2) : Math.min(196, (Ly.tray.w - aw - 40) / 3);
     const items = [
-      { name: 'next', label: 'Next', font: 'display', size: 26, icon: 'arrow', layout: 'row', shape: 'tab', colour: PAL.vermilion, w: bw, h: 84, onPress: goNext },
-      ...(many ? [{ name: 'another', label: 'Another way', shape: 'rect', colour: PAL.leaf, icon: 'turn', w: bw, h: 84, onPress: () => app.go('puzzle', { id, fresh: true }) }] : []),
-      { name: 'back', label: 'Back to the table', aria: 'Back to the table', shape: 'rect', colour: PAL.sky, icon: 'wall', w: bw, h: 84, size: bw < 200 ? 15 : 17, onPress: () => leave() },
+      { name: 'next', label: 'Next', font: 'display', size: 26, icon: 'arrow', layout: 'row', shape: 'tab', colour: PAL.vermilion, w: phone ? bw * 2 + 8 : bw, h: phone ? 70 : 84, onPress: goNext },
+      { name: 'another', label: phone || !many ? 'Again' : 'Another way', aria: many ? 'Another way' : 'Play this picture again', shape: 'rect', colour: PAL.leaf, icon: 'turn', w: bw, h: phone ? 66 : 84, onPress: () => app.go('puzzle', { id, fresh: true }) },
+      { name: 'back', label: phone ? 'Table' : 'Back to the table', aria: 'Back to the table', shape: 'rect', colour: PAL.sky, icon: 'table', w: bw, h: phone ? 66 : 84, size: bw < 200 ? 15 : 17, onPress: () => leave() },
     ];
     items.forEach((o, i) => {
-      const x = col ? Ly.tray.x + (Ly.tray.w - bw) / 2 : Ly.tray.x + (Ly.audreyBox || 0) + 12 + i * (bw + 8);
-      const y = col ? Ly.tray.y + 30 + i * 100 : Ly.tray.y + Ly.tray.h / 2 - 42;
+      let x = col ? Ly.tray.x + (Ly.tray.w - bw) / 2 : Ly.tray.x + aw + 12 + i * (bw + 8);
+      let y = col ? Ly.tray.y + 30 + i * 100 : Ly.tray.y + Ly.tray.h / 2 - 42;
+      if (phone) {
+        x = Ly.tray.x + aw + 10 + (i === 0 ? 0 : (i - 1) * (bw + 8));
+        y = i === 0 ? Ly.tray.y + 8 : Ly.tray.y + 8 + 70 + 8;
+      }
       const b = put(app.btn({ ...o, x, y }), 22);
       b.animate?.([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300, delay: i * 90, fill: 'backwards' });
     });
