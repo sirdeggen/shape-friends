@@ -235,7 +235,7 @@ Rules: every line is at most 12 words; one idea a line. Each line is spoken (`vo
 | F1 | (n) | The wall is full, except for one gap in the middle. |
 | F2 | Quad | That gap was cut long ago. Nobody knew whose it was. |
 | F3 | Audrey | I think I know whose it is. |
-| (play) | | Five friends wait below the wall: a square, a big triangle, a rectangle, a hexagon and Wobble. She tries them. Only Wobble fits (she needs one flip and a turn: orientation 5 of `wob` at the niche, see 5.7). Others rest proud and wobble gently; no text. |
+| (play) | | Five friends wait below the wall: a square, a big triangle, a rectangle, a hexagon and Wobble. She tries them. Only Wobble fits (she needs one flip and a turn: orientation 5 of `wob` at the niche, section 5.1). Others rest proud and wobble gently; no text. |
 | F4 | Wobble | It is exactly my shape. It was always mine. |
 | F5 | Quad | Paper Day can begin. |
 | F6 | (n) | Lanterns glow. Friends come from every street. |
@@ -283,3 +283,176 @@ After the finale lines, the screen holds on the lit wall for as long as she wish
 **The chapter-end rest scene** (every chapter) shows the bay she just filled, large, lit by its own colour, with the friend of the chapter standing by it, and three equal buttons: **Stay and look** (opens the whole wall, section 5), **Next chapter**, **Free play**. Next chapter never starts by itself.
 
 **Natural pause.** In memory only (`sitting.chapters`), after the third chapter completed in one page load, the rest scene of that third chapter plays Quad's yawning line once and offers **Supper time** (returns to the title) and **A little more**. It never appears again in that sitting.
+
+---
+
+## 3. Core interaction
+
+### 3.1 The material (read `docs/design/lattice.mjs` first)
+
+Everything is cut from the **paper lattice**: a square grid whose cells are cut by both diagonals into four *chips* (N, E, S, W). A shape is a set of chips. That is why a square, a half-square triangle, a parallelogram, a trapezoid and a tangram all share one grid, why pieces turn in quarter-turns and flip exactly, and why every puzzle is solvable and countable by `solve()`. One cell is the unit of area (a half-square triangle is half a cell). The wheel puzzles (ch 4) use a second, circular lattice: 12 sectors, one or two rings.
+
+The picture sits in a **white sheet of paper with a hole cut out of it** (the *stencil*). The hole's bottom is a dark ultramarine base (#0F1F6B) with a faint pencil grid of the cells. Pieces are loose painted paper.
+
+### 3.2 Gestures (all with pointer events; one code path)
+
+| Gesture | Effect |
+|---|---|
+| **Drag** a piece | It lifts (scale 1.0 to the board scale, shadow grows), follows the finger with a 4 px dead zone, and is dropped where released. Dragging starts at 8 px of movement. Up to 2 pieces can be held at once (two fingers). |
+| **Tap** a piece | Selects it (it rises a little, floating tools appear). Tap again, or tap empty table, to deselect. |
+| **Tap the board while a piece is selected** | "Tap-tap": the selected piece moves so its centre is where she tapped, then is placed by the same rule as a drop. |
+| **Turn** (tool, or double-tap the piece, or a second finger tapping while one piece is held) | A quarter turn clockwise (200 ms, slight overshoot). Hidden in chapter 1 (nothing needs turning). |
+| **Flip** (tool) | Turns the piece over like a pancake: horizontal scale animates 1 to -1 in 260 ms, edge-on at the middle; the back of the paper is a lighter tint of the same colour with a small paste-streak, so she sees it is the reverse side. Appears from puzzle 2.3 on (and in all later puzzles and the Studio). |
+| **Undo** | Reverts the last 30 moves (moves, turns, flips, hint pickups). Always visible in the puzzle screen. |
+| **Take back** | Dragging a flat-placed piece out of the hole is always allowed. |
+
+Pieces have a hit area of at least 64x64 px (padding added invisibly if the drawn piece is smaller). Tools are 72 px discs with the word under the icon (15 px Andika 700).
+
+### 3.3 Where a piece rests: the control of error is the paper
+
+When a piece is dropped:
+
+1. If its centre is more than 0.75 cell outside the board's bounding box, it **rests on the table** (the cloth around the board): flat, free position, small shadow. Pieces start in the tray and may be put anywhere on the table.
+2. Otherwise its top-left chip position **snaps to the nearest lattice offset** (whole cells, exactly the `dx, dy` of `placements()`). There is no snap to the "right" place: she must find it.
+3. Let `open` be the hole's chips not already covered by a flat piece. If **every chip of the piece is in `open`**, the piece is **flat**: it drops into the hole (120 ms), shadow collapses to a 1 px line, a soft "tock" plays, its sleepy face opens its eyes, and it stays.
+4. Otherwise it is **proud**: it overhangs the white paper or lies on another piece. It rests 6 px up and to the left of its snapped position, its shadow is wide (blur 10 px, offset 8 px), and it rocks +-1.2 degrees every 2.4 s. The parts overlapping the white sheet keep the full colour; the parts sitting on another piece are shown with a 1.5 px white edge so she can see "two papers here". A soft paper rustle plays. **Nothing flashes, nothing is red, nothing is said.** A proud piece stays where she left it until she picks it up again (she is never snapped back).
+5. A flat piece that is picked up and moved away leaves the hole dark again: gaps are visible as dark ultramarine. That is how she sees what is still missing.
+
+**Exactly filling the hole is the only winning condition.** The game never checks which solution she used: any exact cover wins. Spare pieces (decoys) may be left over.
+
+### 3.4 Wheel puzzles (chapter 4)
+
+The disc is a stencil with a round hole, twelve faint spokes and (in 4.4) a second ring. Wedges (called by their fraction: half, third, quarter, sixth, twelfth, each with its fraction on the paper: ½ ⅓ ¼ ⅙ and 1/12) are loose. Dropping a wedge over the disc snaps its start sector to the nearest 30 degrees by the drop point's angle and rotates it there automatically (no turn tool). A wedge is flat if all its sectors (and rings) are free, otherwise proud. In 4.4 the ring is chosen by distance from the centre; a "tall" piece (both rings) accepts any radius. In 4.3 two sixths are already pasted down (fixed, they cannot be moved).
+
+### 3.5 Mirror puzzles (5.1, 5.2)
+
+A six-column picture with a crease down the middle (a dotted pencil line and a faint fold shadow). The left half is already pasted and fixed. The right half is plain white paper: **there is no visible hole**. The only cue is the paper itself (proud when wrong). The **Fold** tool (always on the dock in these puzzles, never a hint and never counted) folds the left half over the crease in 700 ms, leaving its mirror outline on the right as a faint dashed paper print for 6 s, then fades it; she can fold again whenever she likes. In 5.1 the first Fold is offered by Quad's fold tip line. Win: the right half's mirror silhouette is exactly covered.
+
+### 3.6 Feedback summary
+
+| Event | Visual | Sound (section 7) |
+|---|---|---|
+| Pick up | lift, shadow grows, tiny wobble | paper lift (soft noise tick) |
+| Drop on table | flat, small shadow | soft pat |
+| Flat | tock, eyes open, a 2-chip sparkle of white paper dust (6 dots, 400 ms, none with reduced motion) | tock + the piece's note |
+| Proud | rocks gently, wide shadow | paper rustle |
+| Turn / flip | animation as above | slide snip / flip flutter |
+| Complete | paste sweep, sheet lifts away, pieces blink glad | brush + arpeggio |
+| Hint | glow, wiggle or hand (3.7) | a soft chime |
+
+### 3.7 Hint ladder (Wobble's face button, labelled **Help**, 84 px)
+
+Hints never cost anything and never change the score because there is none. Each press moves up one rung for the *same target*; placing any piece resets to rung 1. The target is computed by `hintFor(state)`:
+
+1. Take the set `F` of flat pieces and the open chips. `solve` the open chips with the remaining pieces (cached by a key of sorted flat placements). If a completion exists, the target is the remaining placement whose lowest chip (reading order) comes first.
+2. If no completion exists (a flat piece blocks), find, among all solutions of the *whole* board, the one agreeing with the most flat pieces; the target becomes **lift**: the first flat piece that disagrees.
+3. Mirror puzzles: if she has never used Fold in this puzzle, rung 1 is "press Fold" (the Fold tool pulses) before anything else.
+
+Rungs: **1 Look here**: the target region pulses in the hole (a soft lemon edge breathing for 3 s) and Wobble says "Look at this part." **2 A partial step**: the piece that goes there wiggles in the tray and, if it needs turning or flipping, its turn / flip tool pulses; Wobble says "This one goes there." **3 Show me**: a paper hand (cut-out mitten, not a fingertip emoji) carries that piece to the right place in the right orientation over 1.4 s and lets go; the piece becomes flat; Wobble says "Let me show you." For a lift target the rungs are: the piece pulses; Wobble says "Try this one somewhere else."; the hand lifts it back to the tray (rung 3).
+
+**Idle:** after 25 s without input in a puzzle, Wobble wiggles once (400 ms) and glances at the board. At most twice per puzzle, no voice, and never again until the next puzzle. (If Wobble waits at the doorstep, Quad's face is the help button and Quad does the wiggle.)
+
+### 3.8 Piece faces and names
+
+Every piece larger than 1 cell has two dot eyes and a small mouth (upright always; the face does not rotate with the piece), drawn at the piece's incentre. In the tray and on the table the eyes are closed (sleepy arcs); when flat they open; when the picture is done they glance at each other. One-cell pieces and half-cell triangles have no face. Each piece also has a **name tag**: a small paper label that appears under the piece in the tray when selected: the shape name, the number of sides, and a tiny right-angle mark if it has one. Tapping the speaker on the tag, or the piece's name card, speaks the shape's line from 2.4.
+
+### 3.9 Start state of the pieces
+
+`deal(puzzle, seed)`: pieces are listed by area, biggest first, and placed in the tray; then they are given a start orientation:
+
+| Where | Start orientation |
+|---|---|
+| Chapter 1 | exactly the orientation they have in the stored solution (nothing to turn) |
+| 2.1, 2.2 | the solution orientation plus 1 to 3 quarter-turns (never flipped) |
+| 2.3 onward (cover puzzles) | the solution orientation plus 0 to 3 quarter-turns, and flipped for 50 % of chiral pieces (`looks > 4` or parallelograms) |
+| 3.1 to 3.4 | as 2.3 onward |
+| Mirror, wheel | wheel pieces are always upright wedges; mirror pieces as 2.3 onward |
+
+`seed` is `hash(puzzleId + attempt)`; `attempt` increases each time she presses **Another way**. The seed is saved so a reload deals the same tray.
+
+The hole shows **guide lines** only in chapter 1: the inner boundaries between the pieces of the stored solution as faint white dashes (this is the "matching" step). From chapter 2 on there are no lines: only the silhouette.
+
+### 3.10 The screens that carry the puzzle
+
+Section 6.4 gives the layouts. The puzzle screen has: Home (top-left, 84 px, always), the title of the puzzle in the frame, **Undo** (↶), **Help** (Wobble), the floating **Turn** / **Flip** tools, the **Fold** tool (mirror only), the **Sound** and **Voice** toggles in the small corner cluster, and when solved: **Next**, **Another way** (only if `solutions > 1`) and **Back to the table**.
+
+---
+
+## 4. The puzzles
+
+All 20 are in `docs/design/puzzles.mjs` (appendix A has every board, pool and stored solution in full). `node docs/design/verify.mjs` re-solves each one with the real solver and checks: stored solution valid and exact; pool area equals board area (cover puzzles without decoys); the "different one" is essential (the puzzle is unsolvable without it); mirror boards are exact mirrors of the given half; wheel solutions are valid; shape names agree with measured sides and right angles; Wobble has eight different looks; chapter 1 and 2.1/2.2 stored solutions need no flip.
+
+**Rule for the data.** `[shape, orient, dx, dy]`: `orient` 0-3 is that many clockwise quarter-turns of the shape as written in `shapes.mjs`, 4-7 is the same after a flip first; `dx, dy` are the cell offset of the turned shape's top-left cell inside the board's rows. Board rows are hex digits, one per cell: N=1, E=2, S=4, W=8 chips, so `F` is a whole cell, `3` the upper-right half, `6` lower-right, `C` lower-left, `9` upper-left, `.` empty.
+
+### 4.1 The list
+
+"Solutions" is what `solve()` counts (identical pieces are interchangeable, so a swap of two identical pieces is not another solution). For wheel puzzles it counts every turn of the whole disc as a different arrangement.
+
+| Id | Title | d | The one new idea | Pieces (count) | Solutions | The different one | Notes |
+|---|---|---|---|---|---|---|---|
+| 1.1 | Little Lamp | 1 | A shape fits its own hole; names | trapezoid, long rectangle x2, square | 1 | trapezoid | guide lines on; no turning |
+| 1.2 | Sailboat | 2 | Triangles of different sizes | small triangle, big triangle, trapezoid, long rectangle, rectangle | 2 | big triangle | |
+| 1.3 | Rocket | 2 | Same shape used twice in different places | middle triangle x2, rectangle x2, small triangle x2 | 2 | middle triangle (nose and flame) | the two middle triangles are the same kind, so there is one stored arrangement |
+| 1.4 | Wobble's Heart | 3 | The shape nobody expected | small triangle, parallelogram, hexagon, Wobble, middle triangle | 4 | Wobble | Wobble is always in the tray here |
+| 2.1 | Bunting | 3 | Turning | long rectangle x2, middle triangle x3 | 1 | middle triangle (point-down) | start state: triangles turned |
+| 2.2 | Windmill | 4 | Four turns of one shape | big triangle x4, rectangle | 1 | rectangle (the post) | |
+| 2.3 | Lightning | 5 | Flipping (the mirror twin) | long parallelogram x4 | 1 | long parallelogram (the flipped ones) | needs a flip: every solution flips two |
+| 2.4 | Fox Face | 6 | Turn and flip together | middle triangle x2, Wobble, trapezoid, long rectangle, small triangle, big triangle, L shape, parallelogram | 2 | Wobble | |
+| 3.1 | Garden | 3 | Covering and counting; area | square x6, rectangle x4 | 751 | rectangle | prints "N squares big"; counting mode (5.3) |
+| 3.2 | The Big Triangle | 4 | Small shapes make a big one | big triangle x3, middle triangle, small triangle x2 | 16 | big triangle | decompose |
+| 3.3 | Wobble and Twins | 6 | Tessellating: no gaps, no overlaps | Wobble x3 | 1 | Wobble | needs a flip: one of the three twins is turned over |
+| 3.4 | The Plaza Mosaic | 7 | Ten different pieces fill a plaza | Wobble, long parallelogram, small triangle, rectangle, parallelogram, zig-zag, trapezoid, middle triangle, big triangle, long bar | 8 | zig-zag | a pond (a 2x1 hole) inside the plaza |
+| 4.1 | The Moon Cake | 4 | Halves and quarters | half, quarter x3 (one is spare) | 12 | half | rotations of the whole disc are the 12 |
+| 4.2 | Thirds and Sixths | 5 | Many pieces, many wholes | third x2, sixth x2, half, twelfth x2 | 222 | twelfth | the choice scene is before this puzzle |
+| 4.3 | Two Slices Missing | 7 | Fill gaps exactly | third x2, quarter, sixth, twelfth x2 (two sixths pasted, gaps of 5 and 3) | 6 | twelfth | extra pieces are spare |
+| 4.4 | The Round Window | 8 | Two rings: tall pieces fill both | tall quarter x2, inner five-twelfths, outer third, outer sixth, inner twelfth | 96 | inner twelfth | 8 arrangements, each in 12 turns |
+| 5.1 | The Butterfly | 5 | Symmetry: the mirror half | middle triangle, rectangle, square, big triangle | 4 | big triangle | Fold tool |
+| 5.2 | Wobble's Mask | 7 | Mirror of a lopsided shape needs a flip | Wobble, parallelogram, small triangle, rectangle, middle triangle | 1 | Wobble | needs a flip |
+| 5.3 | The Running Dog | 8 | The tangram | big triangle x2, middle triangle, small triangle x2, square, parallelogram | 1 | parallelogram | exactly the seven tangram pieces |
+| 5.4 | The Great Lantern | 10 | Choose which pieces; decoys | middle triangle x2, Wobble, tower, small triangle, long rectangle, hexagon, big triangle; decoys: square, zig-zag | 4 | Wobble | ten pieces, eight used |
+
+Distinct difficulty reasons: 2.3 and 3.3 and 5.2 cannot be solved by turning alone (flip is essential); 3.4 and 5.4 have many nearly-fitting pieces; 5.3 is the classic seven-piece tangram with exactly one solution; 4.3 and 4.4 are packing problems with exact gaps. She can solve any of them in more than one order, and puzzles with `solutions > 1` offer **Another way**.
+
+### 4.2 Pictures and alive state
+
+Each puzzle's picture is the union of its stored solution; the colours are fixed by shape kind (section 6.2), so a shape is recognised by colour as well as outline (never colour alone: the tag and outline carry the name). Titles in the mural are small paper labels in Andika 700, 17 px. The "alive" moment after completion: each piece makes one slow breathing bob (4 px, 1.6 s, staggered 80 ms), then everything holds still.
+
+### 4.3 Solvability tests (see section 9)
+
+`test/puzzles.test.js` imports `src/games/shape-friends/puzzles.js` and runs everything `verify.mjs` does, plus: `hintFor` repeated from an empty board finishes every puzzle in at most (pieces + 2) steps; a random drag sequence never reaches an impossible state (proud placements never change `open`).
+
+---
+
+## 5. What she builds, how it is kept, how she visits it
+
+### 5.1 The Festival Wall
+
+The wall is the picture that she builds with every solved picture. It has **six cells**: five **bays** (one per chapter, each holding the four pictures of that chapter in a 2x2 block) and one **niche** in the centre that stays empty until the finale. Her own solution of each puzzle is drawn on the wall exactly as she placed it (the pieces with their real colours, orientations and positions), not the stored solution. If a puzzle has several solutions, the one she last completed is shown.
+
+- **Landscape (1024x768):** three columns by two rows. Top: bay 1, bay 2, bay 3. Bottom: bay 4, the niche, bay 5. The wall frame is two layered cut strips (lemon outer, ultramarine inner, corner triangles in magenta) 28 px wide.
+- **Portrait (768x1024):** two columns by three rows: bay 1, bay 2 / bay 3, bay 4 / bay 5, niche.
+- Each bay's cell is a coloured paper field (ch1 lemon, ch2 sky, ch3 leaf, ch4 deep ultramarine, ch5 magenta-deep #7A1250). Unsolved panels are plain white sheets with a faint pencil crease and nothing else (no silhouette, no lock, no number).
+- **Visiting.** Tapping a bay zooms it (400 ms) to full screen at 2x2 large panels. Tapping a panel opens a sheet with the picture, its name tag, **Look**, **Another way** (replays that puzzle with a fresh tray; the old solution stays until she finishes the new one) and **Back**. Home is always top-left.
+- **Where she can visit:** from the title (**Continue** goes to the last place she was; a small **Wall** button beside it goes straight to the wall), from every rest scene (**Stay and look**), and from the chapter place scene (a small **Wall** button).
+- **The niche** is a stencil of Wobble: `wob` orientation 5 (rows `6F / F9 / 9.`), drawn as a dark hole in the centre cell with a faint dashed outline and nothing else until the finale. After the finale it holds Wobble's paper, face open, smiling, and glows warm.
+- A **mended** friend (section 2.5) leaves a mark: until she is mended, a puzzle whose pool needed her has a hole of her exact shape in the bay's picture; once mended, the picture is finished. No text.
+
+### 5.2 Free play: the cut-paper studio (from the title, available from the start)
+
+An open-ended cut-paper studio on one white sheet (a 4:3 rectangle in a frame). Sheets are saved automatically.
+
+| Tool | Behaviour |
+|---|---|
+| **Scissors** | Draw a closed loop with a finger; releasing closes the loop. The loop is simplified (Ramer-Douglas-Peucker, tolerance 5 px, at most 48 points), smoothed with a 3-point average and given the scissor-cut jitter of section 6.3. It becomes a paper shape in the current paper colour. Loops with an area under 1600 px^2 do nothing but a soft snip sound. Self-crossing loops are closed by the stroke's start and end points and are still accepted (even-odd fill). The snip sound is two short clicks. |
+| **Shapes** | A drawer with every shape of the catalogue as it was cut in the game (same names and colours, plus a plain circle and a half circle). Tap to add one at the sheet centre (cell 72 px). |
+| **Move / turn / size** | Drag to move; two fingers pinch and twist for size and rotation; buttons give turn 90 degrees, flip, bigger and smaller (+-15 %), and are 72 px each. |
+| **Colour** | Eight paper swatches (ultramarine, vermilion, lemon, magenta, leaf, tangerine, sky, white) plus ink for faces. Picking a colour recolours the selected shape or sets the colour for the next cut. |
+| **Layers** | Front, Back (move one step), **Copy**, **Bin** (removes the selected shape; Undo restores it). |
+| **Undo** | 20 steps. |
+| **New sheet / Sheets** | A strip along the edge shows saved sheets as small thumbnails (up to 12); tapping one opens it. The twelfth sheet replaces the oldest after one confirm dialog with a picture. |
+
+A sheet holds at most 60 shapes (the Scissors tool then says "The sheet is full." with a soft snip). The studio is also reachable from every rest scene. The first time she opens it, Dot says "Cut anything you like. The paper is yours."
+
+### 5.3 Counting mode (3.1 only)
+
+After 3.1 is solved, tapping any tile in the finished picture counts out loud: each tap says the next number ("One", "Two", ...) and the tile gets a small number badge; whole-cell squares count 1, rectangles count their cells in order (each tile says the count of squares it covers: a rectangle says "Two, three" when it covers squares 2 and 3). This is for area: it ends with "The garden is {n} squares big."
