@@ -247,12 +247,17 @@ export function enter(app, params) {
 
   if (params.ending) {
     // the ending: three equal pictures and nothing else, no promise of more
-    const bw0 = Math.min(420, w - 2 * 200);
-    const card = makeWell(app, root, { x: (w - Math.max(bw0, 260)) / 2, y: Math.max(12, app.ins.t) + 4, w: Math.max(bw0, 260), h: 84 }, { size: 30, name: 'end', zIndex: 25 });
+    // the banner sits between Home and the toggles, whatever the width
+    const gapL = Math.max(12, app.ins.l) + 84 + 12;
+    const gapR = w - Math.max(12, app.ins.r) - 72 - 84 - 12;
+    const bw0 = Math.min(420, gapR - gapL);
+    const narrow = bw0 < 240;
+    const card = makeWell(app, root, { x: gapL + (gapR - gapL - bw0) / 2, y: Math.max(12, app.ins.t) + (narrow ? 8 : 4), w: bw0, h: narrow ? 68 : 84 }, { size: narrow ? 24 : 30, name: 'end', zIndex: 25 });
     card.show({ who: 'narrator', text: 'The End', tag: 'Shape Friends' });
+    if (narrow) card.el.querySelectorAll('.sf-tag').forEach((t) => t.remove());
     card.text.style.fontFamily = "'Bowlby One', Andika, sans-serif";
     card.text.style.justifyContent = 'center';
-    card.text.style.fontSize = '32px';
+    card.text.style.fontSize = narrow ? '24px' : '32px';
     card.text.style.paddingTop = '0';
     card.text.style.paddingBottom = '0';
     card.speaker.style.display = 'none';
