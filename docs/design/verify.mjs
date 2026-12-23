@@ -89,7 +89,11 @@ for (const puz of PUZZLES) {
       const total = puz.rings === 2 ? 24 : 12;
       if (!ok || used.size !== total) fail(`${puz.id} stored wheel solution is wrong`);
     }
-    if (puz.odd && wheelCount(puz, puz.odd) === count && puz.pool.find((p) => p.id === puz.odd).count) note = 'odd piece not needed';
+    if (puz.odd) {
+      const without = wheelCount(puz, puz.odd);
+      if (without) fail(`${puz.id} can be solved without ${puz.odd}`);
+      else note = `${puz.odd} essential`;
+    }
   } else {
     const board = L.fromRows(puz.board);
     const kinds = { ...puz.pool, ...Object.fromEntries(Object.entries(puz.spare || {}).map(([k, v]) => [k, (puz.pool[k] || 0) + v])) };

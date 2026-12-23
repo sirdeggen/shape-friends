@@ -50,7 +50,7 @@ I played the live build (1024x768 and 768x1024) and read all of `src/games/shape
 | **Tri** | A triangle. Quick, jokes, tips over when excited. | lemon | `hugh` (M1) | Impatient but warm. |
 | **Dot** | A circle. Bouncy, bakes the moon cakes. | magenta | `mia` (F5) | Cheerful, curious. |
 | **Ro** | A long rectangle. Builds things, never speaks, nods. | tangerine | none | Quiet, tool belt. |
-| **Wobble** | An uneven pentagon: five sides, no two the same, no mirror twin. Shy. Becomes Audrey's helper (the help button is her face). | vermilion | `mommy` (F1) | Hopeful, self-doubting, funny about it. |
+| **Wobble** | A lopsided pentagon: five sides and no line of symmetry (so she needs turning and flipping). Shy. Becomes Audrey's helper (the help button is her face). | vermilion | `mommy` (F1) | Hopeful, self-doubting, funny about it. |
 | Narrator | The storyteller. | | `narrator` (F3, speed 0.78) | Warm, brief. |
 | Festival guests (ending only, silent) | Mommy, Daddy, Mia, Olivia, Bella, Hugh, Luke and Tristan as paper figures with the hair colours in `src/cast.js`. They arrive and clap. | | | |
 
@@ -60,7 +60,7 @@ Voice note: the voices are presets already in `src/voice/speakers.js`; shape fri
 
 It is never said as a rule. It shows in four things Audrey does:
 
-1. **Every puzzle has a "different one"**: a piece that is the only one of its kind and without which the picture cannot be finished (verified by `verify.mjs`: it prints `<piece> essential`). When she finishes, the closing line names what only that piece could do.
+1. **Every puzzle names a "different one"** (data field `odd`): the piece with the most unusual shape in that picture, never a plain one. Pool areas are exact, so no piece can be left out (only the decoys in 5.4 can), and `verify.mjs` checks that the picture cannot be finished without the different one's kind (it prints `<piece> essential`). When she finishes, the closing line names what that piece did.
 2. **Wobble.** She is the odd one. Wobble's shape is lopsided on purpose (eight different looks, no symmetry), so she needs turning *and* flipping, and some pictures cannot be finished without her.
 3. **Two real choices, both safe and mendable** (2.5): who marches at the front, and whether the smallest slice counts. If Audrey leaves someone out, a visible gap stays in the picture and the friend waits at the doorstep. Fixing it takes one tap and is celebrated.
 4. **The ending**: the empty niche in the centre of the Festival Wall is exactly Wobble-shaped. It was cut long ago and nobody knew whose it was.
@@ -72,7 +72,7 @@ It is never said as a rule. It shows in four things Audrey does:
 | 1 | **Paper Day** | The Cutting Room, a rooftop studio at dawn. Lemon and pink sky, Quad's workbench, giant scissors. | clear, cool | Shapes have names, sides, corners, right angles. Paper fits a hole of its own shape. | 1.1 Little Lamp, 1.2 Sailboat, 1.3 Rocket, 1.4 Wobble's Heart |
 | 2 | **Flag Street** | A bright street at noon, bunting, shadows short and blue. | hot sun, slow cut-paper clouds | A shape can **turn** and **flip** and is still the same shape. | 2.1 Bunting, 2.2 Windmill, 2.3 Lightning, 2.4 Fox Face |
 | 3 | **The Plaza** | Tiled plaza with a fountain, afternoon, long warm shadows. | light breeze, drifting leaves | **Covering and counting** (area), pieces **making** bigger shapes, **tessellation** (no gaps). | 3.1 Garden, 3.2 The Big Triangle, 3.3 Wobble and Twins, 3.4 The Plaza Mosaic |
-| 4 | **Moon Hill** | A hill at dusk, huge lemon moon, Dot's picnic. | still, first stars | **Fractions of a circle**: halves, thirds, quarters, sixths, twelfths. | 4.1 The Moon Cake, 4.2 Thirds and Sixths, 4.3 Two Slices Missing, 4.4 The Round Window |
+| 4 | **Moon Hill** | A hill at dusk, huge lemon moon, Dot's picnic. | still, first stars | **Fractions of a circle**: halves, thirds, quarters, sixths, twelfths. | 4.1 The Moon Cake, 4.2 Halves, Thirds and Twelfths, 4.3 Two Slices Missing, 4.4 The Round Window |
 | 5 | **Lantern Night** | The Festival Wall itself, night, paper lanterns lit. | clear, a few paper stars | **Symmetry** (fold and match) and the **tangram**. | 5.1 The Butterfly, 5.2 Wobble's Mask, 5.3 The Running Dog, 5.4 The Great Lantern |
 
 Difficulty (1 = a 4-year-old can, 10 = makes an adult pause): 1.1 d1, 1.2 d2, 1.3 d2, 1.4 d3 / 2.1 d3, 2.2 d4, 2.3 d5, 2.4 d6 / 3.1 d3, 3.2 d4, 3.3 d6, 3.4 d7 / 4.1 d4, 4.2 d5, 4.3 d7, 4.4 d8 / 5.1 d5, 5.2 d7, 5.3 d8, 5.4 d10. A chapter opens with an easier puzzle than the one before it ended, then climbs. The last two puzzles (5.3, 5.4) are the adult-pause ones: 5.3 is a seven-piece tangram with exactly one solution; 5.4 has ten pieces of which eight are used (two decoys) and four solutions.
@@ -121,7 +121,7 @@ Rules: every line is at most 12 words; one idea a line. Each line is spoken (`vo
 | L shape | L shape. Six sides, and one corner points in. |
 | T shape, zig-zag | T shape. Eight sides. / Zig-zag. Eight sides. |
 | tower | Tower. Seven sides. |
-| Wobble | Wobble. Five sides, and no two are the same. |
+| Wobble | Wobble. Five sides and no line of symmetry. |
 | the first time any shape with a right angle is tapped | A right angle is a square corner. |
 
 **Chapter 1: Paper Day** (place scene line on first arrival: Quad "Pick any paper picture on the table.")
@@ -137,7 +137,7 @@ Rules: every line is at most 12 words; one idea a line. Each line is spoken (`vo
 | 1.4 pre | Wobble | None of your shapes fit that heart. Not like me, anyway. |
 | 1.4 in | (n) | One piece is not like the others. Which one? |
 | 1.4 placed Wobble | Wobble | I fit. I really, really fit! |
-| 1.4 out | (n) | The heart needed Wobble. Five sides, and no two the same. |
+| 1.4 out | (n) | The heart needed Wobble. Five sides, and lopsided. |
 | ch 1 rest | Quad | Look. The first bay of the wall is full. |
 | ch 1 rest | Wobble | I am in the picture! |
 
@@ -164,7 +164,6 @@ Rules: every line is at most 12 words; one idea a line. Each line is spoken (`vo
 | 2.3 out | (n) | Flipping turns a shape over. It gives the mirror twin. |
 | 2.4 in | Dot | The fox is our parade mascot. Fill its face. |
 | 2.4 out | Wobble | I made the fox's cheek. (if Wobble is in) |
-| 2.4 out (if Wobble waits) | (n) | The fox has a gap in its cheek. Someone is on the kerb. |
 | ch 2 rest | Quad | The parade has begun. Listen to the flags. |
 
 **Chapter 3: The Plaza**
@@ -235,7 +234,7 @@ Rules: every line is at most 12 words; one idea a line. Each line is spoken (`vo
 | F1 | (n) | The wall is full, except for one gap in the middle. |
 | F2 | Quad | That gap was cut long ago. Nobody knew whose it was. |
 | F3 | Audrey | I think I know whose it is. |
-| (play) | | Five friends wait below the wall: a square, a big triangle, a rectangle, a hexagon and Wobble. She tries them. Only Wobble fits (she needs one flip and a turn: orientation 5 of `wob` at the niche, section 5.1). Others rest proud and wobble gently; no text. |
+| (play) | | Five friends wait below the wall: a square, a big triangle, a rectangle, a hexagon and Wobble. She tries them. **Finale-only rule:** the niche accepts a piece only if that single piece fills it exactly; anything else rests proud and wobbles gently, even if it would fit flat in part of the niche (a square or the big triangle would). Only Wobble fits (she needs a flip and a turn: orientation 5 of `wob`, section 5.1, from a tray orientation of 0). No text. |
 | F4 | Wobble | It is exactly my shape. It was always mine. |
 | F5 | Quad | Paper Day can begin. |
 | F6 | (n) | Lanterns glow. Friends come from every street. |
@@ -268,10 +267,10 @@ Both screens are a full-bleed place illustration with two **equal-weight** pictu
 
 A piece that is *waiting* is not in the tray. It sits at the **doorstep**: a small paper step beside the tray with the friend drawn on it, drooped, eyes open and looking at the board (never crying). Rules, identical for both friends:
 
-1. Any puzzle whose pool contains that kind (`wob` for Wobble, wheel pieces whose `id` is `twelfth` or `innerTwelfth` for Little Slice) shows the piece at the doorstep instead of in the tray.
-2. The puzzle cannot be finished without it, because the picture keeps an exact gap in the friend's shape. That gap is the control of error. Nothing says "wrong".
+1. In any puzzle whose pool contains that kind (`wob` for Wobble, wheel pieces whose `id` is `twelfth` or `innerTwelfth` for Little Slice), **all copies of that kind** wait together at the doorstep (3.3 has three Wobbles: they wait as one stack with a count badge) instead of being in the tray.
+2. The puzzle cannot be finished without them (`verify.mjs` proves that each of these kinds is essential in every puzzle where it is used), so the hole keeps an exact gap in their shape. That gap is the control of error. Nothing says "wrong".
 3. Tapping or dragging the doorstep friend **mends** it: the friend hops into the tray (240 ms hop, glad face), the mend lines play, `waiting.<who> = false`, and from then on it is always in the tray.
-4. If a puzzle whose out line differs for a waiting friend (2.4) is finished with the friend waiting, it cannot be finished (rule 2); so only the normal out line plays after mending.
+4. While a friend waits, the Help button shows Quad's face (Dot's for Little Slice) and the same friend does the idle wiggle.
 5. If she never goes back to the earlier puzzles, nothing is lost. Puzzles solved earlier keep her placements.
 
 Chapter 1's 1.4 always has Wobble in the tray (`waiting.wobble` is `false` until the ch 2 choice is made).
@@ -352,7 +351,11 @@ Rungs: **1 Look here**: the target region pulses in the hole (a soft lemon edge 
 
 **Idle:** after 25 s without input in a puzzle, Wobble wiggles once (400 ms) and glances at the board. At most twice per puzzle, no voice, and never again until the next puzzle. (If Wobble waits at the doorstep, Quad's face is the help button and Quad does the wiggle.)
 
-### 3.8 Piece faces and names
+### 3.8 Piece faces, names and accessibility
+
+The text card is an `aria-live="polite"` region (it holds the line currently spoken). Every control is a `<button>` whose `aria-label` is its visible word; pieces are `div`s with `role="img"` and an `aria-label` like "square, in the tray" / "square, in the hole" / "square, resting proud" (updated live); the board has an `aria-label` with the puzzle name and "3 of 5 pieces placed".
+
+#### Faces and names
 
 Every piece larger than 1 cell has two dot eyes and a small mouth (upright always; the face does not rotate with the piece), drawn at the piece's incentre. In the tray and on the table the eyes are closed (sleepy arcs); when flat they open; when the picture is done they glance at each other. One-cell pieces and half-cell triangles have no face. Each piece also has a **name tag**: a small paper label that appears under the piece in the tray when selected: the shape name, the number of sides, and a tiny right-angle mark if it has one. Tapping the speaker on the tag, or the piece's name card, speaks the shape's line from 2.4.
 
@@ -374,7 +377,7 @@ The hole shows **guide lines** only in chapter 1: the inner boundaries between t
 
 ### 3.10 The screens that carry the puzzle
 
-Section 6.4 gives the layouts. The puzzle screen has: Home (top-left, 84 px, always), the title of the puzzle in the frame, **Undo** (↶), **Help** (Wobble), the floating **Turn** / **Flip** tools, the **Fold** tool (mirror only), the **Sound** and **Voice** toggles in the small corner cluster, and when solved: **Next**, **Another way** (only if `solutions > 1`) and **Back to the table**.
+Section 6.4 gives the layouts. The puzzle screen has: Home (top-left, 84 px, always), **Table** (a paper tab, 72 px: back to the place scene with the sheets; always visible, the picture in progress is saved), the title of the puzzle in the frame, **Undo** (↶), **Help** (Wobble), the floating **Turn** / **Flip** tools, the **Fold** tool (mirror only), the **Sound** and **Voice** toggles in the small corner cluster, and when solved: **Next**, **Another way** (only if `solutions > 1`) and **Back to the table**.
 
 ---
 
@@ -403,7 +406,7 @@ All 20 are in `docs/design/puzzles.mjs` (appendix A has every board, pool and st
 | 3.3 | Wobble and Twins | 6 | Tessellating: no gaps, no overlaps | Wobble x3 | 1 | Wobble | needs a flip: at least one twin is turned over |
 | 3.4 | The Plaza Mosaic | 7 | Ten different pieces fill a plaza | Wobble, long parallelogram, small triangle, rectangle, parallelogram, zig-zag, trapezoid, middle triangle, big triangle, long bar | 8 | zig-zag | a pond (a 2x1 hole) inside the plaza |
 | 4.1 | The Moon Cake | 4 | Halves and quarters | half, quarter x3 (one is spare) | 12 | half | rotations of the whole disc are the 12 |
-| 4.2 | Thirds and Sixths | 5 | Many pieces, many wholes | third x2, sixth x2, half, twelfth x2 | 222 | twelfth | the choice scene is before this puzzle |
+| 4.2 | Halves, Thirds and Twelfths | 5 | Different slices make one whole; the little ones are needed | half, third, quarter, twelfth x2 (the quarter is spare) | 36 | twelfth | the choice scene is before this puzzle; without the twelfths no combination makes 12 |
 | 4.3 | Two Slices Missing | 7 | Fill gaps exactly | third x2, quarter, sixth, twelfth x2 (two sixths pasted, gaps of 5 and 3) | 6 | twelfth | extra pieces are spare |
 | 4.4 | The Round Window | 8 | Two rings: tall pieces fill both | tall quarter x2, inner five-twelfths, outer third, outer sixth, inner twelfth | 96 | inner twelfth | 8 arrangements, each in 12 turns |
 | 5.1 | The Butterfly | 5 | Symmetry: the mirror half | middle triangle, rectangle, square, big triangle | 4 | big triangle | Fold tool |
@@ -435,7 +438,7 @@ The wall is the picture that she builds with every solved picture. It has **six 
 - **Visiting.** Tapping a bay zooms it (400 ms) to full screen at 2x2 large panels. Tapping a panel opens a sheet with the picture, its name tag, **Look**, **Another way** (replays that puzzle with a fresh tray; the old solution stays until she finishes the new one) and **Back**. Home is always top-left.
 - **Where she can visit:** from the title (**Continue** goes to the last place she was; a small **Wall** button beside it goes straight to the wall), from every rest scene (**Stay and look**), and from the chapter place scene (a small **Wall** button).
 - **The niche** is a stencil of Wobble: `wob` orientation 5 (rows `6F / F9 / 9.`), drawn as a dark hole in the centre cell with a faint dashed outline and nothing else until the finale. After the finale it holds Wobble's paper, face open, smiling, and glows warm.
-- A **mended** friend (section 2.5) leaves a mark: until she is mended, a puzzle whose pool needed her has a hole of her exact shape in the bay's picture; once mended, the picture is finished. No text.
+- While Wobble waits (section 2.5) she sits drooped beside the niche; tapping her mends (the same one-tap mend as at the doorstep). A waiting friend never changes a solved picture: a puzzle cannot be solved while its friend waits.
 
 ### 5.2 Free play: the cut-paper studio (from the title, available from the start)
 
@@ -485,6 +488,8 @@ The whole game looks like cut paper lit from the top left: **flat painted shapes
 
 Piece colour by **shape kind** (fixed, so a shape is always the same colour): `sq` ultramarine; `rect2`, `rect3`, `bar` tangerine; `tri`, `tri2`, `tri3` lemon; `para`, `para2` magenta; `trap`, `trap2` leaf green; `house`, `hex`, `arrow` sky; `diamond` rose; `ell`, `ess`, `tee` deep ultramarine `#2A3A9A` lightened by the grain; `wob` vermilion (only Wobble is vermilion among pieces). Wheel wedges by fraction: half ultramarine, third leaf, quarter lemon, sixth magenta, twelfth vermilion, tall pieces tangerine. Text on lemon, sky and rose is ink; text on every other colour is paper.
 
+**White stays dominant.** Every scene keeps at least 15 % of its area in paper white (clouds, sheets, wells, frames' rims), including the night chapters, which are lit by flat cut-paper moons, stars and lanterns, not by glow effects. The palette is the five brief colours on white plus ink, skin and four supporting tints (deep ultramarine, tangerine, sky, rose) and deep magenta for ch 5.
+
 ### 6.2 Type
 
 Two families, both from `@fontsource`, Latin subset, OFL:
@@ -492,7 +497,7 @@ Two families, both from `@fontsource`, Latin subset, OFL:
 - Display: **Bowlby One** (`@fontsource/bowlby-one` 5.3.1). File `files/bowlby-one-latin-400-normal.woff2` -> `public/fonts/bowlby-one-400.woff2`. Used for the title, banner letters, puzzle titles, big button words (22 to 56 px).
 - Text: **Andika** (`@fontsource/andika` 5.3.1). Files `files/andika-latin-400-normal.woff2` -> `public/fonts/andika-400.woff2`, `files/andika-latin-700-normal.woff2` -> `public/fonts/andika-700.woff2`. Story and instruction text 400, 26 px / 1.35 (never below 24); control labels 700, 17 px (never below 15); name tags 700, 17 px.
 
-How to get them (bible rule: `npm pack` in a temp folder, never a runtime dependency): `cd $(mktemp -d) && npm pack @fontsource/bowlby-one @fontsource/andika && tar xzf *.tgz --strip-components=0` then copy the three woff2 files and each package's `LICENSE` to `public/fonts/OFL-BowlbyOne.txt` and `public/fonts/OFL-Andika.txt`. Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`. In `public/sw.js` replace the REQUIRED line `'/fonts/fredoka-700.woff2'` by the three new paths (all must exist in `dist`; the gate's offline step fails otherwise). `@font-face` with `font-display: swap`; preload the two used on the title (`bowlby-one-400` and `andika-400`) in `index.html`. Remove every other Fredoka reference.
+How to get them (bible rule: `npm pack` in a temp folder, never a runtime dependency): `cd $(mktemp -d) && npm pack @fontsource/bowlby-one @fontsource/andika && for f in *.tgz; do mkdir x-$f && tar xzf $f -C x-$f; done` then copy the three woff2 files and each package's `LICENSE` to `public/fonts/OFL-BowlbyOne.txt` and `public/fonts/OFL-Andika.txt`. Delete `public/fonts/fredoka-700.woff2` and `public/fonts/OFL.txt`. In `public/sw.js` replace the REQUIRED line `'/fonts/fredoka-700.woff2'` by the three new paths (all must exist in `dist`; the gate's offline step fails otherwise). `@font-face` with `font-display: swap`; preload the two used on the title (`bowlby-one-400` and `andika-400`) in `index.html`. Remove every other Fredoka reference.
 
 ### 6.3 Rendering technique (concrete recipes)
 
@@ -530,7 +535,7 @@ All art is made by one small module `art/paper.js`. Never CSS filters on large a
 
 **Faces** (all friends): eye white circle r 6, pupil r 3.2 ink, a small white highlight r 1; mouth a 2.5 px ink stroke arc. Glad: wide arc and rose cheek circles at alpha 0.5. Sleepy: two ink arcs for eyes. Blink every 3.5 to 5 s for 120 ms. Pupils follow the active finger gently (max 2 px).
 
-**Sizes.** Audrey is **at least 25 % of the screen height** wherever the board allows: title 30 %, story beats 42 %, place scene 32 %, puzzle landscape 37 % (left column), puzzle portrait 29 %, rest scene 36 %, phone (390x844 portrait) 14 % with the same pose. Friends 18 to 28 %.
+**Sizes.** Audrey is **at least 25 % of the screen height** wherever the board allows: title 30 %, story beats 42 %, place scene 32 %, puzzle landscape 34 % (left column), puzzle portrait 29 %, rest scene 36 %, phone (390x844 portrait) 14 % with the same pose. Friends 18 to 28 %.
 
 ### 6.5 Buttons, frames, motion
 
@@ -575,13 +580,13 @@ Label fit rule (the bible's repeated defect): every label is measured against it
 
 ### 6.6 Compositions of every scene (landscape 1024x768 and portrait 768x1024; percentages are of the viewport; "H" is the Home button)
 
-**Title.** *Landscape:* ultramarine sky field; a huge lemon sun with 14 cut rays at (72 %, 22 %), radius 11 %; a leaf-green hill (cut curve) fills the bottom 38 % with a tangerine path; Matisse seaweed forms in magenta and tangerine frame the left and right edges behind the figures; two white cloud forms at (18 %, 8 %) and (88 %, 40 %). **The game name is lettered into the picture** as two lines of bunting: pennants strung between a lamp pole at (6 %, 6 %) and the pole at (94 %, 12 %); the upper string carries S H A P E (five pennants, 72x88 each) across x 8 to 56 %, y 10 to 20 %; the lower string carries F R I E N D S (seven pennants) across x 8 to 62 %, y 25 to 36 %; letters in Bowlby One 52 px paper on pennants of ultramarine, vermilion, lemon, magenta, leaf, tangerine, sky in turn; the sun at 72 % is never covered. Figures on the hill: Audrey at x 30 % (feet at y 87 %, height 30 %, scissors raised), Quad at 46 % (24 %), Tri tipping at 57 % (19 %), Dot at 68 % (17 %), Ro at 84 % (22 %), Wobble peeking from behind a paint barrel at x 9 %, y 82 % (height 13 %). Buttons: bottom row, centre: with no save **Begin** (260x84); with a save **Continue** (260x84, under the word a 17 px line "Chapter 2: Flag Street") and **New game** (200x84); Home top-left (84), Sound and Voice top-right (72 each), Grown-ups bottom-left (96), Free play and Wall bottom-right (96 each; Wall only with a save). *Portrait:* sun at (78 %, 15 %); the two bunting lines span the full width at y 5 to 15 % and 17 to 28 %, pennants sized `min(112, 90 % of width / count)`; hill from 56 %; figures in a row at y 44 to 86 %: Audrey x 33 % (height 26 %), Quad 56 %, Tri 74 %, Dot 87 %, Ro and Wobble hidden behind the foreground form; buttons stacked centre at y 90 to 100 %.
+**Title.** *Landscape:* ultramarine sky field; a huge lemon sun with 14 cut rays at (72 %, 22 %), radius 11 %; a leaf-green hill (cut curve) fills the bottom 38 % with a tangerine path; Matisse seaweed forms in magenta and tangerine frame the left and right edges behind the figures; two white cloud forms at (18 %, 8 %) and (88 %, 40 %). **The game name is lettered into the picture** as two lines of bunting: pennants strung between a lamp pole at (14 %, 6 %) and the pole at (94 %, 12 %), clear of Home (x < 100 px); the upper string carries S H A P E (five pennants, 72x88 each) across x 15 to 54 %, y 10 to 20 %; the lower string carries F R I E N D S (seven pennants) across x 15 to 64 %, y 25 to 36 %; letters in Bowlby One 52 px paper on pennants of ultramarine, vermilion, lemon, magenta, leaf, tangerine, sky in turn; the sun at 72 % is never covered. Figures on the hill: Audrey at x 30 % (feet at y 87 %, height 30 %, scissors raised), Quad at 46 % (24 %), Tri tipping at 57 % (19 %), Dot at 68 % (17 %), Ro at 84 % (22 %), Wobble peeking from behind a paint barrel at x 9 %, y 82 % (height 13 %). Buttons: bottom row, centre: with no save **Begin** (260x84); with a save **Continue** (260x84, under the word a 17 px line "Chapter 2: Flag Street") and **New game** (200x84); Home top-left (84), Sound and Voice top-right (72 each), Grown-ups bottom-left (96), Free play and Wall bottom-right (96 each; Wall only with a save). *Portrait:* Home top-left and Sound and Voice top-right occupy y 8 to 96 px (under 13 %), so the **bunting starts below them**: the two lines span the width at y 14 to 25 % and 27 to 38 %, pennants sized `min(112, 90 % of width / count)`; sun at (82 %, 42 %), radius 9 %, behind the hill's far edge and never covered; hill from 56 %; figures at y 52 to 88 % (heads never above 52 %): Audrey x 26 % (height 26 %), Quad 44 %, Tri 60 %, Dot 74 %, Ro and Wobble hidden behind the foreground form; buttons in two rows: row A at y 80 to 89 % (**Continue** 260x84 and **New game** 200x84 side by side, or **Begin** alone), row B at y 90 to 99 % (Grown-ups, Free play and Wall, 96 each, spaced evenly).
 
 **Story beat** (prologue, finale beats, choices). *Landscape:* the scene's place illustration full bleed; speaker figure large on one side (the speaker's height 44 %, Audrey 42 % when she speaks); a Paper text well (26 px) in the lower third, width 58 %, with the speaker's name tag on its top-left corner; Next arrow-tab 84 px at the bottom-right; the speaker icon (replay) 72 px at the well's right. Nothing covers the faces or the sun/moon. *Portrait:* figure upper half; well in the lower third full width minus 48 px; Next at the bottom-right.
 
 **Place** (chapter hub). *Landscape:* full-bleed place (section 6.7). Four paper **sheets** hang on a washing line across y 22 to 62 %, each 170x170, x at 20, 40, 60, 80 %, tilted by -3, 2, -2, 3 degrees, clothes-peg dots on the line; each shows her finished picture (or plain white paper) and the puzzle number (Bowlby One 22 px) in a corner; the next unsolved sheet breathes gently (1.5 %); she may choose any sheet in any order (Montessori: self-chosen). Audrey stands lower-left (x 14 %, height 32 %); the chapter's friend stands lower-right (height 28 %); Wobble at the doorstep (small, drooped) when she waits. Buttons: Home top-left, **Wall** (small, bottom-right), **Free play** (small), Sound and Voice top-right. *Portrait:* two columns of two sheets (190x190) y 18 to 58 %; figures in the lower third.
 
-**Puzzle.** *Landscape:* left column x 0 to 200 (Home y 16, Undo y 116, Help y 216, Sound y 316, Voice y 400; Audrey at the bottom y 490 to 752, height 262 px, which is 34 %); the board frame x 212 to 812, y 16 to 752, inside it the title tab (Bowlby One 22 px, top, 44 px high) and the stencil sheet (560x640); the tray at x 824 to 1008, y 16 to 640 as a **paper envelope** (a cut paper pocket in tangerine tint with a flap) holding the loose pieces; under the tray the doorstep (a small paper step, y 650 to 752) and the floating tools above the selected piece. The table cloth is the scene's colour field, so loose pieces and Audrey sit on the chapter's place. After completion: Next (84) bottom-right of the board, Another way and Back to the table at the bottom-left of the board. *Portrait:* top bar y 12 to 96 (Home 84 left, title centre, Undo and Help right); board frame y 106 to 676 (720x570, the stencil sheet 680x520 inside); tray y 690 to 1012 (720x322), Audrey in its left 170 px (height 300, 29 %), pieces fill the rest; Sound and Voice sit in the tray header at its right (72 each). *Phone 390x844:* top bar 64 px with 72 px buttons overlapping the safe areas (the title hides), board frame 366x430, tray 366x280, Audrey at the left of the tray 90 px wide; pieces draw at least 28 px on their short side with 64 px hit areas.
+**Puzzle.** *Landscape:* left column x 0 to 200 (Home y 16, Table y 108, Undo y 204, Help y 300; Audrey at the bottom y 490 to 752, height 262 px, which is 34 %); the board frame x 212 to 812, y 16 to 752, inside it the title tab (Bowlby One 22 px, top, 44 px high) and the stencil sheet (560x640); the tray at x 824 to 1008, y 16 to 556 as a **paper envelope** (a cut paper pocket in tangerine tint with a flap) holding the loose pieces; under the tray the doorstep (a small paper step, y 566 to 650), then Sound and Voice (72 each, y 660 to 748); the floating tools appear above the selected piece. The table cloth is the scene's colour field, so loose pieces and Audrey sit on the chapter's place. After completion: Next (84) bottom-right of the board, Another way and Back to the table at the bottom-left of the board. *Portrait:* top bar y 12 to 96 (Home 84 and Table 72 left, title centre, Undo 72 and Help 84 right); board frame y 106 to 676 (720x570, the stencil sheet 680x520 inside); tray y 690 to 1012 (720x322), Audrey in its left 170 px (height 300, 29 %), pieces fill the rest; Sound and Voice sit in the tray header at its right (72 each). *Phone 390x844:* top bar 64 px with 72 px buttons overlapping the safe areas (the title hides), board frame 366x430, tray 366x280, Audrey at the left of the tray 90 px wide; pieces draw at least 28 px on their short side with 64 px hit areas.
 
 **Choice.** *Landscape:* the place illustration blurred by a soft paper veil (a 40 % Paper layer); the friend in question at the left (height 40 %); the question in a text well above; two equal cards side by side at the centre, 220x220 each with 40 px between. *Portrait:* well on top, the cards stacked vertically (220x220), the friend behind them at the left.
 
@@ -609,7 +614,7 @@ Label fit rule (the bible's repeated defect): every label is measured against it
 | 2 Flag Street (noon) | sky `#8FB8FF` | white huge cloud forms | street of vermilion and ultramarine house blocks with magenta doors, bunting of lemon and leaf pennants across | lemon sun at the top centre-left at (30 %, 10 %) | clouds slide at 3 px/s |
 | 3 The Plaza (afternoon) | lemon `#FFD81F` | warm tangerine arches | tiled floor of ultramarine and white diamonds, a fountain of paper waves in sky and white, leaf trees | tangerine low sun at the left, long cut shadows (dark rose) | leaves drift down |
 | 4 Moon Hill (dusk) | deep ultramarine `#0F1F6B` | magenta and vermilion dusk band | a leaf hill, a picnic cloth, Dot's cakes | huge lemon moon at (68 %, 28 %), radius 16 % with a ring of 20 small ticks | first paper stars fade in; a slow shooting paper dot every 40 s |
-| 5 Lantern Night | deep magenta `#7A1250` over deep ultramarine | the dark wall of the bays | paper lanterns of every colour hanging on strings, each glowing (a lighter disc under a paper shade) | a lemon moon quarter at (14 %, 12 %) | lantern light flickers (alpha 0.04) |
+| 5 Lantern Night | deep magenta `#7A1250` over deep ultramarine | the dark wall of the bays | flat cut-paper lanterns of every colour on strings (each a paper shade over a flat lighter disc, no gradient glow) | a lemon moon quarter at (14 %, 12 %) | lanterns sway 1.5 degrees |
 | Wall | deep ultramarine | the wall cells | frame strips | a soft light from the top-left | none |
 | Studio | sky | white sheet | strip frame | a gentle lamp from the top-left | none |
 
@@ -627,7 +632,7 @@ Label fit rule (the bible's repeated defect): every label is measured against it
 
 Everything goes through `withMix(audio, (ctx, dest, time) => ...)` from `src/sound.js`; nothing touches `src/audio.js`. Sounds are synthesized, quiet (peak gain at most 0.05 for effects, 0.012 for the ambient bed), and have one character: **paper and wooden marimba**. A global polyphony cap of 14 voices (like the old `MAX_BELLS`); build nodes only once the context is running; the first press calls `audio.unlockFromGesture()`. Two switches, both saved and both visible: **Sound** (effects and ambient) and **Voice** (spoken lines). With both off the game is fully playable; every line is also on screen.
 
-**Piece note.** Each piece, when it goes flat, plays one marimba note chosen by its number of sides on a C major pentagon: 3 sides G4 (392.00 Hz), 4 sides A4 (440.00), 5 sides C5 (523.25), 6 sides D5 (587.33), 7 sides E5 (659.25), 8 sides G5 (783.99). Wheel wedges by fraction: half C4 (261.63), third E4 (329.63), quarter G4, sixth A4, twelfth C5, tall pieces D5. Marimba = sine at f gain 0.040 decay 0.5 s + sine at 4f gain 0.006 decay 0.12 s + triangle at f/2 gain 0.014 decay 0.3 s, all with a 4 ms attack.
+**Piece note.** Each piece, when it goes flat, plays one marimba note chosen by its number of sides on a C major pentatonic scale: 3 sides G4 (392.00 Hz), 4 sides A4 (440.00), 5 sides C5 (523.25), 6 sides D5 (587.33), 7 sides E5 (659.25), 8 sides G5 (783.99). Wheel wedges by fraction: half C4 (261.63), third E4 (329.63), quarter G4, sixth A4, twelfth C5, tall pieces D5. Marimba = sine at f gain 0.040 decay 0.5 s + sine at 4f gain 0.006 decay 0.12 s + triangle at f/2 gain 0.014 decay 0.3 s, all with a 4 ms attack.
 
 | Sound | Recipe |
 |---|---|
@@ -690,9 +695,11 @@ Key: `'sparkle-games:shape-friends'`, written as a **string literal** in `src/ga
 
 **Migration.** The old (v1) payload is `{ v: 1, unlocked, done: [ids 1..24], tips: [...] }` (an object without `v` that has a `done` array is also v1). Its 24 pictures do not exist any more, so no picture can carry over. A v1 save becomes the default v2 save with `welcomeBack: true` and `chapter: 1`; title shows **Continue** (the player had progress), Continue goes through the prologue with one extra first line (narrator: "Shape Town has been rebuilt. Come and see.") and then to chapter 1. Nothing is written until her first autosave; after that the key holds v2. A saved `v` that is not 1 or 2 (for example 99), or JSON that fails to parse, is the same as **no save**: title shows **Begin**; the first autosave overwrites it.
 
-**Autosave** (`save.js` `scheduleSave()` debounced to 250 ms, flushed on `pagehide` and `visibilitychange`): after every flat placement, pick-up, turn, flip, tray return, solved picture, choice, mend, settings change, scene change and Studio edit. `localStorage` writes are in `try/catch`; on failure the game continues in memory and tries again on the next change (the gate's "storage throws" probe: the game must still play and the title still render).
+**Autosave** (`save.js`): writes **synchronously** after every flat placement, pick-up, turn, flip, solved picture, choice, mend, settings change and scene change (so a reload right after a placement keeps it); only Studio drawing edits are debounced to 250 ms; everything is flushed on `pagehide` and `visibilitychange`. `localStorage` writes are in `try/catch`; on failure the game continues in memory and tries again on the next change (the gate's "storage throws" probe: the game must still play and the title still render).
 
-**Continue** returns to `where` (a puzzle in progress restores exactly the dealt tray and the placed pieces). **New game** (after the picture dialog) replaces the save with the default, keeping `settings` only.
+**`hasSave`** (drives Begin versus Continue, and `state().hasSave`) is true when any of these holds after sanitising: `chapter > 1`, `solved` has an entry, `beats` is not empty, `current` is not null, `welcomeBack` is true, or `studio` has a sheet. The default save and a save that sanitises to the default have `hasSave === false`, so the gate's junk payloads show **Begin**.
+
+**Continue** returns to `where` (a puzzle in progress restores exactly the dealt tray and the placed pieces). **New game** (after the picture dialog) replaces the save with the default, keeping `settings` only, and lands on the **title** with **Begin** (not in the prologue).
 
 ---
 
@@ -750,7 +757,7 @@ window.__sparkleTest = {
   },
   button(name) -> { x, y, w, h } | null,
     // centre-based screen pixels of: begin, continue, new, yes, keep, home, help, undo, next, another, back,
-    // turn, flip, fold, wall, free, grownups, beat-next, sheet:<id>, card:A, card:B, stay, nextchapter
+    // turn, flip, fold, table, wall, free, grownups, beat-next, sheet:<id>, card:A, card:B, stay, nextchapter
   next() -> { piece, from: {x,y}, to: {x,y}, turns, flip, tools: { turn: {x,y}, flip: {x,y} } } | null,
     // the next step of the stored solution consistent with the flat pieces; screen centres; from is the piece's
     // current centre, to is the centre where it must be dropped (already corrected for its final orientation)
@@ -769,8 +776,8 @@ Real pointer input only (`tap` = mouse down, 40 ms, up; `drag` = 12 steps). Flow
 3. In `place`: tap `sheet:1.1`.
 4. Puzzle loop (at most 40 iterations): `n = next()`; if none, break. Select by tapping `n.from`; for `n.turns` times tap `n.tools.turn`; if `n.flip` tap `n.tools.flip`; then `drag(n.from.x, n.from.y, n.to.x, n.to.y)`. After each drag wait 250 ms and `assert(state().placed` grew by one, or the picture is complete`)`. When `state().phase === 'won'`, `shot('won-1.1')`, `solved += 1`, tap `next` (this goes to the next puzzle of the chapter, never to the next chapter).
 5. Repeat for `1.2` (puzzles flow 1.1 to 1.2 by `next`). `solved` must be at least 2.
-6. Start 1.3, place exactly one piece, `shot('midpuzzle')`, `reload()`. Assert: the title shows **Continue** (`button('continue')` not null). Tap it; `assert(state().puzzle === '1.3' && state().placed === 1)`; `continued = true`.
-7. `home`; then at the title tap **New game** (`button('new')`); assert the dialog is shown (`button('yes')` not null); `shot('newgame')`; tap `yes`; assert `state().solved.length === 0` and `button('begin')` is shown; `reset = true`.
+6. In 1.3 (reached by `next` from 1.2) place exactly one piece, `shot('midpuzzle')`, `reload()`. Assert `state().scene === 'title'` and `button('continue')` is not null. Tap it; `assert(state().puzzle === '1.3' && state().placed === 1)`; `continued = true`.
+7. `reload()` again (this reaches the title without leaving the page; **never tap Home in the script**: Home calls `onHome`, which navigates to the hub URL and would trip the gate's external-request check). Tap **New game** (`button('new')`); assert the dialog is shown (`button('yes')` is not null); `shot('newgame')`; tap `yes`; assert `state().scene === 'title'`, `state().solved.length === 0`, `state().hasSave === false` and `button('begin')` is shown; `reset = true`.
 8. Return `{ solved, continued, reset }`. Every `assert` message names what was expected. The whole run takes under 80 seconds per cell (the gate has four cells and six minutes).
 
 The script must run without voice (the gate aborts `.onnx` and `.wasm`): the game must never wait for speech to finish before accepting input.
@@ -895,24 +902,28 @@ See section 4 for the format. Titles, difficulties and counts match `node docs/d
 - rings: 1; fixed arcs: `[]`
 - pool (len = twelfths of the circle): `[{"id":"half","len":6,"count":1},{"id":"quarter","len":3,"count":3}]`
 - stored solution: `[{"id":"half","start":0},{"id":"quarter","start":6},{"id":"quarter","start":9}]`
+- different one: `half`
 
-#### 4.2 Thirds and Sixths (difficulty 5, wheel)
+#### 4.2 Halves, Thirds and Twelfths (difficulty 5, wheel)
 
 - rings: 1; fixed arcs: `[]`
-- pool (len = twelfths of the circle): `[{"id":"third","len":4,"count":2},{"id":"sixth","len":2,"count":2},{"id":"half","len":6,"count":1},{"id":"twelfth","len":1,"count":2}]`
-- stored solution: `[{"id":"third","start":0},{"id":"third","start":4},{"id":"sixth","start":8},{"id":"sixth","start":10}]`
+- pool (len = twelfths of the circle): `[{"id":"half","len":6,"count":1},{"id":"third","len":4,"count":1},{"id":"quarter","len":3,"count":1},{"id":"twelfth","len":1,"count":2}]`
+- stored solution: `[{"id":"half","start":0},{"id":"third","start":6},{"id":"twelfth","start":10},{"id":"twelfth","start":11}]`
+- different one: `twelfth`
 
 #### 4.3 Two Slices Missing (difficulty 7, wheel)
 
 - rings: 1; fixed arcs: `[{"len":2,"start":0},{"len":2,"start":7}]`
 - pool (len = twelfths of the circle): `[{"id":"third","len":4,"count":2},{"id":"quarter","len":3,"count":1},{"id":"sixth","len":2,"count":1},{"id":"twelfth","len":1,"count":2}]`
 - stored solution: `[{"id":"third","start":2},{"id":"twelfth","start":6},{"id":"quarter","start":9}]`
+- different one: `twelfth`
 
 #### 4.4 The Round Window (difficulty 8, wheel)
 
 - rings: 2; fixed arcs: `[]`
 - pool (len = twelfths of the circle): `[{"id":"quarterA","ring":"both","len":3,"count":1},{"id":"quarterB","ring":"both","len":3,"count":1},{"id":"innerFive","ring":"in","len":5,"count":1},{"id":"outerThird","ring":"out","len":4,"count":1},{"id":"outerSixth","ring":"out","len":2,"count":1},{"id":"innerTwelfth","ring":"in","len":1,"count":1}]`
 - stored solution: `[{"id":"quarterA","start":0},{"id":"quarterB","start":3},{"id":"innerFive","start":6},{"id":"outerThird","start":6},{"id":"outerSixth","start":10},{"id":"innerTwelfth","start":11}]`
+- different one: `innerTwelfth`
 
 #### 5.1 The Butterfly (difficulty 5, mirror)
 
