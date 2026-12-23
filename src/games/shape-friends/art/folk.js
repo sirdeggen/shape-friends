@@ -218,8 +218,9 @@ function drawAudrey(pen, o) {
   const fringe = [[16.4, hy + 1], [15.5, hy - 5], [11.6, hy - 2.5], [8, hy - 8], [3.8, hy - 4.2], [-0.5, hy - 9], [-5, hy - 4.5], [-9.5, hy - 8], [-12.5, hy - 3], [-16.4, hy - 6.5], [-16.4, hy + 0]];
   const locks = [[-16.4, hy], [-17.2, hy + 9], [-13.4, hy + 11.5], [-14.2, hy + 1]];
   const locksR = [[16.4, hy], [17.2, hy + 9], [13.4, hy + 11.5], [14.2, hy + 1]];
-  pen.part([[...cap, ...fringe.slice(1).reverse().slice(0)]], CAST.audrey.hair, { rim: 0.4, strokes: 5 });
-  pen.part([locks, locksR], CAST.audrey.hair, { rim: 0.3, strokes: 2, shadow: false });
+  // no white rim round the locks and fringe: at a large size it read as spectacles
+  pen.part([[...cap, ...fringe]], CAST.audrey.hair, { rim: 0, strokes: 5 });
+  pen.part([locks, locksR], CAST.audrey.hair, { rim: 0, strokes: 2, shadow: false });
   // the bow
   const bx = 10.5;
   const by = -92.5 + Y;
