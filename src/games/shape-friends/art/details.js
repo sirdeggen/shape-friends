@@ -86,6 +86,132 @@ COVER['3.1'] = {
   center: [2.5, 1.5], radius: 3.1,
 };
 
+
+// ---- the other pictures say what they are, too: a pole and a cord, a hub and the grass, a cloud, a flag, a tile floor, a fountain, wings and feelers ----
+const star5 = (cx, cy, r) => Array.from({ length: 10 }, (_, i) => [cx + Math.sin((i * Math.PI) / 5) * (i % 2 ? r * 0.42 : r), cy - Math.cos((i * Math.PI) / 5) * (i % 2 ? r * 0.42 : r)]);
+const stroke = (ctx, pts, colour, w, dash = null) => {
+  ctx.save();
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = w;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
+  ctx.restore();
+};
+const bar = (x0, y0, x1, y1, w) => {
+  const a = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2;
+  const dx = (Math.cos(a) * w) / 2;
+  const dy = (Math.sin(a) * w) / 2;
+  return [[x0 + dx, y0 + dy], [x1 + dx, y1 + dy], [x1 - dx, y1 - dy], [x0 - dx, y0 - dy]];
+};
+
+COVER['1.2'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // paper waves under the boat
+    for (let i = -1; i < 6; i += 1) flat(ctx, [...Array.from({ length: 9 }, (_, k) => [X(i + 0.5) + Math.cos(Math.PI + (k / 8) * Math.PI) * c * 0.5, Y(4.12) + Math.sin(Math.PI + (k / 8) * Math.PI) * c * -0.22]), [X(i + 1), Y(4.5)], [X(i), Y(4.5)]], i % 2 ? PAL.sky : mix(PAL.sky, PAL.ultra, 0.35), { rim: 0.5, seed: i + 5 });
+  },
+  center: [2.5, 1.9], radius: 3.2,
+};
+COVER['1.3'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    flat(ctx, star5(X(-0.17), Y(0.7), c * 0.17), PAL.lemon, { rim: 0.4, seed: 4 });
+    flat(ctx, star5(X(4.17), Y(1.5), c * 0.14), PAL.paper, { rim: 0.4, seed: 5 });
+    flat(ctx, star5(X(4.16), Y(0.3), c * 0.17), PAL.lemon, { rim: 0.4, seed: 6 });
+    for (const [x, y, r] of [[2, 4.12, 0.2], [1.5, 4.18, 0.15], [2.5, 4.18, 0.16]]) flat(ctx, ellipsePoly(X(x), Y(y), c * r, c * r * 0.8, 14), PAL.paper, { rim: 0.5, seed: Math.round(x * 7) });
+  },
+  center: [2, 1.9], radius: 3.1,
+};
+COVER['2.1'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // two poles and the cord the bunting hangs from
+    for (const x of [-0.2, 6.2]) flat(ctx, bar(X(x), Y(-0.26), X(x), Y(2.35), c * 0.1), PAL.ink, { rim: 0, flat: true });
+    stroke(ctx, Array.from({ length: 13 }, (_, i) => [X(-0.2 + (6.4 * i) / 12), Y(-0.2 + Math.sin((Math.PI * i) / 12) * 0.1)]), PAL.ink, Math.max(1.5, c * 0.03));
+  },
+  center: [3, 1], radius: 3.6,
+};
+COVER['2.2'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    flat(ctx, ellipsePoly(X(2), Y(2), c * 0.2, c * 0.2, 16), PAL.vermilion, { rim: 0.5, seed: 4 });
+    flat(ctx, ellipsePoly(X(2), Y(2), c * 0.08, c * 0.08, 10), PAL.paper, { rim: 0.2, seed: 5 });
+    // grass at the foot of the pole
+    for (let i = -3; i <= 3; i += 1) flat(ctx, [[X(2 + i * 0.3) - c * 0.05, Y(6.05)], [X(2 + i * 0.3) + (i % 2 ? c * 0.05 : -c * 0.05), Y(5.6 - (i % 2) * 0.12)], [X(2 + i * 0.3) + c * 0.07, Y(6.05)]], PAL.leaf, { rim: 0.3, seed: i + 9 });
+    flat(ctx, bar(X(0.6), Y(6.06), X(3.4), Y(6.06), c * 0.07), PAL.leaf, { rim: 0, flat: true });
+  },
+  center: [2, 2.4], radius: 3.6,
+};
+COVER['2.3'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // a storm cloud over the bolt
+    for (const [x, y, rx, ry] of [[1.1, -0.1, 0.75, 0.2], [2.1, -0.16, 0.95, 0.24], [3.0, -0.09, 0.7, 0.19]]) flat(ctx, ellipsePoly(X(x), Y(y), c * rx, c * ry, 22), PAL.steel, { rim: 0.6, seed: Math.round(x * 5), shadow: { dx: 1, dy: 2, blur: 3, colour: 'rgba(7,16,74,0.3)' } });
+  },
+  center: [2, 2], radius: 3.2,
+};
+COVER['3.2'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // a flag on the top corner
+    flat(ctx, bar(X(3.45), Y(0.04), X(3.45), Y(1.1), c * 0.07), PAL.ink, { rim: 0, flat: true });
+    flat(ctx, [[X(3.45), Y(0.04)], [X(3.95), Y(0.26)], [X(3.45), Y(0.48)]], PAL.magenta, { rim: 0.4, seed: 7 });
+  },
+  center: [2.2, 1.8], radius: 3.4,
+};
+COVER['3.3'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // a floor of tiles under the three: shapes which fit with no gaps tile a floor
+    for (let i = -1; i < 5; i += 1) flat(ctx, [[X(i * 0.9 + 0.2), Y(5.06)], [X(i * 0.9 + 1.0), Y(5.06)], [X(i * 0.9 + 1.0), Y(5.28)], [X(i * 0.9 + 0.2), Y(5.28)]], i % 2 ? PAL.sky : PAL.leaf, { rim: 0.4, seed: i + 30 });
+  },
+  center: [2, 2.4], radius: 3.4,
+};
+COVER['3.4'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // the fountain where the mosaic has its gap
+    flat(ctx, ellipsePoly(X(3), Y(2.6), c * 0.95, c * 0.5, 28), PAL.paper, { rim: 0.8, seed: 3, shadow: { dx: 1, dy: 3, blur: 4, colour: 'rgba(7,16,74,0.35)' } });
+    flat(ctx, ellipsePoly(X(3), Y(2.58), c * 0.78, c * 0.38, 28), PAL.sky, { rim: 0.4, seed: 4 });
+    flat(ctx, bar(X(3), Y(2.55), X(3), Y(1.9), c * 0.1), PAL.paper, { rim: 0.3, seed: 5 });
+    for (const dx of [-0.34, 0, 0.34]) flat(ctx, ellipsePoly(X(3 + dx), Y(1.85 + Math.abs(dx) * 0.7), c * 0.09, c * 0.12, 10), PAL.sky, { rim: 0.3, seed: Math.round(dx * 9) + 9 });
+  },
+  center: [3, 2], radius: 4.1,
+};
+COVER['5.1'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // the body down the crease, and two feelers
+    flat(ctx, roundedPoly([[X(3) - c * 0.1, Y(0.05)], [X(3) + c * 0.1, Y(0.05)], [X(3) + c * 0.08, Y(3)], [X(3) - c * 0.08, Y(3)]], c * 0.08), PAL.ink, { rim: 0, flat: true });
+    for (const s of [-1, 1]) {
+      stroke(ctx, [[X(3), Y(0.05)], [X(3 + s * 0.16), Y(-0.17)], [X(3 + s * 0.38), Y(-0.27)]], PAL.ink, Math.max(1.5, c * 0.035));
+      flat(ctx, ellipsePoly(X(3 + s * 0.38), Y(-0.28), c * 0.05, c * 0.05, 8), PAL.ink, { rim: 0, flat: true });
+    }
+  },
+  center: [3, 1.5], radius: 3.6,
+};
+COVER['5.2'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // two stars at the top corners of the mask
+    flat(ctx, star5(X(-0.14), Y(0.3), c * 0.17), PAL.lemon, { rim: 0.4, seed: 12 });
+    flat(ctx, star5(X(6.14), Y(0.3), c * 0.17), PAL.lemon, { rim: 0.4, seed: 13 });
+  },
+  center: [3, 2], radius: 4,
+};
+COVER['5.3'] = {
+  front: (ctx, g, X, Y) => {
+    const c = g.cell;
+    // speed lines behind him: he is running home
+    for (const [y, x0, x1] of [[1.35, 0.2, 1.3], [1.85, 0.2, 1.05], [2.35, 0.2, 0.8]]) stroke(ctx, [[X(x0), Y(y)], [X(x1), Y(y)]], PAL.ultra, Math.max(2, c * 0.07));
+  },
+  center: [3, 2], radius: 3.6,
+};
+
 const WHEEL = {
   '4.1': {
     front: (ctx, c) => {
@@ -96,6 +222,25 @@ const WHEEL = {
         const r = c.R * 1.025;
         const [x, y] = polar(c.cx, c.cy, r, a);
         flat(ctx, ellipsePoly(x, y, c.R * 0.026, c.R * 0.045, 8, (a * Math.PI) / 180), i % 2 ? PAL.paper : PAL.tangerine, { rim: 0.3, seed: i });
+      }
+    },
+  },
+  // twelve small ticks round the moon: it is cut in twelve
+  '4.2': {
+    front: (ctx, c) => {
+      for (let i = 0; i < 12; i += 1) {
+        const [x0, y0] = polar(c.cx, c.cy, c.R * 1.012, i * 30);
+        const [x1, y1] = polar(c.cx, c.cy, c.R * 1.05, i * 30);
+        stroke(ctx, [[x0, y0], [x1, y1]], i % 3 === 0 ? PAL.vermilion : PAL.lemon, Math.max(3, c.R * 0.03));
+      }
+    },
+  },
+  // a moon over a hill: three stars and a ground line
+  '4.3': {
+    front: (ctx, c) => {
+      for (const [a, r, k] of [[45, 1.28, 0.09], [135, 1.28, 0.07], [225, 1.28, 0.09], [315, 1.28, 0.07]]) {
+        const [x, y] = polar(c.cx, c.cy, c.R * r, a);
+        flat(ctx, star5(x, y, c.R * k), PAL.lemon, { rim: 0.4, seed: Math.round(a) + 90 });
       }
     },
   },
@@ -123,8 +268,9 @@ export function paintDetails(ctx, puzzle, g, layer) {
     if (layer === 'front') WHEEL[puzzle.id]?.front?.(ctx, g);
     return;
   }
-  const X = (x) => g.ox + x * g.cell;
-  const Y = (y) => g.oy + y * g.cell;
+  // details never leave the sheet: a point outside is pulled back to its edge
+  const X = (x) => (g.W ? Math.max(7, Math.min(g.W - 7, g.ox + x * g.cell)) : g.ox + x * g.cell);
+  const Y = (y) => (g.H ? Math.max(7, Math.min(g.H - 7, g.oy + y * g.cell)) : g.oy + y * g.cell);
   const d = COVER[puzzle.id];
   if (layer === 'back') {
     const c = d?.center || [g.w / 2, g.h / 2];

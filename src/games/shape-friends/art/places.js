@@ -11,15 +11,15 @@ export const wallState = { solved: () => ({}) };
 export function placeLayout(W, H, ins = { t: 0, r: 0, b: 0, l: 0 }) {
   const port = H > W;
   const small = Math.min(W, H) < 500;
-  const sheet = small ? 130 : port ? 190 : 170;
+  const sheet = small ? 130 : port ? 190 : 196;
   const sheets = [];
   const lines = [];
   if (!port) {
     const y = 0.22 * H;
-    const xs = [0.17, 0.34, 0.51, 0.68];
+    const xs = [0.14, 0.335, 0.53, 0.725];
     const tilts = [-3, 2, -2, 3];
     xs.forEach((fx, i) => sheets.push({ x: fx * W - sheet / 2, y: y + 22 + (i % 2) * 8, size: sheet, tilt: tilts[i] }));
-    lines.push({ x0: 0.04 * W, y0: y, x1: 0.78 * W, y1: y + 6, sag: 12 });
+    lines.push({ x0: 0.03 * W, y0: y, x1: 0.84 * W, y1: y + 6, sag: 12 });
   } else {
     // the line of text steps in above the sheets; its name tag clears the Home button
     const top = Math.max(0.17 * H, Math.max(12, ins.t) + 110 + (small ? 132 : 84) + 14);
@@ -139,7 +139,7 @@ function lantern(S, x, y, r, colour) {
 export function lightFor(ch, mode, w, h) {
   const port = h > w;
   const y1 = { 1: 0.5, 2: 0.22, 3: 0.2, 4: 0.3, 5: 0.13 }[ch];
-  if (mode === 'place') return port ? (ch >= 2 ? { x: 0.5 * w, y: (ch === 4 ? 0.125 : 0.1) * h, k: ch === 4 ? 0.5 : 0.7 } : { x: 0.5 * w, y: 0.69 * h, k: 0.72 }) : { x: 0.88 * w, y: ch === 1 ? 0.45 * h : ch === 3 ? 0.2 * h : 0.3 * h, k: ch === 4 ? 0.62 : 0.8 };
+  if (mode === 'place') return port ? (ch >= 2 ? { x: 0.5 * w, y: (ch === 4 ? 0.125 : 0.1) * h, k: ch === 4 ? 0.5 : 0.7 } : { x: 0.5 * w, y: 0.69 * h, k: 0.72 }) : { x: 0.925 * w, y: ch === 1 ? 0.45 * h : ch === 3 ? 0.2 * h : 0.3 * h, k: ch === 4 ? 0.6 : 0.72 };
   if (mode === 'story') return port ? { x: 0.78 * w, y: ch === 1 ? 0.3 * h : 0.2 * h, k: 0.8 } : { x: (ch === 3 ? 0.3 : 0.52) * w, y: ch === 1 ? 0.5 * h : ch === 4 ? 0.3 * h : ch === 3 ? 0.15 * h : 0.26 * h, k: 0.85 };
   if (mode === 'choice') return port ? { x: 0.78 * w, y: 0.8 * h, k: 0.7 } : { x: 0.86 * w, y: ch === 2 ? 0.26 * h : 0.3 * h, k: 0.75 };
   if (mode === 'rest') return port ? { x: 0.115 * w, y: 0.2 * h, k: 0.45 } : { x: 0.6 * w, y: 0.6 * h, k: 0.62 };
