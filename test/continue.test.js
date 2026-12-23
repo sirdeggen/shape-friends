@@ -45,3 +45,12 @@ test('a reload during the arrival beats or the choice does not skip them', () =>
   // later chapters only replay their own beats
   assert.deepEqual(continueTarget({ ...d, chapter: 3, beats: ['P', 'c2'], choices: { c2: 1, c4: 0 }, where: { scene: 'place', chapter: 3, puzzle: null } }), ['story', { key: 'c3', then: ['place', { chapter: 3 }] }]);
 });
+
+test('a chapter with all four pictures solved opens at its rest scene, not four solved sheets', () => {
+  const solved = Object.fromEntries(['1.1', '1.2', '1.3', '1.4'].map((q) => [q, { p: [], ways: 1 }]));
+  const d = { ...defaultSave(), beats: ['P'], chapter: 1, solved, where: { scene: 'place', chapter: 1, puzzle: null } };
+  assert.deepEqual(continueTarget(d), ['rest', { chapter: 1 }]);
+  // three of four: still the table
+  const three = { ...d, solved: { '1.1': solved['1.1'], '1.2': solved['1.2'], '1.3': solved['1.3'] } };
+  assert.deepEqual(continueTarget(three), ['place', { chapter: 1 }]);
+});

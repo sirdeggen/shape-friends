@@ -129,6 +129,17 @@ export function enter(app, params) {
   const wallBtn = app.btn({ name: 'wall', label: 'Wall', icon: 'wall', shape: 'rect', colour: PAL.deepMag, w: 96, h: 92, x: w - mr - 96, y: h - mb - 92, onPress: () => app.go('wall', { back: ['place', { chapter: ch }] }) });
   const freeBtn = app.btn({ name: 'free', label: 'Free play', icon: 'scissors', shape: 'hex', colour: PAL.magenta, w: 124, h: 98, x: w - mr - 96 - 8 - 124, y: h - mb - 98, onPress: () => app.go('studio', { back: ['place', { chapter: ch }] }) });
   [wallBtn, freeBtn].forEach((b) => { b.style.zIndex = '20'; root.append(b); });
+  // all four pictures are done: a plain way on, to the quiet scene which shows what she made
+  if (chapter.puzzles.every((q) => done.has(q))) {
+    const ow = small ? 132 : 156;
+    const oh = 96;
+    const oy = h - mb - oh - (P.port && data.waiting.wobble ? P.doorstep.h + 14 : 0);
+    const ox = P.port ? freeBtn.offsetLeft - 12 - ow : (w - ow) / 2;
+    const onward = app.btn({ name: 'rest', label: 'All done', aria: 'All four pictures are done. Go on', icon: 'arrow', font: 'display', size: 19, shape: 'tab', colour: PAL.leaf, w: ow, h: oh, x: Math.max(12, ox), y: oy, onPress: () => { app.sounds.pat(); app.go('rest', { chapter: ch }); } });
+    onward.style.zIndex = '21';
+    onward.classList.add('sf-next');
+    root.append(onward);
+  }
   if (P.port) {
     // in portrait the people stand lower; keep the buttons clear of them
     wallBtn.style.top = `${h - mb - 92}px`;

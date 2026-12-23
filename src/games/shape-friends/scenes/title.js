@@ -24,6 +24,8 @@ export function continueTarget(d) {
   if (d.welcomeBack || !d.beats.includes('P')) return ['story', { key: 'P', then: ['place', { chapter: 1 }], welcome: d.welcomeBack }];
   if (d.finale) return ['wall', {}];
   const n = w.scene === 'place' ? w.chapter || d.chapter : d.chapter;
+  // every picture of the chapter is done: her place is the quiet scene at its end, not four solved sheets
+  if (w.scene === 'place' && n >= 1 && n <= 5 && CHAPTERS[n - 1].puzzles.every((q) => d.solved[q]) && (n === 1 || d.beats.includes(`c${n}`))) return ['rest', { chapter: n }];
   // a place she has not been welcomed to yet (she reloaded during the arrival beats or the choice) starts with them
   const choose = n >= 2 && d.choices.c2 === 0;
   const afterBeats = choose ? ['choice', { key: 'c2' }] : ['place', { chapter: n }];
