@@ -409,12 +409,21 @@
   box-shadow: 2px 5px 8px rgba(15, 31, 107, 0.35);
   pointer-events: none;
 }
+.sf-wface {
+  position: absolute;
+  pointer-events: none;
+}
 .sf-wlabel {
   position: absolute;
   font-family: 'Bowlby One', Andika, sans-serif;
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
+  color: #1B1B2A;
+  background: #FBF8F0;
+  padding: 0.2em 0.5em 0.12em;
+  border-radius: 0.3em;
+  box-shadow: 0.1em 0.18em 0.3em rgba(15, 31, 107, 0.4);
 }
 .sf-count {
   position: absolute;

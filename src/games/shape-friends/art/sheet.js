@@ -1,6 +1,7 @@
 // The white sheet of paper with a hole cut in it, and the dark base under the hole. Also the round sheet
 // and the wedges of the moon, window and cake.
 import * as L from '../lattice.js';
+import * as F from './forms.js';
 import { PAL, makeCanvas, paintPolys, cutEdge, rectPoly, tracePolys, grain, mulberry, mix, lighten, darken, alpha, ellipsePoly } from './paper.js';
 
 function pins(ctx, w, h) {
@@ -22,7 +23,29 @@ function pins(ctx, w, h) {
   }
 }
 
-function paperSheet(ctx, w, h, seed) {
+/** the sheet is printed with a few big pale cut-paper shapes in the colours of the chapter, so the margins around the hole are not bare */
+function printMotif(ctx, w, h, seed, tones) {
+  if (!tones) return;
+  const u = Math.min(w, h);
+  const put = (polys, colour, a) => {
+    ctx.save();
+    ctx.fillStyle = alpha(colour, a);
+    tracePolys(ctx, polys);
+    ctx.fill();
+    ctx.restore();
+  };
+  const at = (polys, x, y) => polys.map((p) => p.map(([px, py]) => [px + x, py + y]));
+  put([ellipsePoly(w * 0.1, h * 0.09, u * 0.2, u * 0.2, 48)], tones[0], 0.2);
+  put([ellipsePoly(w * 0.1, h * 0.09, u * 0.12, u * 0.12, 48)], tones[0], 0.18);
+  const leaf = F.leafForm(seed + 3, u * 0.3, u * 0.36);
+  put(at(leaf, w * 0.72, h * 0.7), tones[1], 0.2);
+  const star = F.starForm(seed + 5, u * 0.07);
+  put(at(star, w * 0.9, h * 0.08), tones[1], 0.24);
+  const r = mulberry(seed + 9);
+  for (let i = 0; i < 7; i += 1) put([ellipsePoly(w * (0.06 + i * 0.045), h * 0.93 - (i % 2) * u * 0.02, u * 0.016, u * 0.016, 12)], tones[(i + 1) % 2], 0.28 + r() * 0.05);
+}
+
+function paperSheet(ctx, w, h, seed, tones = null) {
   const polys = cutEdge([rectPoly(2, 2, w - 4, h - 4)], { seed, unit: 50, step: 0.8, side: 0.012, corner: 0.01, over: 0 });
   paintPolys(ctx, polys, PAL.paper, { seed, rim: 0, shadow: null, strokes: 5, blotch: 0.5, speck: 0, flat: true });
   ctx.save();
@@ -31,6 +54,7 @@ function paperSheet(ctx, w, h, seed) {
   const t = grain();
   ctx.fillStyle = ctx.createPattern(t.fibre, 'repeat');
   ctx.fillRect(0, 0, w, h);
+  printMotif(ctx, w, h, seed, tones);
   const g = ctx.createRadialGradient(w * 0.2, h * 0.1, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
   g.addColorStop(0, 'rgba(255,255,255,0.35)');
   g.addColorStop(1, 'rgba(120,110,90,0.06)');
@@ -50,12 +74,12 @@ export function holeLoops(chips, cell, ox, oy, seed = 3) {
  * The stencil for a cover puzzle. Returns { sheet, base } canvases of size w x h (px).
  * hole: Set/array of board chips; (ox, oy) is where cell (0,0) sits inside the sheet.
  */
-export function paintStencil({ w, h, dpr, cell, ox, oy, chips, guides = null, seed = 5 }) {
+export function paintStencil({ w, h, dpr, cell, ox, oy, chips, guides = null, seed = 5, tones = null }) {
   const sheet = makeCanvas(w * dpr, h * dpr);
   const base = makeCanvas(w * dpr, h * dpr);
   const sx = sheet.getContext('2d');
   sx.scale(dpr, dpr);
-  paperSheet(sx, w, h, seed);
+  paperSheet(sx, w, h, seed, tones);
   const hole = holeLoops(chips, cell, ox, oy, seed + 1);
   sx.save();
   sx.globalCompositeOperation = 'destination-out';
@@ -111,11 +135,11 @@ export function paintStencil({ w, h, dpr, cell, ox, oy, chips, guides = null, se
 }
 
 /** a full white sheet for mirror puzzles, with the crease down the middle at x = axis cells */
-export function paintMirrorSheet({ w, h, dpr, cell, ox, oy, axis, rows, seed = 7 }) {
+export function paintMirrorSheet({ w, h, dpr, cell, ox, oy, axis, rows, seed = 7, tones = null }) {
   const sheet = makeCanvas(w * dpr, h * dpr);
   const sx = sheet.getContext('2d');
   sx.scale(dpr, dpr);
-  paperSheet(sx, w, h, seed);
+  paperSheet(sx, w, h, seed, tones);
   const cx = ox + axis * cell;
   const g = sx.createLinearGradient(cx - 14, 0, cx + 14, 0);
   g.addColorStop(0, 'rgba(15,31,107,0)');
@@ -205,7 +229,8 @@ export function wedgeSprite({ len, r0, r1, R, colour, label, dpr, seed = 1, word
   const polys = cutEdge([poly0], { seed, unit: R / 2, step: 0.4, side: 0.006, corner: 0.004, over: 0 });
   paintPolys(ctx, polys, colour, { seed, rim: Math.max(1.4, R * 0.012), strokes: 6, blotch: 0.8, speck: 2, back: false });
   const mid = (a0 + a1) / 2;
-  const rc = R * (r0 + (r1 - r0) * (len > 4 || r0 === 0 ? 0.62 : 0.55));
+  // the face sits nearer the middle than the name tag, which is at the rim
+  const rc = R * (r0 + (r1 - r0) * (r0 === 0 ? (r1 < 1 ? 0.48 : 0.62) : len > 4 ? 0.55 : 0.46));
   const [lx, ly] = polar(cx0, cy0, rc, mid);
   if (label) {
     ctx.save();
@@ -219,16 +244,70 @@ export function wedgeSprite({ len, r0, r1, R, colour, label, dpr, seed = 1, word
     ctx.fillText(label, 0, 0);
     ctx.restore();
   }
-  return { canvas: cv, ax: pad - x0, ay: pad - y0, w, h, rc, mid, poly: poly0, word };
+  return { canvas: cv, ax: pad - x0, ay: pad - y0, w, h, rc, mid, poly: poly0, word, r0, r1 };
+}
+
+/**
+ * The face of a slice, on a canvas of its own: it is laid over the slice and turned back by the slice's turn, so it is always upright.
+ * mood: 'sleepy' (in the tray), 'open' (in the window), 'glad' (the picture is done). e is the eye radius in px.
+ */
+export function wedgeFace(e, mood, dpr) {
+  const w = e * 6;
+  const h = e * 5;
+  const cv = makeCanvas(w * dpr, h * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.translate(w / 2, h * 0.4);
+  const gap = e * 1.7;
+  ctx.lineCap = 'round';
+  for (const sx of [-1, 1]) {
+    if (mood === 'sleepy') {
+      ctx.strokeStyle = PAL.ink;
+      ctx.lineWidth = Math.max(1, e * 0.3);
+      ctx.beginPath();
+      ctx.arc(sx * gap, -e * 0.3, e * 0.8, Math.PI * 0.1, Math.PI * 0.9);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = PAL.paper;
+      ctx.beginPath();
+      ctx.arc(sx * gap, 0, e, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = PAL.ink;
+      ctx.beginPath();
+      ctx.arc(sx * gap, e * 0.05, e * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = PAL.paper;
+      ctx.beginPath();
+      ctx.arc(sx * gap - e * 0.18, -e * 0.2, e * 0.17, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.strokeStyle = PAL.ink;
+  ctx.lineWidth = Math.max(1, e * 0.32);
+  ctx.beginPath();
+  if (mood === 'glad') ctx.arc(0, e * 0.9, e * 1.3, Math.PI * 0.08, Math.PI * 0.92);
+  else if (mood === 'sleepy') ctx.arc(0, e * 1.7, e * 0.75, Math.PI * 1.2, Math.PI * 1.8);
+  else ctx.arc(0, e * 1.1, e * 0.95, Math.PI * 0.12, Math.PI * 0.88);
+  ctx.stroke();
+  if (mood === 'glad') {
+    ctx.fillStyle = 'rgba(247,184,212,0.85)';
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(sx * e * 3, e * 1.3, e * 0.6, e * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  cv.style.cssText = `width:${w}px;height:${h}px`;
+  return cv;
 }
 
 /** the round sheet: a white paper with a circular hole, and its dark base with spokes */
-export function paintWheelSheet({ w, h, dpr, cx, cy, R, rings, seed = 11 }) {
+export function paintWheelSheet({ w, h, dpr, cx, cy, R, rings, seed = 11, tones = null }) {
   const sheet = makeCanvas(w * dpr, h * dpr);
   const base = makeCanvas(w * dpr, h * dpr);
   const sx = sheet.getContext('2d');
   sx.scale(dpr, dpr);
-  paperSheet(sx, w, h, seed);
+  paperSheet(sx, w, h, seed, tones);
   const hole = cutEdge([ellipsePoly(cx, cy, R, R, 96)], { seed, unit: R, step: 0.1, side: 0.004, corner: 0.002, over: 0 });
   sx.save();
   sx.globalCompositeOperation = 'destination-out';

@@ -6,9 +6,10 @@ import { SHAPES } from '../shapes.js';
 import { PAL, makeCanvas, pieceSprite, pieceHit, incentre, colourOf, paintPolys, cutEdge, roundedPoly, mix, PAD, tracePolys } from '../art/paper.js';
 import { paintFrame } from '../art/ui.js';
 import { paintPlace } from '../art/places.js';
-import { paintStencil, paintMirrorSheet, paintPrint, paintWheelSheet, wedgeSprite, span, polar, holeLoops } from '../art/sheet.js';
+import { paintStencil, paintMirrorSheet, paintPrint, paintWheelSheet, wedgeSprite, span, polar, holeLoops, wedgeFace } from '../art/sheet.js';
 import { makeFigure } from '../art/figure.js';
 import { puzzleLayout, trayPack } from '../layout.js';
+import { paintDetails } from '../art/details.js';
 import { makeWell } from './well.js';
 import { CHAPTERS, puzzleLines, LINES, nameLine, shapeName, RIGHT_ANGLE_LINE, WHEEL_NAMES } from '../story.js';
 import { SIDE_NOTE, wheelNote } from '../sound.js';
@@ -119,7 +120,7 @@ export function enter(app, params) {
 
   // ---- layout ----
   const size = wheel ? { w: 5, h: 5 } : E.boardSize(puzzle);
-  const Ly = puzzleLayout(W, H, app.ins, size, { door: waiting.size > 0 });
+  const Ly = puzzleLayout(W, H, app.ins, size, { door: waiting.size > 0, wheel });
   const cell = Ly.cell;
   const mode = Ly.mode;
   const board = wheel ? null : E.boardChips(puzzle);
@@ -168,20 +169,21 @@ export function enter(app, params) {
 
   const ox = origin.x - sh.x;
   const oy = origin.y - sh.y;
+  const tones = [[PAL.tangerine, PAL.magenta], [PAL.ultra, PAL.vermilion], [PAL.leaf, PAL.lemon], [PAL.magenta, PAL.ultra], [PAL.vermilion, PAL.ultra]][ch - 1];
   let sheetCv;
   let baseCv = null;
   let printCv = null;
   if (kind === 'cover') {
     const guides = ch === 1 ? puzzle.solution.map(([k, o, dx, dy]) => L.outline(E.chipsAt(k, o, dx, dy))) : null;
-    const st = paintStencil({ w: sh.w, h: sh.h, dpr, cell, ox, oy, chips: [...board], guides, seed: 5 + ch });
+    const st = paintStencil({ w: sh.w, h: sh.h, dpr, cell, ox, oy, chips: [...board], guides, seed: 5 + ch, tones });
     baseCv = st.base;
     sheetCv = st.sheet;
     pos(baseCv, sh, 3);
   } else if (mirror) {
-    sheetCv = paintMirrorSheet({ w: sh.w, h: sh.h, dpr, cell, ox, oy, axis: puzzle.axis, rows: puzzle.board.length, seed: 9 }).sheet;
+    sheetCv = paintMirrorSheet({ w: sh.w, h: sh.h, dpr, cell, ox, oy, axis: puzzle.axis, rows: puzzle.board.length, seed: 9, tones }).sheet;
     printCv = paintPrint({ w: sh.w, h: sh.h, dpr, cell, ox, oy, chips: [...board] });
   } else {
-    const ws = paintWheelSheet({ w: sh.w, h: sh.h, dpr, cx: disc.cx - sh.x, cy: disc.cy - sh.y, R, rings: puzzle.rings, seed: 11 });
+    const ws = paintWheelSheet({ w: sh.w, h: sh.h, dpr, cx: disc.cx - sh.x, cy: disc.cy - sh.y, R, rings: puzzle.rings, seed: 11, tones });
     baseCv = ws.base;
     sheetCv = ws.sheet;
     pos(baseCv, sh, 3);
@@ -200,22 +202,6 @@ export function enter(app, params) {
   const layerHint = mkLayer(9);
   const layerTop = mkLayer(10);
   root.append(layerFlat, layerHint, layerTop);
-
-  // ---- the tray: a paper pocket ----
-  const trayCv = makeCanvas((Ly.tray.w + 24) * dpr, (Ly.tray.h + 24) * dpr);
-  {
-    const c = trayCv.getContext('2d');
-    c.scale(dpr, dpr);
-    c.translate(12, 12);
-    const tw = Ly.tray.w;
-    const th = Ly.tray.h;
-    const cut = (pts, seed) => cutEdge([roundedPoly(pts, 6)], { seed, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 });
-    paintPolys(c, cut([[1, 14], [tw - 1, 14], [tw - 1, th - 1], [1, th - 1]], 17), mix(PAL.tangerine, PAL.paper, 0.55), { seed: 3, rim: 1.6, shadow: { dx: 3, dy: 6, blur: 8, colour: 'rgba(15,31,107,0.3)' }, strokes: 4, blotch: 0.6, speck: 0 });
-    paintPolys(c, cut([[10, 38], [tw - 10, 38], [tw - 10, th - 10], [10, th - 10]], 18), mix(PAL.tangerine, PAL.deep, 0.18), { seed: 4, rim: 0, shadow: null, flat: true, strokes: 2, blotch: 0.6, speck: 0 });
-    paintPolys(c, cutEdge([[[1, 0], [tw - 1, 0], [tw - 1, 34], [tw / 2, 44], [1, 34]]], { seed: 19, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 }), PAL.tangerine, { seed: 5, rim: 1.6, shadow: { dx: 2, dy: 4, blur: 5, colour: 'rgba(15,31,107,0.3)' }, strokes: 3, blotch: 0.5, speck: 0 });
-  }
-  trayCv.style.cssText = `position:absolute;left:${Ly.tray.x - 12}px;top:${Ly.tray.y - 12}px;width:${Ly.tray.w + 24}px;height:${Ly.tray.h + 24}px;z-index:7;pointer-events:none`;
-  root.append(trayCv);
 
   // ---- Audrey ----
   const audrey = makeFigure(app, 'audrey', Ly.audrey.h, { pose: 'idle', x: Ly.audrey.x, footY: Ly.audrey.footY, anim: 'sf-breathe' });
@@ -306,8 +292,44 @@ export function enter(app, params) {
       return { w: b.w, h: b.h, m: needsTurn ? Math.max(b.w, b.h) : b.w };
     });
     const rect = { w: Ly.piecesRect.w, h: Ly.piecesRect.h };
-    return trayPack(boxes, rect, { gap: mode === 'phone' ? 6 : 10, max: wheel ? R * 0.12 : cell * 0.8, min: 8 });
+    return trayPack(boxes, rect, { gap: mode === 'phone' ? 6 : 10, max: wheel ? R * 0.2 : cell, min: 8 });
   })();
+  // ---- the tray: a paper pocket, with a cut strip of paper under each row of pieces ----
+  // in portrait Audrey stands beside the tray on the floor, not inside it: the paper begins where her box ends
+  const tx0 = mode === 'land' ? 0 : Math.max(0, (Ly.audreyBox || 0) - 6);
+  const trayCv = makeCanvas((Ly.tray.w - tx0 + 24) * dpr, (Ly.tray.h + 24) * dpr);
+  {
+    const c = trayCv.getContext('2d');
+    c.scale(dpr, dpr);
+    c.translate(12, 12);
+    const tw = Ly.tray.w - tx0;
+    const th = Ly.tray.h;
+    const cut = (pts, seed) => cutEdge([roundedPoly(pts, 6)], { seed, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 });
+    const pale = (hex) => mix(hex, PAL.paper, 0.62);
+    const tones = [[PAL.rose, PAL.lemon], [PAL.sky, PAL.rose], [PAL.lemon, PAL.leaf], [PAL.sky, PAL.rose], [PAL.rose, PAL.lemon]][ch - 1];
+    paintPolys(c, cut([[1, 14], [tw - 1, 14], [tw - 1, th - 1], [1, th - 1]], 17), pale(PAL.tangerine), { seed: 3, rim: 1.6, shadow: { dx: 3, dy: 6, blur: 8, colour: 'rgba(15,31,107,0.3)' }, strokes: 4, blotch: 0.6, speck: 0 });
+    // one strip for every row of the packed pieces
+    const rowsY = new Map();
+    for (const q of pack.slots) {
+      const key = Math.round(q.y);
+      const r = rowsY.get(key) || { y0: q.y, y1: q.y + q.h };
+      r.y0 = Math.min(r.y0, q.y);
+      r.y1 = Math.max(r.y1, q.y + q.h);
+      rowsY.set(key, r);
+    }
+    const offY = Ly.piecesRect.y - Ly.tray.y;
+    [...rowsY.values()].sort((m, n) => m.y0 - n.y0).forEach((r, i) => {
+      const y0 = Math.max(44, offY + r.y0 - 10);
+      const y1 = Math.min(th - 8, offY + r.y1 + 10);
+      const inset = 7 + (i % 2) * 8;
+      const strip = cutEdge([roundedPoly([[inset, y0], [tw - 9 - (i % 2) * 4, y0 + (i % 2 ? 2 : -1)], [tw - 9 - (i % 2) * 4, y1], [inset, y1 + 1]], 3)], { seed: 30 + i, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 });
+      paintPolys(c, strip, pale(tones[i % 2]), { seed: 40 + i, rim: 1, shadow: { dx: 1, dy: 3, blur: 3, colour: 'rgba(15,31,107,0.22)' }, strokes: 3, blotch: 0.5, speck: 0 });
+    });
+    paintPolys(c, cutEdge([[[1, 0], [tw - 1, 0], [tw - 1, 34], [tw / 2, 44], [1, 34]]], { seed: 19, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 }), PAL.tangerine, { seed: 5, rim: 1.6, shadow: { dx: 2, dy: 4, blur: 5, colour: 'rgba(15,31,107,0.3)' }, strokes: 3, blotch: 0.5, speck: 0 });
+  }
+  trayCv.style.cssText = `position:absolute;left:${Ly.tray.x + tx0 - 12}px;top:${Ly.tray.y - 12}px;width:${Ly.tray.w - tx0 + 24}px;height:${Ly.tray.h + 24}px;z-index:7;pointer-events:none`;
+  root.append(trayCv);
+
   const slotIndex = new Map(dealt.pieces.map((p, i) => [p.uid, i]));
   const traySc = wheel ? pack.scale / (R / 4) : pack.scale / cell;
   const slotCentre = (uid) => {
@@ -342,7 +364,7 @@ export function enter(app, params) {
     if (wheel) {
       if (!v.sprite) v.sprite = wheelSprite(p, v.fixedLen);
       sp = v.sprite;
-      key = 'w';
+      key = `w${v.face}`;
     } else {
       const flat = E.isFlat(p) || v.fixed;
       sp = pieceSprite(p.k, p.o, cell, dpr, { seed: seedOf(p.uid, id), back: p.o >= 4 && !flat, face: v.face });
@@ -368,11 +390,25 @@ export function enter(app, params) {
         v.lab = document.createElement('div');
         v.lab.className = 'sf-wlabel';
         v.lab.textContent = sp.word;
-        v.lab.style.color = [PAL.lemon, PAL.sky, PAL.rose].includes(colourOf(p.k)) ? PAL.ink : PAL.paper;
-        v.lab.style.fontSize = `${Math.max(14, Math.min(R * 0.16, p.len === 1 ? R * 0.1 : R * 0.18))}px`;
-        v.lab.style.left = `${sp.ax + Math.sin((sp.mid * Math.PI) / 180) * sp.rc}px`;
-        v.lab.style.top = `${sp.ay - Math.cos((sp.mid * Math.PI) / 180) * sp.rc}px`;
+        // the fraction is on a small paper tag at the outer edge of its slice, clear of the face
+        v.lab.style.fontSize = `${Math.max(13, Math.min(R * 0.085, p.len === 1 ? R * 0.06 : R * 0.085))}px`;
+        const rt = R * Math.max(0.2, sp.r1 - (p.len === 1 ? 0.09 : 0.11));
+        v.lab.style.left = `${sp.ax + Math.sin((sp.mid * Math.PI) / 180) * rt}px`;
+        v.lab.style.top = `${sp.ay - Math.cos((sp.mid * Math.PI) / 180) * rt}px`;
         v.el.append(v.lab);
+      }
+      // the slice's face: its own canvas, kept upright by apply()
+      {
+        const chord = 2 * sp.rc * Math.sin(((p.len * 30) / 2) * (Math.PI / 180));
+        const e = Math.max(3, Math.min(R * 0.05, chord * 0.1, R * (sp.r1 - (sp.r0 ?? 0)) * 0.1));
+        v.fc?.remove();
+        v.fc = wedgeFace(e, v.face === 'glad' ? 'glad' : v.face === 'sleepy' ? 'sleepy' : 'open', dpr);
+        v.fc.className = 'sf-wface';
+        v.fc.style.left = `${sp.ax + Math.sin((sp.mid * Math.PI) / 180) * sp.rc}px`;
+        v.fc.style.top = `${sp.ay - Math.cos((sp.mid * Math.PI) / 180) * sp.rc}px`;
+        v.el.append(v.fc);
+        if (v.lab) v.el.append(v.lab);
+        apply(v, 0);
       }
     } else v.el.style.transformOrigin = '50% 50%';
   }
@@ -383,6 +419,7 @@ export function enter(app, params) {
     const ty = wheel ? v.cy - v.ay : v.cy - v.h / 2;
     v.el.style.transform = `translate(${tx}px, ${ty}px) rotate(${v.rot}deg) scale(${v.sc})`;
     if (v.lab) v.lab.style.transform = `translate(-50%, -50%) rotate(${-v.rot}deg)`;
+    if (v.fc) v.fc.style.transform = `translate(-50%, -50%) rotate(${-v.rot}deg)`;
   }
 
   function layerOf(v, lay) {
@@ -1187,10 +1224,31 @@ export function enter(app, params) {
       }
     }
     if (printCv) printCv.style.opacity = '0';
+    winArt(false);
     well.say(puzzleLines(id, 'out', { n: (board ? board.size : 0) / 4 }));
     trayCv.style.transition = 'opacity .5s';
     trayCv.style.opacity = '0';
     later(showWinButtons, app.reduced ? 100 : 1500);
+  }
+
+  /** the pale halo behind a finished picture and the cut details which name it, wiped in from the left like a sheet of paper */
+  function winArt(instant) {
+    const make = (layer, z) => {
+      const cv = makeCanvas(sh.w * dpr, sh.h * dpr);
+      const c = cv.getContext('2d');
+      c.scale(dpr, dpr);
+      paintDetails(c, puzzle, wheel ? { cx: disc.cx - sh.x, cy: disc.cy - sh.y, R } : { ox, oy, cell, w: size.w, h: size.h, W: sh.w, H: sh.h }, layer);
+      pos(cv, sh, z, instant ? '' : 'opacity:0');
+      return cv;
+    };
+    const layers = [make('back', 3), make('front', 12)];
+    if (instant) return;
+    later(() => {
+      for (const cv of layers) {
+        cv.style.opacity = '1';
+        cv.animate?.([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: app.reduced ? 80 : 800, easing: 'ease-in-out' });
+      }
+    }, app.reduced ? 60 : 1000);
   }
 
   function showWinButtons() {
@@ -1236,6 +1294,7 @@ export function enter(app, params) {
 
   // ---- a finished picture, seen again ----
   if (viewOnly) {
+    winArt(true);
     sheetEl.style.visibility = 'hidden';
     trayCv.style.opacity = '0';
     for (const v of viewList()) {

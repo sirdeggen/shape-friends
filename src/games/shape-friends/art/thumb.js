@@ -2,6 +2,7 @@
 import * as E from '../engine.js';
 import { pieceSprite, paintPolys, colourOf, makeCanvas, PAL } from './paper.js';
 import { sectorPoly, span } from './sheet.js';
+import { paintDetails } from './details.js';
 
 /** draw puzzle `puzzle` with placements `p` into box {x, y, w, h} of ctx (css px) */
 export function drawPicture(ctx, puzzle, p, box, dpr, { shadow = true, flat = null } = {}) {
@@ -21,6 +22,7 @@ export function drawPicture(ctx, puzzle, p, box, dpr, { shadow = true, flat = nu
       const poly = sectorPoly(cx, cy, R, r0, r1, pc.start * 30, (pc.start + pc.len) * 30, 4);
       paintPolys(ctx, [poly], flat || colourOf(pc.k), { seed: pc.start + 3, rim: Math.max(0.8, R * 0.012), shadow: null, strokes: 2, blotch: 0.4, speck: 0 });
     }
+    if (!flat) paintDetails(ctx, puzzle, { cx, cy, R }, 'front');
     return;
   }
   const size = E.boardSize(puzzle);
@@ -39,6 +41,7 @@ export function drawPicture(ctx, puzzle, p, box, dpr, { shadow = true, flat = nu
     ctx.drawImage(sp.canvas, ox + dx * cell - sp.pad, oy + dy * cell - sp.pad, sp.w, sp.h);
     ctx.restore();
   });
+  if (!flat) paintDetails(ctx, puzzle, { ox, oy, cell, w: size.w, h: size.h }, 'front');
 }
 
 /** a canvas with the picture on it */

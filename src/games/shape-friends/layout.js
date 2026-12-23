@@ -21,7 +21,7 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
   const fpad = md === 'phone' ? 18 : 30; // paper inside the frame strips
   if (md === 'land') {
     const leftW = 200;
-    const trayW = W >= 1200 ? 220 : 184;
+    const trayW = (W >= 1200 ? 220 : 184) + (opts.wheel ? 70 : 0); // slices are bigger than shapes, so their tray is wider
     const fx = m.l + leftW + 8;
     const fw = W - fx - trayW - m.r - 12;
     const fh = H - m.t - m.b - wellH - 10;
@@ -57,7 +57,7 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
     const stripY = L.well.y + wh + 6;
     const trayY = phone ? stripY + med + 6 : L.well.y + wh + 8;
     L.tray = rect(m.l, trayY, W - m.l - m.r, H - m.b - trayY);
-    const aw = phone ? 78 : 170;
+    const aw = phone ? 90 : 170;
     L.audreyBox = aw;
     const reserve = door ? 112 : 0;
     L.piecesRect = rect(L.tray.x + aw + 4, L.tray.y + 8, L.tray.w - aw - 14 - reserve, L.tray.h - 16);
@@ -81,7 +81,7 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
       row.fold = rect(row.flip.x + med + 10, top, med, med);
     }
     L.buttons = row;
-    L.audrey = { x: L.tray.x + aw / 2, footY: L.tray.y + L.tray.h - 4, h: phone ? Math.min(0.13 * H, 110) : Math.min(0.29 * H, L.tray.h - 6) };
+    L.audrey = { x: L.tray.x + aw / 2, footY: L.tray.y + L.tray.h - 4, h: phone ? Math.min(0.175 * H, 150) : Math.min(0.29 * H, L.tray.h - 6) };
   }
   // the sheet of white paper inside the frame, with room for the title tab on top
   const tabH = md === 'phone' ? 36 : 44;
