@@ -38,7 +38,7 @@ The design, the story and every puzzle are written down in `docs/DESIGN.md`.
 - `engine.js`: the pure rules (flat or proud, turn, flip, undo, wheel wedges, hints, restore). No DOM.
 - `save.js`: the v2 save with a sanitiser that never throws and a v1 migration.
 - `story.js`: every line, at most 12 words each.
-- `art/`: paper painting (`paper.js`), Matisse forms, the folk, the places, buttons and icons.
+- `art/`: paper painting (`paper.js`), Matisse forms, the folk, the places, buttons and icons, the cut details of a finished picture (`details.js`) and a Free play sheet drawn small (`sheetthumb.js`).
 - `scenes/`: title, story beats, place, choice, puzzle, rest, wall, studio, and the overlays.
 
 ### Test hook and play script

@@ -904,7 +904,7 @@ See section 4 for the format. Titles, difficulties and counts match `node docs/d
 #### 4.1 The Moon Cake (difficulty 4, wheel)
 
 - rings: 1; fixed arcs: `[]`
-- pool (len = twelfths of the circle): `[{"id":"half","len":6,"count":1},{"id":"quarter","len":3,"count":3}]`
+- pool (len = twelfths of the circle): `[{"id":"half","len":6,"count":1},{"id":"quarter","len":3,"count":3},{"id":"third","len":4,"count":1}]`
 - stored solution: `[{"id":"half","start":0},{"id":"quarter","start":6},{"id":"quarter","start":9}]`
 - different one: `half`
 
@@ -918,7 +918,7 @@ See section 4 for the format. Titles, difficulties and counts match `node docs/d
 #### 4.3 Two Slices Missing (difficulty 7, wheel)
 
 - rings: 1; fixed arcs: `[{"len":2,"start":0},{"len":2,"start":7}]`
-- pool (len = twelfths of the circle): `[{"id":"third","len":4,"count":2},{"id":"quarter","len":3,"count":1},{"id":"sixth","len":2,"count":1},{"id":"twelfth","len":1,"count":2}]`
+- pool (len = twelfths of the circle): `[{"id":"half","len":6,"count":1},{"id":"third","len":4,"count":2},{"id":"quarter","len":3,"count":1},{"id":"sixth","len":2,"count":1},{"id":"twelfth","len":1,"count":2}]`
 - stored solution: `[{"id":"third","start":2},{"id":"twelfth","start":6},{"id":"quarter","start":9}]`
 - different one: `twelfth`
 
@@ -1045,7 +1045,7 @@ Measured, not guessed: every label was measured against its button at 1024x768, 
 45. **A piece never rests under a control.** After a drop on the table `underControl` tests the piece against Sound, Voice, Turn, Flip, Undo, Help, Home, Table, Next and the well; if it overlaps one, the piece returns to its own slot in the tray. The whole piece, not only its middle, stays on the screen. An empty tap puts the chosen piece down only on the sheet or in the tray; anywhere else it lets go of it (3.2 said "tap empty table to deselect").
 46. **A friend alone on the step is pointed out.** When nothing is in the tray and someone waits (3.3 with Wobble), the step glows (white, then ultramarine, so it shows on any ground), wiggles, and the friend hops. In landscape the doorstep is 118 px high and its friend 92 px.
 47. **The virtue is heard and seen.** Every picture closes with a line which names the piece that was different (`oddLine`, with hand-written lines for 2.1 to 2.3, 3.2 and 4.4; 1.1 to 1.4, 2.4, 3.4, 5.2 and the wheel pictures already said it). The piece also steps forward in a lemon light. 3.1 tells the size of the garden only when she has counted it.
-48. **Chapter 4.** Wheel ring slices say which ring they belong to (5/12 inner, 1/3 outer, 1/6 outer, 1/12 inner), so the tags do not add up to more than a whole; the lines say "of the inner ring". Loose slices rest with a tiny smile (a frown read as "wrong"). Tags are 15 px or more. 4.1 has a third in the box as well as a quarter, so which pieces make a whole is a real question; 4.3 counts "two, four, one, two, three" aloud; 4.2 says why a quarter stays. Chance still solves 4.1 and 4.3 quickly; this is the same trade as 1.1 (the idea is the lesson, not the difficulty).
+48. **Chapter 4.** Wheel ring slices say which ring they belong to (5/12 inner, 1/3 outer, 1/6 outer, 1/12 inner), so the tags do not add up to more than a whole; the lines say "of the inner ring". Loose slices rest with a tiny smile (a frown read as "wrong"). Tags are 15 px or more. 4.1 has a third in the box as well as a quarter, so which pieces make a whole is a real question; 4.3 has a half in the box (too big for either gap) and counts "two, four, one, two, three" aloud; 4.2 says why a quarter stays. Chance still solves 4.1 and 4.3 quickly; this is the same trade as 1.1 (the idea is the lesson, not the difficulty).
 49. **Words.** The Free play drawer uses the puzzles' own shape names, on two lines where they are long. "That one has its own place. Who fits this gap?" replaces the only "not right" line. Quad, not Wobble, says "Wobble is in the picture!" in the rest scene of chapter 1 (Quad is the one standing there). The very first picture shows a paper hand once after six quiet seconds.
 50. **Art.** The puzzle's hole is a flat mid-tone with a soft inner shadow, not a dark slab with streaks; the brush streak is a faint grain everywhere. The tools are loose paper (no cream card); the tray strips are plain white; the back of a flipped piece is paler by 20 %, not 38 %. A tall picture gets a frame of its own shape in portrait and on a phone, and the place shows beside it. The phone has a shorter well and a bigger tray.
 51. **The Wall** hangs on white plaster with big cut-out leaves, algae and a floor (`paintWall`); the niche is lit from the start. Wall beats keep every figure on the screen (`keepIn`) and clear of Next. Her newest Free play sheet hangs beside Audrey in a small frame (`art/sheetthumb.js`) and opens Free play.
