@@ -582,6 +582,23 @@ export function enter(app, params) {
   function sync() {
     app.info.placed = E.placedCount(state);
     app.info.total = puzzle.solution.length;
+    syncAsk();
+  }
+  // an empty tray and a friend on the step: a paper card in the tray says what to do (and is a second way to do it)
+  let askBtn = null;
+  function syncAsk() {
+    const show = waitingFriend() && !state.pieces.some((p) => p.at === 'tray' || p.at === 'table') && app.info.phase !== 'won';
+    if (show && !askBtn) {
+      const r = Ly.piecesRect;
+      const w0 = Math.min(170, r.w - 8);
+      const h0 = 100;
+      askBtn = app.btn({ name: 'askin', label: 'Ask them in', aria: 'Ask the friend on the step to come in', icon: 'arrow', font: 'display', size: 17, shape: 'rect', colour: PAL.leaf, w: w0, h: h0, x: r.x + (r.w - w0) / 2, y: r.y + Math.min(r.h / 2 - h0 / 2, 120), onPress: () => doMend() });
+      askBtn.style.zIndex = '13';
+      root.append(askBtn);
+    } else if (!show && askBtn) {
+      askBtn.remove();
+      askBtn = null;
+    }
   }
   function persist() {
     if (viewOnly) return;

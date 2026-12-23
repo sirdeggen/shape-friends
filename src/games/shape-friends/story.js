@@ -135,7 +135,7 @@ export const PUZ = {
   '3.4': { in: [L('dot', 'The mosaic needs ten pieces. Not one is the same!')], out: [L('quad', 'Ten different friends, one mosaic. Each was needed.')] },
   '4.1': { in: [L('dot', 'Fill the moon. Which slices make one whole?')], out: [L('dot', 'A half and two quarters make one whole moon.'), L('dot', 'A quarter and a third are left for me!')] },
   '4.2': { in: [L('narrator', 'Make a whole moon. Each slice has its own name.')], out: [L('narrator', 'A third is one of three equal slices.'), L('narrator', 'A twelfth is one of twelve.'), L('narrator', 'The quarter stays in the box this time.')] },
-  '4.3': { in: [L('dot', 'The moon has two gaps. Fill each gap exactly.')], out: [L('dot', 'Two, four, one, two, three make twelve twelfths.'), L('dot', 'Twelve twelfths: one whole moon.')] },
+  '4.3': { in: [L('dot', 'The moon has two gaps. Fill each gap exactly.')], out: [L('dot', 'Two, four, one, two, three: twelve twelfths, one whole moon.'), L('dot', 'The half is too big for either gap.')] },
   '4.4': { in: [L('quad', 'The window has two rings. Some slices stand tall in both.'), L('quad', 'Each ring is cut in twelve. Count each ring on its own.')], out: [L('quad', 'Two rings, one window. Everyone fits.'), L('quad', 'The smallest slice finished the inner ring.')] },
   '5.1': { in: [L('quad', 'Butterfly wings match. Build the right half to match the left.')], out: [L('quad', 'The crease is a line of symmetry. Both sides match.')] },
   '5.2': { in: [L('wobble', 'Make my mask. My shape will need to flip.')], out: [L('wobble', 'I flipped, and I am still me.')] },
