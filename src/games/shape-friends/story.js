@@ -89,14 +89,16 @@ export const LINES = {
 /** Story beats: one illustration each. show[0] is the picture's main figure unless `who` is another. */
 const B = (id, place, show, extra = {}) => ({ id, place, show, ...LINES[id], ...extra });
 export const BEATS = {
+  // each beat of the prologue is its own picture: a different place or light, a different distance from the people
+  // look: which cutting room (dawn, noon, white); ms/os: height of the main and other figure as a fraction of the screen; mx/ox: where they stand
   P: [
-    B('P1', 1, ['audrey', 'quad'], { mood: 'idle', wall: true }),
+    B('P1', 2, ['quad', 'audrey'], { mood: 'idle', ms: 0.5, mx: 0.27, os: 0.4, ox: 0.68 }),
     B('P2', 1, ['audrey', 'quad'], { mood: 'idle', wall: true }),
-    B('P3', 1, ['quad', 'audrey']),
-    B('P4', 1, ['quad', 'audrey']),
-    B('P5', 1, ['audrey', 'wobble'], { peek: true, mood: 'thinking' }),
-    B('P6', 1, ['wobble', 'audrey'], { peek: true }),
-    B('P7', 1, ['audrey', 'wobble'], { mood: 'glad' }),
+    B('P3', 1, ['quad', 'audrey'], { look: 'noon', ms: 0.54, mx: 0.28, os: 0.34, ox: 0.78 }),
+    B('P4', 1, ['quad', 'audrey'], { ms: 0.42, mx: 0.28, os: 0.42, ox: 0.76 }),
+    B('P5', 1, ['audrey', 'wobble'], { look: 'white', peek: true, mood: 'thinking', ms: 0.56, mx: 0.26, os: 0.34, ox: 0.74 }),
+    B('P6', 1, ['wobble', 'audrey'], { look: 'white', peek: true, ms: 0.5, mx: 0.46, os: 0.3, ox: 0.84 }),
+    B('P7', 1, ['audrey', 'wobble'], { look: 'noon', mood: 'glad', ms: 0.58, mx: 0.3, os: 0.34, ox: 0.72 }),
   ],
   c2: [B('C2_A', 2, ['tri', 'audrey']), B('C2_B', 2, ['tri', 'audrey'])],
   c3: [B('C3_A', 3, ['quad', 'audrey']), B('C3_B', 3, ['quad', 'audrey'])],

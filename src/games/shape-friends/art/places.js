@@ -138,10 +138,30 @@ export function lightFor(ch, mode, w, h) {
   return { x: (port ? 0.7 : 0.8) * w, y: port && ch === 4 ? 0.28 * h : y1 * h, k: 1, fallback: true };
 }
 
+/** the cutting room as a close shot: white paper wall, big scissor-cut leaves and algae in ultramarine, vermilion and magenta, a lemon floor */
+function cuttingRoomWhite(S, o) {
+  const { w, h, u } = S;
+  S.paperField(mix(PAL.paper, PAL.lemon, 0.12));
+  S.form(() => F.leafForm(41, 0.46 * Math.min(w, h * 1.3), 1.0 * h), 0.04 * w, 0.4 * h, PAL.ultra, { rot: -18, rim: 1.6 * u });
+  S.form(() => F.leafForm(47, 0.36 * Math.min(w, h * 1.3), 0.8 * h), 0.98 * w, 0.42 * h, PAL.vermilion, { rot: 22, rim: 1.6 * u });
+  S.form(() => F.cloverForm(7, 0.3 * Math.min(w, h)), 0.5 * w, 0.2 * h, PAL.magenta, { rot: 20, sdy: 10, sblur: 14 });
+  S.form(() => F.seaweed(13, 0.14 * w, 0.46 * h), 0.2 * w, 0.62 * h, PAL.leaf, {});
+  S.form(() => F.starForm(19, 0.07 * Math.min(w, h)), 0.8 * w, 0.14 * h, PAL.lemon, { rot: 12 });
+  S.form(() => F.hillForm(8, w * 1.1, 0.34 * h, 2, 0.2), 0.5 * w, 0.83 * h, PAL.lemon, { sdy: -6, sblur: 12 });
+  S.sheet([rectPoly(-10, 0.9 * h, w + 20, 0.12 * h)], PAL.tangerine, { sdy: -5, sblur: 8, rim: 1.5 * u });
+  S.sheet([rectPoly(-10, 0.9 * h, w + 20, 0.022 * h)], lighten(PAL.tangerine, 0.35), { shadow: false, rim: 0.8, strokes: 2 });
+  if (!o.noLine) o.lines?.forEach((ln) => line(S, ln));
+}
+
 const PLACES = {
   1(S, o) {
     const { w, h, u } = S;
-    S.paperField(PAL.rose);
+    // three looks of the same cutting room: dawn (rose), noon (sky) and a white wall of big cut-outs for the close shots
+    const look = o.look || 'dawn';
+    if (look === 'white') return cuttingRoomWhite(S, o);
+    const field = look === 'noon' ? PAL.sky : PAL.rose;
+    const sunC = look === 'noon' ? PAL.vermilion : PAL.lemon;
+    S.paperField(field);
     // the half-risen sun behind the roofs, and long cut rays of dawn fanning across the sky
     const sx = S.lt.x;
     const sy = S.lt.fallback ? 0.52 * h : S.lt.y;
@@ -149,11 +169,11 @@ const PLACES = {
       const a0 = Math.PI * (1.02 + i * 0.105);
       const a1 = a0 + 0.055;
       const len = Math.hypot(w, h) * 1.1;
-      S.poly([[sx, sy], [sx + Math.cos(a0) * len, sy + Math.sin(a0) * len], [sx + Math.cos(a1) * len, sy + Math.sin(a1) * len]], i % 2 ? mix(PAL.rose, PAL.paper, 0.38) : mix(PAL.rose, PAL.lemon, 0.28), { shadow: false, rim: 0, strokes: 2, blotch: 0.4, speck: 0 });
+      S.poly([[sx, sy], [sx + Math.cos(a0) * len, sy + Math.sin(a0) * len], [sx + Math.cos(a1) * len, sy + Math.sin(a1) * len]], i % 2 ? mix(field, PAL.paper, 0.38) : mix(field, look === 'noon' ? PAL.paper : PAL.lemon, 0.28), { shadow: false, rim: 0, strokes: 2, blotch: 0.4, speck: 0 });
     }
     const sun = F.sunForm(6, 0.1 * Math.min(w, h * 1.1) * S.lt.k);
-    S.form(sun.polys, sx, sy, PAL.lemon, { rim: 2 * u });
-    S.disc(sx, sy, 0.075 * Math.min(w, h * 1.1) * S.lt.k, lighten(PAL.lemon, 0.3), { shadow: false, rim: 0, strokes: 3 });
+    S.form(sun.polys, sx, sy, sunC, { rim: 2 * u });
+    S.disc(sx, sy, 0.075 * Math.min(w, h * 1.1) * S.lt.k, lighten(sunC, 0.3), { shadow: false, rim: 0, strokes: 3 });
     stars(S, 8, [0.04 * w, 0.03 * h, 0.55 * w, 0.2 * h], PAL.paper, 0.8);
     // rooftops of ultramarine blocks
     houses(S, -20, w + 20, 0.72 * h, 70, 150, [PAL.ultra, PAL.deep, mix(PAL.ultra, PAL.deep, 0.5), PAL.vermilion], PAL.magenta, 21, [sx - 110 * S.lt.k * u, sx + 110 * S.lt.k * u, S.lt.fallback ? 150 : 46]);
