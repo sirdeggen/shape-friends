@@ -142,3 +142,21 @@ test('a tall picture in portrait and on a phone gets a frame of its own width, c
     assert.ok(tall.tab.x >= tall.frame.x - 1 && tall.tab.x + tall.tab.w <= tall.frame.x + tall.frame.w + 1, `${W}x${H} tab on the frame`);
   }
 });
+
+test('tray pieces stay big enough to grab (px per cell, measured for every cover and mirror picture)', async () => {
+  const { deal, lookBox } = await import('../src/games/shape-friends/engine.js');
+  // the smallest tray scale which the build reaches; a change which lowers it must say why
+  const FLOOR = { '1024x768': 38, '768x1024': 44, '390x844': 24 };
+  for (const [W, H] of [[1024, 768], [768, 1024], [390, 844]]) {
+    for (const p of puzzleList.filter((q) => q.type !== 'wheel' && q.id !== 'F')) {
+      const d = deal(p, 0, new Set());
+      const L = puzzleLayout(W, H, NO_INS, boardSize(p), { pieces: d.pieces.length });
+      const turn = Number(p.id[0]) >= 2;
+      const boxes = d.pieces.map((q) => { const b = lookBox(q.k, q.o); return { w: b.w, h: b.h, m: turn ? Math.max(b.w, b.h) : b.w }; });
+      const pk = trayPack(boxes, { w: L.piecesRect.w, h: L.piecesRect.h }, { gap: W < 500 ? 6 : 10, max: L.cell, min: 8 });
+      assert.ok(pk.scale >= Math.min(FLOOR[`${W}x${H}`], L.cell), `${p.id} at ${W}x${H}: tray scale ${pk.scale}`);
+      // and no two pieces of the tray touch
+      for (let i = 0; i < pk.slots.length; i += 1) for (let j = i + 1; j < pk.slots.length; j += 1) assert.ok(!overlap(pk.slots[i], pk.slots[j]), `${p.id} at ${W}x${H}: tray slots ${i} and ${j} touch`);
+    }
+  }
+});

@@ -35,7 +35,8 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
     const fh = H - m.t - m.b - wellH - 10;
     L.frame = rect(fx, m.t, fw, fh);
     L.well = rect(fx, m.t + fh + 10, fw, wellH);
-    L.tray = rect(W - m.r - trayW, m.t, trayW, Math.max(300, H - m.t - m.b - 200));
+    // with no friend on the step the tray runs down to Sound and Voice; with one, it leaves the doorstep room under it
+    L.tray = rect(W - m.r - trayW, m.t, trayW, Math.max(300, door ? H - m.t - m.b - 200 : H - m.t - m.b - med - 10));
     L.doorstep = rect(L.tray.x, L.tray.y + L.tray.h + 6, trayW, 118);
     L.piecesRect = rect(L.tray.x + 10, L.tray.y + 44, L.tray.w - 20, L.tray.h - 54);
     const ty = H - m.b - med;
@@ -57,8 +58,8 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
     const frameY = top + barH + (md === 'phone' ? 16 : 8);
     const phone = md === 'phone';
     const strip = phone ? med + 8 : 0; // sound, voice and the tools get their own strip on a phone
-    const trayH = phone ? Math.round(H * 0.25) : Math.round(H * 0.285);
-    const wh = phone ? 140 : wellH;
+    const trayH = phone ? Math.round(H * 0.27) : Math.round(H * 0.285);
+    const wh = phone ? 132 : wellH;
     const fh = H - frameY - wh - 8 - strip - trayH - m.b - (phone ? 8 : 16);
     L.frame = rect(m.l, frameY, W - m.l - m.r, fh);
     L.well = rect(m.l, frameY + fh + 8, W - m.l - m.r, wh);
