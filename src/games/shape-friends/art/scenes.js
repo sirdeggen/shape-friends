@@ -23,7 +23,7 @@ export function titleLayout(w, h) {
         { x0: 0.145 * w, y0: 0.235 * h, x1: 0.70 * w, y1: 0.265 * h, sag: 0.04 * h, text: 'FRIENDS', pw },
       ],
       count,
-      figures: { audrey: [0.30, 0.34], quad: [0.47, 0.24], tri: [0.585, 0.19], dot: [0.69, 0.17], ro: [0.86, 0.22], wobble: [0.105, 0.13] },
+      figures: { audrey: [0.30, 0.34], quad: [0.47, 0.24], tri: [0.585, 0.19], dot: [0.69, 0.17], ro: [0.86, 0.22], wobble: [0.115, 0.16] },
       feet: { audrey: 0.85, quad: 0.84, tri: 0.855, dot: 0.86, ro: 0.835, wobble: 0.82 },
     };
   }

@@ -72,10 +72,10 @@ export function enter(app) {
   });
   // the barrel in front of Wobble
   if (!L.port) {
-    const bw = 0.072 * w;
-    const bh = 0.115 * h;
+    const bw = 0.058 * w;
+    const bh = 0.085 * h;
     const bar = paintBarrel(bw, bh, app.dpr);
-    bar.canvas.style.cssText = `position:absolute;pointer-events:none;width:${bw + 24}px;height:${bh + 24}px;left:${L.figures.wobble[0] * w - bw * 0.82 - 12}px;top:${L.feet.wobble * h - bh + 4 - 12}px`;
+    bar.canvas.style.cssText = `position:absolute;pointer-events:none;width:${bw + 24}px;height:${bh + 24}px;left:${L.figures.wobble[0] * w - bw * 1.05 - 12}px;top:${L.feet.wobble * h - bh + 4 - 12}px`;
     root.append(bar.canvas);
   } else {
     const bw = 0.12 * w;

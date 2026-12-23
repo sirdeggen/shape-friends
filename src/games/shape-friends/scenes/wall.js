@@ -13,11 +13,11 @@ import { makeWell } from './well.js';
 
 const NICHE_ROWS = ['6F', 'F9', '9.'];
 
-export function wallLayout(W, H, ins) {
+export function wallLayout(W, H, ins, extraBottom = 0) {
   const port = H > W;
   const pad = Math.max(16, ins.l, ins.r);
   const top = Math.max(106, ins.t + 94);
-  const bottom = Math.max(18, ins.b + 8);
+  const bottom = Math.max(18, ins.b + 8) + extraBottom;
   const gap = 14;
   const fr = 40;
   const cols = port ? 2 : 3;
@@ -83,6 +83,44 @@ function paintNiche(w, h, dpr, { filled = false, seed = 4 } = {}) {
   return cv;
 }
 
+/** The wall itself: the field, the frame, five bays and the niche. Returns the layout and the bay buttons. */
+export function buildWall(app, root, { finale = false, extraBottom = 0, interactive = true, zoom = () => {} } = {}) {
+  const data = app.store.data;
+  const { w, h } = app;
+  const bg = paintWall(w, h, app.dpr).canvas;
+  bg.className = 'sf-bg';
+  bg.style.cssText = `width:${w}px;height:${h}px`;
+  root.append(bg);
+  const Lw = wallLayout(w, h, app.ins, extraBottom);
+  const frame = paintFrame(Lw.frame.w, Lw.frame.h, app.dpr, { outer: 28, inner: 14, seed: 33 });
+  frame.style.cssText = `position:absolute;left:${Lw.frame.x - 12}px;top:${Lw.frame.y - 12}px;width:${Lw.frame.w + 24}px;height:${Lw.frame.h + 24}px;pointer-events:none`;
+  const inner = document.createElement('div');
+  inner.style.cssText = `position:absolute;left:${Lw.frame.x + 14}px;top:${Lw.frame.y + 14}px;width:${Lw.frame.w - 28}px;height:${Lw.frame.h - 28}px;background:${mix(PAL.deep, PAL.ultra, 0.25)}`;
+  root.append(inner, frame);
+  for (const c of Lw.cells) {
+    if (c.who === 'niche') {
+      const cv = paintNiche(c.w, c.h, app.dpr, { filled: finale });
+      cv.style.cssText += `;position:absolute;left:${c.x}px;top:${c.y}px;pointer-events:none`;
+      root.append(cv);
+      continue;
+    }
+    const cv = paintBay(c.who, c.w, c.h, app.dpr, data.solved);
+    if (!interactive) {
+      cv.style.cssText += `;position:absolute;left:${c.x}px;top:${c.y}px;pointer-events:none`;
+      root.append(cv);
+      continue;
+    }
+    const el = app.btn({ name: `bay:${c.who}`, aria: `Bay ${c.who}, ${CHAPTERS[c.who - 1].name}`, shape: 'rect', colour: BAY_FIELD[c.who], w: c.w, h: c.h, x: c.x, y: c.y, onPress: () => zoom(c.who) });
+    el.firstChild.remove();
+    cv.style.cssText += ';position:absolute;left:0;top:0;pointer-events:none';
+    el.append(cv);
+    el.style.filter = 'none';
+    el.style.zIndex = '4';
+    root.append(el);
+  }
+  return Lw;
+}
+
 export function enter(app, params) {
   const data = app.store.data;
   const { w, h } = app;
@@ -94,43 +132,14 @@ export function enter(app, params) {
   app.info.kind = null;
   app.info.phase = 'play';
   app.save((d) => { if (!params.ending) d.where = { scene: 'wall', chapter: d.chapter, puzzle: null }; });
-  const bg = paintWall(w, h, app.dpr).canvas;
-  bg.className = 'sf-bg';
-  bg.style.cssText = `width:${w}px;height:${h}px`;
-  root.append(bg);
-  const Lw = wallLayout(w, h, app.ins);
-  const frame = paintFrame(Lw.frame.w, Lw.frame.h, app.dpr, { outer: 28, inner: 14, seed: 33 });
-  frame.style.cssText = `position:absolute;left:${Lw.frame.x - 12}px;top:${Lw.frame.y - 12}px;width:${Lw.frame.w + 24}px;height:${Lw.frame.h + 24}px;pointer-events:none`;
-  const inner = document.createElement('div');
-  inner.style.cssText = `position:absolute;left:${Lw.frame.x + 14}px;top:${Lw.frame.y + 14}px;width:${Lw.frame.w - 28}px;height:${Lw.frame.h - 28}px;background:${mix(PAL.deep, PAL.ultra, 0.25)}`;
-  root.append(inner, frame);
+  const finaleDone = data.finale || !!params.ending;
+  const Lw = buildWall(app, root, { finale: finaleDone, extraBottom: params.ending ? 112 : 0, zoom: (n) => zoom(n) });
   const chrome = app.chrome(root);
   void chrome;
   const m = Math.max(12, app.ins.l);
   const back = params.back || ['title', {}];
   const backBtn = app.btn({ name: 'back', label: 'Back', icon: 'arrowleft', shape: 'para', colour: PAL.sky, w: 84, h: 72, x: m + 96, y: Math.max(12, app.ins.t), onPress: () => app.go(back[0], back[1]) });
   root.append(backBtn);
-  const finaleDone = data.finale || !!params.ending;
-
-  // the cells
-  const cellEls = new Map();
-  for (const c of Lw.cells) {
-    if (c.who === 'niche') {
-      const cv = paintNiche(c.w, c.h, app.dpr, { filled: finaleDone });
-      cv.style.cssText += `;position:absolute;left:${c.x}px;top:${c.y}px;pointer-events:none`;
-      root.append(cv);
-      continue;
-    }
-    const cv = paintBay(c.who, c.w, c.h, app.dpr, data.solved);
-    const el = app.btn({ name: `bay:${c.who}`, aria: `Bay ${c.who}, ${CHAPTERS[c.who - 1].name}`, shape: 'rect', colour: BAY_FIELD[c.who], w: c.w, h: c.h, x: c.x, y: c.y, onPress: () => zoom(c.who) });
-    el.firstChild.remove();
-    cv.style.cssText += ';position:absolute;left:0;top:0;pointer-events:none';
-    el.append(cv);
-    el.style.filter = 'none';
-    el.style.zIndex = '4';
-    root.append(el);
-    cellEls.set(c.who, el);
-  }
   // Audrey keeps watch, small, at the lower left
   const aud = makeFigure(app, 'audrey', Math.min(0.14 * h, 120), { pose: finaleDone ? 'cheer' : 'idle', x: Math.max(60, m + 40), footY: h - Math.max(8, app.ins.b + 4), anim: 'sf-breathe' });
   aud.el.style.zIndex = '12';
@@ -233,7 +242,8 @@ export function enter(app, params) {
 
   if (params.ending) {
     // the ending: three equal pictures and nothing else, no promise of more
-    const card = makeWell(app, root, { x: (w - Math.min(560, w - 32)) / 2, y: h - 230 - Math.max(12, app.ins.b), w: Math.min(560, w - 32), h: 96 }, { size: 30, name: 'end', zIndex: 25 });
+    const bw0 = Math.min(420, w - 2 * 200);
+    const card = makeWell(app, root, { x: (w - Math.max(bw0, 260)) / 2, y: Math.max(12, app.ins.t) + 4, w: Math.max(bw0, 260), h: 76 }, { size: 30, name: 'end', zIndex: 25 });
     card.show({ who: 'narrator', text: 'The End', tag: 'Shape Friends' });
     card.text.style.fontFamily = "'Bowlby One', Andika, sans-serif";
     card.text.style.justifyContent = 'center';

@@ -4,6 +4,7 @@ import { paintPlace } from '../art/places.js';
 import { makeFigure } from '../art/figure.js';
 import { makeWell } from './well.js';
 import { BEATS, LINES } from '../story.js';
+import { buildWall } from './wall.js';
 
 export function enter(app, params) {
   const key = params.key;
@@ -37,13 +38,18 @@ export function enter(app, params) {
     app.info.chapter = beat.place;
     figs.forEach((f) => f.destroy());
     figs = [];
-    if (!bgs.has(beat.place)) {
-      const cv = paintPlace(beat.place, w, h, app.dpr, { noLine: true }).canvas;
-      cv.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
-      bgs.set(beat.place, cv);
-    }
     bgHolder.textContent = '';
-    bgHolder.append(bgs.get(beat.place));
+    if (beat.wall) {
+      // the Festival Wall itself, with its niche filled from the moment Wobble is named
+      buildWall(app, bgHolder, { finale: ['F4', 'F5', 'F6', 'F7'].includes(beat.id), interactive: false });
+    } else {
+      if (!bgs.has(beat.place)) {
+        const cv = paintPlace(beat.place, w, h, app.dpr, { noLine: true }).canvas;
+        cv.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
+        bgs.set(beat.place, cv);
+      }
+      bgHolder.append(bgs.get(beat.place));
+    }
     // the speaker large on one side, a listener smaller on the other
     const [main, other] = beat.show;
     const portrait = h > w;
@@ -63,10 +69,10 @@ export function enter(app, params) {
       root.append(f.el);
       figs.push(f);
     };
-    if (other) add(other, portrait ? 0.76 * w : 0.74 * w, (portrait ? 0.24 : 0.32) * h, false);
+    if (other && !beat.guests) add(other, portrait ? 0.76 * w : 0.74 * w, (portrait ? 0.24 : 0.32) * h, false);
     if (beat.guests) {
       ['mommy', 'daddy', 'mia', 'olivia'].forEach((g, k) => {
-        const f = makeFigure(app, 'guest', 0.22 * h, { pose: 'clap', guest: g, x: (0.08 + k * 0.1) * w, footY: feet + 0.04 * h, anim: 'sf-breathe', delay: k * 0.3 });
+        const f = makeFigure(app, 'guest', 0.19 * h, { pose: 'clap', guest: g, x: (0.62 + k * 0.062) * w, footY: 0.86 * h + (k % 2) * 0.015 * h, anim: 'sf-breathe', delay: k * 0.3 });
         f.el.style.zIndex = '5';
         root.append(f.el);
         figs.push(f);
