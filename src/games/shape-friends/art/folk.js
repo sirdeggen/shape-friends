@@ -4,6 +4,9 @@ import { PAL, paintPolys, makeCanvas, ellipsePoly, capsulePoly, roundedPoly, smo
 import { CAST, SKIN } from '../../../cast.js';
 
 const SPAN = { x0: -66, x1: 66, y0: -128, y1: 8 };
+// in this game's own gouache Audrey's golden blonde is a clearer, warmer gold; skin a touch more peach, so the face is not a pale mask
+const AUDREY_HAIR = mix(CAST.audrey.hair, PAL.lemon, 0.42);
+const AUDREY_SKIN = mix(SKIN, PAL.tangerine, 0.1);
 
 class Pen {
   constructor(ctx, s, ox, oy, seed) {
@@ -135,7 +138,7 @@ function face(pen, cx, cy, o = {}) {
   } else if (mood === 'yawn') {
     pen.ink([ellipsePoly(cx, my + 1, mouthW * 0.55, mouthW * 0.8, 12)]);
   } else if (mood === 'thinking') {
-    pen.line([[cx - mouthW * 0.7, my + 1], [cx + mouthW * 0.2, my + 0.2], [cx + mouthW * 0.8, my - 0.5]], 0.9);
+    pen.line([[cx - mouthW * 0.8, my + 1.2], [cx - mouthW * 0.2, my + 0.9], [cx + mouthW * 0.4, my + 0.2], [cx + mouthW * 0.95, my - 0.8]], 1.1);
   } else if (mood === 'unsure') {
     pen.line(arcPts(cx, my + mouthW * 0.9, mouthW * 0.9, Math.PI * 1.15, Math.PI * 1.85, 8), 0.9);
   } else if (mood === 'shy') {
@@ -166,13 +169,13 @@ function drawScissors(pen, hx, hy, mode, open = 0.28) {
     const a = base + side * half;
     const dx = Math.sin(a);
     const dy = -Math.cos(a);
-    const tipx = hx + dx * 34;
-    const tipy = hy + dy * 34;
+    const tipx = hx + dx * 23;
+    const tipy = hy + dy * 23;
     const nx = -dy * 2.4;
     const ny = dx * 2.4;
-    const rx = hx - dx * 8;
-    const ry = hy - dy * 8;
-    pen.part([ringPoly(rx, ry, 4.8, 2.6)], PAL.vermilion, { rim: 0.25, cut: false, strokes: 0 });
+    const rx = hx - dx * 6;
+    const ry = hy - dy * 6;
+    pen.part([ringPoly(rx, ry, 3.8, 2.0)], PAL.vermilion, { rim: 0.25, cut: false, strokes: 0 });
     pen.part([[[hx + nx, hy + ny], [tipx, tipy], [hx - nx * 0.4, hy - ny * 0.4]]], PAL.steel, { rim: 0.3, cut: false, strokes: 1 });
   };
   blade(-1);
@@ -183,7 +186,7 @@ function drawScissors(pen, hx, hy, mode, open = 0.28) {
 function drawAudrey(pen, o) {
   const pose = AUDREY_POSES[o.pose] || AUDREY_POSES.idle;
   const hop = pose.hop || 0;
-  const skin = SKIN;
+  const skin = AUDREY_SKIN;
   // ordinary, covering clothes: a blue long-sleeved top, a green pinafore to the knee, navy leggings, red shoes
   const TOP = PAL.ultra;
   const LEGS = PAL.deep;
@@ -194,7 +197,7 @@ function drawAudrey(pen, o) {
   // the ponytail is one scissor-cut shape behind her head, tied high with the bow
   const sway = o.sway || 0;
   const tail = smoothPoly([[5, -96], [17, -103], [30, -97], [38, -82 + sway], [36, -64 + sway * 1.5], [30, -58 + sway * 1.5], [27, -72 + sway], [22, -84], [12, -89]], 7, true);
-  pen.part([tail.map(([x, y]) => [x, y + Y])], CAST.audrey.hair, { rim: 0.5, strokes: 6 });
+  pen.part([tail.map(([x, y]) => [x, y + Y])], AUDREY_HAIR, { rim: 0.5, strokes: 6 });
   // leggings and shoes
   for (const s of [-1, 1]) {
     pen.part([strip(s * 6.5, -24 + Y * 0.2, s * 6.8, -5, 6.6)], LEGS, { rim: 0.3, strokes: 1 });
@@ -206,7 +209,7 @@ function drawAudrey(pen, o) {
   const swing = o.swing || 0;
   const hands = { cuff: PAL.paper, thumb: true };
   // the left arm (screen left) first, joined to the shoulder by a round sleeve cap
-  const lh = arm(pen, sh[0][0], sh[0][1], -1, armL[0] + swing, armL[1] + swing, 12, 11, 6, TOP, skin, 4.4, hands);
+  const lh = arm(pen, sh[0][0], sh[0][1], -1, armL[0] + swing, armL[1] + swing, 12, 11, 6, TOP, skin, 5.1, hands);
   pen.dot(sh[0][0], sh[0][1] + 1, 5.0, TOP, { rim: 0.3 });
   // the top, then the pinafore over it: bib, two straps, a skirt to the knee
   pen.part([roundedPoly([[-13, -65 + Y], [13, -65 + Y], [15, -30 + Y * 0.3], [-15, -30 + Y * 0.3]], 2.4)], TOP, { rim: 0.4, strokes: 3 });
@@ -219,7 +222,7 @@ function drawAudrey(pen, o) {
   pen.dot(2.5, -50 + Y * 0.5, 1.4, PAL.paper);
   // collar
   pen.part([roundedPoly([[-7.5, -65 + Y], [7.5, -65 + Y], [0, -57 + Y]], 1.2)], PAL.paper, { rim: 0.2, shadow: false, strokes: 0, cut: false });
-  const rh = arm(pen, sh[1][0], sh[1][1], 1, armR[0] - swing, armR[1] - swing, 12, 11, 6, TOP, skin, 4.4, hands);
+  const rh = arm(pen, sh[1][0], sh[1][1], 1, armR[0] - swing, armR[1] - swing, 12, 11, 6, TOP, skin, 5.1, hands);
   pen.dot(sh[1][0], sh[1][1] + 1, 5.0, TOP, { rim: 0.3 });
   if (pose.scissors !== 'none') {
     const hand = pose.scissors === 'down' ? [lh[0], lh[1]] : rh;
@@ -227,18 +230,23 @@ function drawAudrey(pen, o) {
   }
   // head: a round face with a short neck, the hair a cap with one smooth swept fringe
   const hy = -78 + Y;
+  // a short neck, then the face; two small ears at the sides, a soft blush
+  pen.part([roundedPoly([[-5.2, hy + 10], [5.2, hy + 10], [5.6, -62 + Y], [-5.6, -62 + Y]], 1.4)], mix(skin, PAL.tangerine, 0.12), { rim: 0.2, shadow: false, strokes: 0, cut: false });
+  for (const sd of [-1, 1]) pen.part([ellipsePoly(sd * 15.1, hy + 2.4, 2.9, 3.6, 12)], skin, { rim: 0.3, shadow: false, strokes: 0, cut: false });
   pen.part([ellipsePoly(0, hy, 15, 15.5, 36)], skin, { rim: 0.5, strokes: 1 });
   const crown = arcPts(0, hy + 1, 16.6, Math.PI, Math.PI * 2, 14).map(([x, y]) => [x, y - 0.4]);
   const fringe = smoothPoly([[16.6, hy + 1], [15.4, hy - 5], [9.5, hy - 9.2], [1.5, hy - 8.4], [-6.5, hy - 5.2], [-12.5, hy - 1.6], [-16.6, hy + 1]], 6, false);
-  pen.part([[...crown, ...fringe]], CAST.audrey.hair, { rim: 0, strokes: 5, cut: false });
+  pen.part([[...crown, ...fringe]], AUDREY_HAIR, { rim: 0, strokes: 5, cut: false });
   // two short side locks that frame the cheeks
-  pen.part([[[-16.2, hy - 1], [-17.4, hy + 9], [-13.2, hy + 11], [-14, hy + 1]], [[16.2, hy - 1], [17.4, hy + 9], [13.2, hy + 11], [14, hy + 1]]], CAST.audrey.hair, { rim: 0, strokes: 2, shadow: false });
+  pen.part([[[-16.2, hy - 1], [-17.4, hy + 9], [-13.2, hy + 11], [-14, hy + 1]], [[16.2, hy - 1], [17.4, hy + 9], [13.2, hy + 11], [14, hy + 1]]], AUDREY_HAIR, { rim: 0, strokes: 2, shadow: false });
   // the bow
   const bx = 10.5;
   const by = -92.5 + Y;
   pen.part([[[bx, by], [bx + 9, by - 5.5], [bx + 9, by + 5.5]], [[bx, by], [bx - 7.5, by - 6], [bx - 7.5, by + 5]]], PAL.magenta, { rim: 0.3, strokes: 1 });
   pen.dot(bx, by, 2.2, darken(PAL.magenta, 0.2), { shadow: false });
-  face(pen, 0, hy + 3, { gap: 11.5, r: 3.5, mood: pose.mood, look: o.look || [0, 0], blink: o.blink, mouthY: 8.2, mouthW: 4.2 });
+  face(pen, 0, hy + 3, { gap: 11.5, r: 3.5, mood: pose.mood, look: o.look || [0, 0], blink: o.blink, mouthY: 8.2, mouthW: pose.mood === 'glad' || pose.mood === 'cheer' ? 5.2 : 4.6 });
+  // a soft blush on every face of hers
+  if (!shy) pen.ink([ellipsePoly(-8.6, hy + 9.2, 2.4, 1.5, 8), ellipsePoly(8.6, hy + 9.2, 2.4, 1.5, 8)], mix(PAL.rose, skin, 0.35));
   if (shy) pen.ink([ellipsePoly(-7.5, hy + 8, 2.4, 1.5, 8), ellipsePoly(7.5, hy + 8, 2.4, 1.5, 8)], mix(PAL.rose, PAL.skin, 0.1));
 }
 
