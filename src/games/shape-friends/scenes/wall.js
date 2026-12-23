@@ -10,6 +10,7 @@ import { holeLoops } from '../art/sheet.js';
 import { CHAPTERS, LINES } from '../story.js';
 import { openCard } from './overlays.js';
 import { makeWell } from './well.js';
+import { sheetThumb } from '../art/sheetthumb.js';
 
 export function wallLayout(W, H, ins, extraBottom = 0, extraLeft = 0, reached = 5) {
   const port = H > W;
@@ -155,6 +156,25 @@ export function enter(app, params) {
   const aud = makeFigure(app, 'audrey', audH, { pose: finaleDone ? 'cheer' : 'idle', x: land ? 78 : phoneW ? 0.2 * w : 0.15 * w, footY: h - Math.max(8, app.ins.b + 4) - (params.ending && !land ? 96 : 0), anim: 'sf-breathe' });
   aud.el.style.zIndex = '12';
   root.append(aud.el);
+  // her newest cut-out from Free play hangs on the wall too, in a small frame beside Audrey: what she makes freely is part of the world
+  const cut = [...data.studio].reverse().find((sh) => sh.shapes?.length);
+  if (cut && !params.ending) {
+    const fw = phoneW ? 128 : land ? 126 : 150;
+    const fh = Math.round(fw * 0.75);
+    const mb = Math.max(12, app.ins.b);
+    const fx = land ? 12 + Math.max(0, app.ins.l) : w - Math.max(12, app.ins.r) - fw - 14;
+    const fy = land ? Math.max(176, app.ins.t + 160) : h - mb - fh - 34;
+    const hang = app.btn({ name: 'cutout', aria: 'Your newest cut-out. Open Free play', shape: 'rect', colour: PAL.paper, w: fw + 20, h: fh + 20, x: fx, y: fy, onPress: () => app.go('studio', { back: ['wall', {}] }) });
+    hang.firstChild.remove();
+    const fr = paintFrame(fw, fh, app.dpr, { outer: 9, inner: 6, seed: 61 });
+    fr.style.cssText = `position:absolute;left:-12px;top:-12px;width:${fw + 24 + 20}px;height:${fh + 24 + 20}px;pointer-events:none`;
+    const th = sheetThumb(cut, fw - 4, fh - 4, app.dpr);
+    th.style.cssText = `position:absolute;left:12px;top:12px;width:${fw - 4}px;height:${fh - 4}px;pointer-events:none`;
+    hang.append(th, fr);
+    hang.style.zIndex = '12';
+    hang.style.filter = 'drop-shadow(2px 5px 5px rgba(15,31,107,0.35))';
+    root.append(hang);
+  }
   let wob = null;
   const niche = Lw.cells.find((c) => c.who === 'niche');
   if (data.waiting.wobble && !finaleDone) {

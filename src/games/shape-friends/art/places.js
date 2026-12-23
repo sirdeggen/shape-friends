@@ -345,7 +345,13 @@ const PLACES = {
     const y0 = S.port ? 0.24 * h : 0.28 * h;
     const solved = wallState.solved();
     const ctx0 = S.ctx;
-    for (let r = 0; r < rows; r += 1) {
+    // behind a puzzle the board fills the screen: there the wall steps back and two big lanterns hang in the free left column
+    const puzzleView = o.mode === 'puzzle';
+    if (puzzleView) {
+      lantern(S, 0.085 * w, 0.46 * h, 0.05 * Math.min(w, h * 1.3), PAL.tangerine);
+      lantern(S, 0.12 * w, 0.64 * h, 0.04 * Math.min(w, h * 1.3), PAL.rose);
+    }
+    for (let r = 0; r < (puzzleView ? 0 : rows); r += 1) {
       for (let c = 0; c < cols; c += 1) {
         const i = r * cols + c;
         const x = 0.05 * w + c * (bw + gap);

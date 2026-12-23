@@ -10,10 +10,8 @@ import { pictureDialog, openCard } from './overlays.js';
 import { miniWall } from '../art/mini.js';
 import { LINES, nameLine, shapeName } from '../story.js';
 import { PAPER_COLOURS, MAX_STUDIO_SHEETS } from '../save.js';
+import { SWATCH, SHEET_W, SHEET_H, sheetThumb } from '../art/sheetthumb.js';
 
-const SWATCH = { ultramarine: PAL.ultra, vermilion: PAL.vermilion, lemon: PAL.lemon, magenta: PAL.magenta, leaf: PAL.leaf, tangerine: PAL.tangerine, sky: PAL.sky, white: PAL.paper, ink: PAL.ink };
-const SHEET_W = 600;
-const SHEET_H = 450;
 const MAX_SHAPES = 60;
 const MAX_SHEETS = MAX_STUDIO_SHEETS;
 
@@ -607,24 +605,7 @@ export function enter(app, params) {
     sheets.slice(first, end).forEach((s, k) => {
       const i = first + k;
       const b = app.btn({ name: `studio-sheet:${i}`, aria: `Sheet ${i + 1}`, shape: 'rect', colour: PAL.paper, w: Math.max(64, thumbW), h: Math.max(64, thumbH), x: x0 + (k % per) * (thumbW + 10), y: y0 + Math.floor(k / per) * (Math.max(64, thumbH) + 10), onPress: () => openSheet(i) });
-      const t = makeCanvas(thumbW * app.dpr, thumbH * app.dpr);
-      const tc = t.getContext('2d');
-      tc.scale(app.dpr, app.dpr);
-      const k2 = thumbW / SHEET_W;
-      tc.fillStyle = PAL.paper;
-      tc.fillRect(0, 0, thumbW, thumbH);
-      for (const s2 of s.shapes) {
-        tc.save();
-        tc.translate(s2.x * k2, s2.y * k2);
-        tc.rotate((s2.rot * Math.PI) / 180);
-        tc.scale((s2.flip ? -1 : 1) * s2.s * k2, s2.s * k2);
-        tc.fillStyle = SWATCH[s2.c] || PAL.ultra;
-        tc.beginPath();
-        s2.poly.forEach(([px, py], j) => (j ? tc.lineTo(px, py) : tc.moveTo(px, py)));
-        tc.closePath();
-        tc.fill();
-        tc.restore();
-      }
+      const t = sheetThumb(s, thumbW, thumbH, app.dpr);
       t.style.cssText = `position:absolute;left:0;top:${(Math.max(64, thumbH) - thumbH) / 2}px;width:${thumbW}px;height:${thumbH}px;pointer-events:none;outline:${s === sheet ? `3px solid ${PAL.lemon}` : 'none'}`;
       b.append(t);
       b.style.zIndex = '12';

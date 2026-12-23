@@ -119,7 +119,7 @@ export function enter(app, params) {
 
   // ---- layout ----
   const size = wheel ? { w: 5, h: 5 } : E.boardSize(puzzle);
-  const Ly = puzzleLayout(W, H, app.ins, size, { door: waiting.size > 0, wheel });
+  const Ly = puzzleLayout(W, H, app.ins, size, { door: waiting.size > 0, wheel, pieces: dealt.pieces.length });
   const cell = Ly.cell;
   const mode = Ly.mode;
   const board = wheel ? null : E.boardChips(puzzle);

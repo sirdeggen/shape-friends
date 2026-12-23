@@ -21,7 +21,15 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
   const fpad = md === 'phone' ? 18 : 30; // paper inside the frame strips
   if (md === 'land') {
     const leftW = 200;
-    const trayW = (W >= 1200 ? 220 : 184) + (opts.wheel ? 70 : 0); // slices are bigger than shapes, so their tray is wider
+    let trayW = (W >= 1200 ? 220 : 184) + (opts.wheel ? 70 : 0); // slices are bigger than shapes, so their tray is wider
+    // a long picture needs less width than height: when many pieces share the tray it takes the spare width, so that they stay big enough to grab
+    if ((opts.pieces || 0) >= 8 && !opts.wheel) {
+      const fh0 = H - m.t - m.b - wellH - 10;
+      const cell0 = Math.max(20, Math.min(Math.floor((fh0 - fpad * 2 - 38) / (size.h + 0.64)), 128));
+      const needW = Math.ceil((size.w + 0.64) * cell0 + fpad * 2);
+      const spare = W - (m.l + leftW + 8) - trayW - m.r - 12 - Math.max(needW, 400);
+      trayW += Math.max(0, Math.min(64, spare));
+    }
     const fx = m.l + leftW + 8;
     const fw = W - fx - trayW - m.r - 12;
     const fh = H - m.t - m.b - wellH - 10;
