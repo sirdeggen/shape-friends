@@ -138,9 +138,9 @@ export function enter(app, params) {
   const finaleDone = data.finale || !!params.ending;
   const land = w > h;
   const phoneW = Math.min(w, h) < 500;
-  const audH = land ? Math.min(0.24 * h, 190) : 0.2 * h;
+  const audH = land ? Math.min(0.24 * h, 190) : phoneW ? 0.2 * h : 0.19 * h;
   // Audrey keeps watch on the floor beside or below the wall, at about a fifth of the screen height
-  const Lw = buildWall(app, root, { finale: finaleDone, extraBottom: (params.ending ? 112 : 0) + (!land && !phoneW ? 110 : 0), extraLeft: land ? 150 : 0, zoom: (n) => zoom(n) });
+  const Lw = buildWall(app, root, { finale: finaleDone, extraBottom: (params.ending ? 112 : 0) + (!land && !phoneW ? 150 : 0), extraLeft: land ? 150 : 0, zoom: (n) => zoom(n) });
   app.chrome(root);
   const m = Math.max(12, app.ins.l);
   const back = params.back || ['title', {}];
