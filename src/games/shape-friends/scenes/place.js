@@ -1,9 +1,9 @@
 // A chapter's place: four paper pictures hang on a line. She picks any, in any order.
 import * as E from '../engine.js';
-import { PAL } from '../art/paper.js';
+import { PAL, mix } from '../art/paper.js';
 import { paintPlace, placeLayout } from '../art/places.js';
 import { makeFigure } from '../art/figure.js';
-import { pictureCanvas } from '../art/thumb.js';
+import { pictureCanvas, silhouetteCanvas } from '../art/thumb.js';
 import { CHAPTERS, LINES } from '../story.js';
 import { makeWell } from './well.js';
 
@@ -20,6 +20,8 @@ export function startChapter(app, n) {
   if (!d.beats.includes(key)) return app.go('story', { key, then });
   return app.go(then[0], then[1]);
 }
+
+const SILHOUETTE = [PAL.ultra, PAL.vermilion, PAL.leaf, PAL.magenta];
 
 export function enter(app, params) {
   const ch = Math.max(1, Math.min(5, params.chapter || 1));
@@ -57,6 +59,7 @@ export function enter(app, params) {
     const holder = document.createElement('div');
     holder.style.cssText = `position:absolute;left:${s.size * 0.08}px;top:${s.size * 0.08}px;width:${s.size * 0.84}px;height:${s.size * 0.84}px;pointer-events:none`;
     if (done.has(pid)) holder.append(pictureCanvas(puzzle, data.solved[pid].p, s.size * 0.84, s.size * 0.84, app.dpr));
+    else holder.append(silhouetteCanvas(puzzle, s.size * 0.84, s.size * 0.84, app.dpr, mix(SILHOUETTE[i], PAL.paper, 0.3)));
     el.append(holder);
     const num = document.createElement('span');
     num.className = 'sf-sheetnum';
@@ -77,7 +80,7 @@ export function enter(app, params) {
   // people
   const audrey = makeFigure(app, 'audrey', P.audrey.h, { pose: 'idle', x: P.audrey.x, footY: P.audrey.footY, anim: 'sf-breathe' });
   const friendId = chapter.friend;
-  const friend = makeFigure(app, friendId, P.friend.h, { pose: 'idle', x: P.friend.x, footY: P.friend.footY, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.5 });
+  const friend = makeFigure(app, friendId, P.friend.h, { pose: friendId === 'quad' ? 'wave' : 'idle', x: P.friend.x, footY: P.friend.footY, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.5 });
   root.append(audrey.el, friend.el);
   // Ro, who builds things and never speaks, keeps the bench in the Cutting Room and the plaza
   const ro = ch === 1 || ch === 3 ? makeFigure(app, 'ro', P.friend.h * 0.78, { pose: 'idle', x: (P.port ? 0.35 : 0.32) * w, footY: P.friend.footY - 0.012 * h, anim: 'sf-breathe', delay: 0.9 }) : null;
@@ -102,8 +105,8 @@ export function enter(app, params) {
   // the text well: a line when she arrives
   const ww = P.port ? w - 48 : Math.min(0.5 * w, 520);
   // a line on arrival, at the top where it covers neither figure, and it steps aside once said
-  const wh = small ? 132 : P.port ? 84 : 120;
-  const wy = P.port ? Math.max(12, app.ins.t) + 96 : Math.max(12, app.ins.t) + 4;
+  const wh = P.port ? P.well.h : 120;
+  const wy = P.port ? P.well.y : Math.max(12, app.ins.t) + 4;
   const well = makeWell(app, root, { x: (w - ww) / 2, y: wy, w: ww, h: wh }, { size: 24, name: 'well', zIndex: 15 });
   well.el.style.opacity = '0';
   well.el.style.pointerEvents = 'none';

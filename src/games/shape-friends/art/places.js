@@ -17,7 +17,8 @@ export function placeLayout(W, H, ins = { t: 0, r: 0, b: 0, l: 0 }) {
     xs.forEach((fx, i) => sheets.push({ x: fx * W - sheet / 2, y: y + 22 + (i % 2) * 8, size: sheet, tilt: tilts[i] }));
     lines.push({ x0: 0.04 * W, y0: y, x1: 0.78 * W, y1: y + 6, sag: 12 });
   } else {
-    const top = small ? 0.17 * H : 0.17 * H;
+    // the line of text steps in above the sheets; its name tag clears the Home button
+    const top = Math.max(0.17 * H, Math.max(12, ins.t) + 110 + (small ? 132 : 84) + 14);
     const rows = [top, top + sheet + 56];
     const xs = [0.29, 0.71];
     const tilts = [[-3, 2], [-2, 3]];
@@ -26,8 +27,9 @@ export function placeLayout(W, H, ins = { t: 0, r: 0, b: 0, l: 0 }) {
       lines.push({ x0: 0.03 * W, y0: y, x1: 0.97 * W, y1: y + 6, sag: 12 });
     });
   }
+  const well = port ? { y: Math.max(12, ins.t) + 110, h: small ? 132 : 84 } : null;
   return {
-    port, sheet, sheets, lines,
+    port, sheet, sheets, lines, well,
     audrey: port ? { x: 0.2 * W, footY: 0.965 * H, h: 0.26 * H } : { x: 0.14 * W, footY: 0.94 * H, h: 0.34 * H },
     friend: port ? { x: 0.72 * W, footY: 0.955 * H, h: 0.21 * H } : { x: 0.66 * W, footY: 0.93 * H, h: 0.3 * H },
     doorstep: port ? { x: 0.48 * W, footY: 0.965 * H, h: 0.11 * H } : { x: 0.46 * W, footY: 0.965 * H, h: 0.12 * H },

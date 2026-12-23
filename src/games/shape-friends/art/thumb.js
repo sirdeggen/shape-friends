@@ -4,7 +4,7 @@ import { pieceSprite, paintPolys, colourOf, makeCanvas, PAL } from './paper.js';
 import { sectorPoly, span } from './sheet.js';
 
 /** draw puzzle `puzzle` with placements `p` into box {x, y, w, h} of ctx (css px) */
-export function drawPicture(ctx, puzzle, p, box, dpr, { shadow = true } = {}) {
+export function drawPicture(ctx, puzzle, p, box, dpr, { shadow = true, flat = null } = {}) {
   if (puzzle.type === 'wheel') {
     const R = Math.min(box.w, box.h) / 2 - 2;
     const cx = box.x + box.w / 2;
@@ -19,7 +19,7 @@ export function drawPicture(ctx, puzzle, p, box, dpr, { shadow = true } = {}) {
     for (const pc of pieces) {
       const [r0, r1] = span(pc, puzzle.rings);
       const poly = sectorPoly(cx, cy, R, r0, r1, pc.start * 30, (pc.start + pc.len) * 30, 4);
-      paintPolys(ctx, [poly], colourOf(pc.k), { seed: pc.start + 3, rim: Math.max(0.8, R * 0.012), shadow: null, strokes: 2, blotch: 0.4, speck: 0 });
+      paintPolys(ctx, [poly], flat || colourOf(pc.k), { seed: pc.start + 3, rim: Math.max(0.8, R * 0.012), shadow: null, strokes: 2, blotch: 0.4, speck: 0 });
     }
     return;
   }
@@ -29,7 +29,7 @@ export function drawPicture(ctx, puzzle, p, box, dpr, { shadow = true } = {}) {
   const oy = box.y + (box.h - size.h * cell) / 2;
   const all = [...(puzzle.given || []), ...p];
   all.forEach(([k, o, dx, dy], i) => {
-    const sp = pieceSprite(k, o, cell, dpr, { seed: i + 3, face: cell > 26 ? 'glad' : null });
+    const sp = pieceSprite(k, o, cell, dpr, flat ? { seed: i + 3, colour: flat } : { seed: i + 3, face: cell > 26 ? 'glad' : null });
     ctx.save();
     if (shadow) {
       ctx.shadowColor = 'rgba(15,31,107,0.3)';
@@ -51,3 +51,13 @@ export function pictureCanvas(puzzle, p, w, h, dpr) {
   return cv;
 }
 export { PAL };
+
+/** a picture not yet made: the cut-paper silhouette of what the pieces will make, in one flat colour and without faces */
+export function silhouetteCanvas(puzzle, w, h, dpr, colour) {
+  const cv = makeCanvas(w * dpr, h * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  drawPicture(ctx, puzzle, puzzle.solution, { x: 0, y: 0, w, h }, dpr, { flat: colour });
+  cv.style.cssText = `width:${w}px;height:${h}px`;
+  return cv;
+}
