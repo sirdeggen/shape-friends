@@ -46,7 +46,9 @@ export function enter(app, params) {
   const feet = phone ? by + bay : port ? by + bay + 0.26 * h : 0.8 * h;
   const tallFeet = 0.83 * h; // a tablet in portrait: the figures stand beside the line, Audrey at more than a quarter of the height
   const aud = makeFigure(app, 'audrey', phone ? 0.14 * h : (port ? 0.27 : 0.36) * h, { pose: 'glad', x: phone ? w - 68 : port ? 0.2 * w : 0.7 * w, footY: phone ? feet : port ? tallFeet : 0.8 * h, anim: 'sf-breathe' });
-  const fr = makeFigure(app, friendId, phone ? 0.11 * h : (port ? 0.18 : 0.3) * h, { pose: 'glad', x: phone ? w - 30 : port ? 0.86 * w : 0.88 * w, footY: phone ? feet : port ? tallFeet : 0.8 * h, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.4 });
+  const friendSpot = { height: phone ? 0.11 * h : (port ? 0.18 : 0.3) * h, x: phone ? w - 30 : port ? 0.86 * w : 0.88 * w, footY: phone ? feet : port ? tallFeet : 0.8 * h };
+  const makeFriend = (id, pose) => makeFigure(app, id, friendSpot.height, { pose, x: friendSpot.x, footY: friendSpot.footY, anim: id === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.4 });
+  let fr = makeFriend(friendId, 'glad');
   root.append(aud.el, fr.el);
 
   // the line
@@ -91,7 +93,12 @@ export function enter(app, params) {
   let pauseUi = [];
   if (app.session.chapters >= 3 && !app.session.pauseShown) {
     app.session.pauseShown = true;
-    fr.set(friendId === 'quad' ? 'yawn' : 'glad');
+    // the yawning line is Quad's, so Quad is the one on screen
+    if (friendId !== 'quad') {
+      fr.destroy();
+      fr = makeFriend('quad', 'yawn');
+      root.append(fr.el);
+    } else fr.set('yawn');
     well.show(LINES.PAUSE);
     app.lines.say([LINES.PAUSE], () => {});
     placed.forEach((b) => { b.hidden = true; });
@@ -99,7 +106,11 @@ export function enter(app, params) {
     const more = app.btn({ name: 'more', label: 'A little more', icon: 'arrow', font: 'display', size: 20, shape: 'rect', colour: PAL.leaf, w: cw, h: chh, x: w / 2 + gap / 2, y: h - mb - chh, onPress: () => {
       pauseUi.forEach((b) => b.remove());
       placed.forEach((b) => { b.hidden = false; });
-      fr.set('glad');
+      if (friendId !== 'quad') {
+        fr.destroy();
+        fr = makeFriend(friendId, 'glad');
+        root.append(fr.el);
+      } else fr.set('glad');
       well.show(lines[0]);
     } });
     [supper, more].forEach((b) => { b.style.zIndex = '26'; root.append(b); });
