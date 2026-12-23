@@ -16,7 +16,6 @@ import { SIDE_NOTE, wheelNote } from '../sound.js';
 
 const MIN_DRAG = 8;
 const seedOf = (uid, id) => (E.hash(uid + id) % 900) + 1;
-const FRACTION = { '1/2': '½', '1/3': '⅓', '1/4': '¼', '1/6': '⅙' };
 
 /** the fewest button presses from one look to another: { flip, turns, cost } (flip first, then turns) */
 export function planTurns(kind, from, to) {
@@ -340,7 +339,7 @@ export function enter(app, params) {
   function wheelSprite(p, len) {
     const [r0, r1] = span(p, puzzle.rings);
     const label = (WHEEL_NAMES[p.k] || ['', ''])[1];
-    return wedgeSprite({ len: len || p.len, r0, r1, R, colour: colourOf(p.k), label: '', dpr, seed: seedOf(p.uid, id), word: FRACTION[label] || label });
+    return wedgeSprite({ len: len || p.len, r0, r1, R, colour: colourOf(p.k), label: '', dpr, seed: seedOf(p.uid, id), word: label });
   }
 
   function makeView(p, { fixed = false, fixedLen = 0, register = true } = {}) {
