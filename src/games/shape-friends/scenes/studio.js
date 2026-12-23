@@ -2,11 +2,10 @@
 // move it, turn it, size it, colour it, layer it. Sheets are saved by themselves.
 import * as L from '../lattice.js';
 import { SHAPES } from '../shapes.js';
-import { PAL, makeCanvas, paintPolys, cutEdge, KIND_COLOUR, rgb } from '../art/paper.js';
+import { PAL, makeCanvas, paintPolys, cutEdge, KIND_COLOUR } from '../art/paper.js';
 import { paintStudio } from '../art/places.js';
-import { paintFrame, paintPaper } from '../art/ui.js';
+import { paintFrame } from '../art/ui.js';
 import { makeFigure } from '../art/figure.js';
-import { makeWell } from './well.js';
 import { pictureDialog, openCard } from './overlays.js';
 import { miniWall } from '../art/mini.js';
 import { LINES, nameLine, shapeName } from '../story.js';
@@ -366,9 +365,7 @@ export function enter(app, params) {
       well.say([LINES.FULL]);
       return;
     }
-    const { poly, cx, cy } = centred(pts.map(([x, y]) => [(x - sx) / sc, (y - sy) / sc]));
-    void cx;
-    void cy;
+    const { poly } = centred(pts.map(([x, y]) => [(x - sx) / sc, (y - sy) / sc]));
     snapshot();
     const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
     const my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
@@ -407,11 +404,7 @@ export function enter(app, params) {
     B[name] = put(app.btn({ name, w: big, h: big, ...o }));
     return B[name];
   };
-  const colx = m;
   let y = Math.max(12, app.ins.t) + 96;
-  const toolsLeft = !port;
-  const leftX = (i) => (toolsLeft ? colx + 4 : 0) + 0 * i;
-  void leftX;
   const tools = [
     ['cut', 'Cut', 'scissors', 'hex', PAL.magenta, () => { tool = 'cut'; syncTools(); }],
     ['shapes', 'Shapes', 'shapes', 'rect', PAL.deep, () => openDrawer()],
@@ -647,12 +640,6 @@ export function enter(app, params) {
   const dot = makeFigure(app, 'dot', Math.min(0.22 * h, 160), { pose: 'idle', x: w - mr - 70, footY: h - 4, anim: 'sf-bounce' });
   dot.el.style.zIndex = '6';
   root.append(dot.el);
-  const well = makeWell(app, root, { x: port ? m : sx, y: port ? h - mb - 2 * (thumbH + 12) - 126 : 12, w: port ? w - 2 * m : 0, h: 0 }, {});
-  well.destroy();
-  const wellRect = port ? null : null;
-  void wellRect;
-  const fake = { show() {}, say(lines) { return app.lines.say(lines, () => {}); } };
-  const wellRef = fake;
   function sayFirst() {
     if (!data.tips.includes('studio')) {
       app.save((d) => { d.tips.push('studio'); });
@@ -673,12 +660,14 @@ export function enter(app, params) {
   // the back button sits beside Home
   const backBtn = app.btn({ name: 'back', label: 'Back', icon: 'arrowleft', shape: 'para', colour: PAL.sky, w: 84, h: 72, x: m + 96, y: Math.max(12, app.ins.t), onPress: () => { app.store.flush(); app.go(back[0], back[1]); } });
   put(backBtn);
-  const origSay = wellRef.say;
-  void origSay;
-  const hint = (text) => dotSay(text);
-  void hint;
-  // the well used for tags in the drawer path is replaced by Dot's bubble
-  Object.assign(well, { say: (lines) => { dotSay(lines[0].text); return app.lines.say(lines, () => {}); }, show: (l) => l && dotSay(l.text) });
+  // what Dot says is shown in her bubble and spoken
+  const well = {
+    say: (lines) => {
+      dotSay(lines[0].text);
+      return app.lines.say(lines, () => {});
+    },
+    show: (line) => line && dotSay(line.text),
+  };
   paintSheet();
   syncTools();
   drawStrip();
@@ -692,5 +681,3 @@ export function enter(app, params) {
     },
   };
 }
-void paintPaper;
-void rgb;

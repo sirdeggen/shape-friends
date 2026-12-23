@@ -259,7 +259,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
       store.flush();
       app.sounds.destroy();
       app.lines.destroy();
-      if (window.__sparkleTest && window.__sparkleTest.app === app) delete window.__sparkleTest;
+      if (window.__sparkleTest && window.__sparkleTest === app.hook) delete window.__sparkleTest;
       el.remove();
     },
   };

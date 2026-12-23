@@ -1,9 +1,8 @@
 // A chapter's place: four paper pictures hang on a line. She picks any, in any order.
 import * as E from '../engine.js';
-import { PAL, makeCanvas, cutEdge, paintPolys, rectPoly } from '../art/paper.js';
+import { PAL } from '../art/paper.js';
 import { paintPlace, placeLayout } from '../art/places.js';
 import { makeFigure } from '../art/figure.js';
-import { paintPaper } from '../art/ui.js';
 import { pictureCanvas } from '../art/thumb.js';
 import { CHAPTERS, LINES } from '../story.js';
 import { makeWell } from './well.js';
@@ -54,7 +53,6 @@ export function enter(app, params) {
     el.classList.add('sf-sheet');
     el.style.transform = `rotate(${s.tilt}deg)`;
     el.style.zIndex = '5';
-    const cv = el.querySelector('.pb-bg');
     // the picture she made, or plain white paper
     const holder = document.createElement('div');
     holder.style.cssText = `position:absolute;left:${s.size * 0.08}px;top:${s.size * 0.08}px;width:${s.size * 0.84}px;height:${s.size * 0.84}px;pointer-events:none`;
@@ -73,7 +71,6 @@ export function enter(app, params) {
       el.append(peg);
     }
     if (pid === firstOpen) el.classList.add('sf-next');
-    void cv;
     root.append(el);
   });
 
@@ -120,7 +117,7 @@ export function enter(app, params) {
   const mr = Math.max(12, app.ins.r);
   const mb = Math.max(12, app.ins.b);
   const wallBtn = app.btn({ name: 'wall', label: 'Wall', icon: 'wall', shape: 'rect', colour: PAL.deepMag, w: 96, h: 92, x: w - mr - 96, y: h - mb - 92, onPress: () => app.go('wall', { back: ['place', { chapter: ch }] }) });
-  const freeBtn = app.btn({ name: 'free', label: 'Free play', icon: 'scissors', shape: 'hex', colour: PAL.magenta, w: 112, h: 92, x: w - mr - 96 - 12 - 112, y: h - mb - 92, onPress: () => app.go('studio', { back: ['place', { chapter: ch }] }) });
+  const freeBtn = app.btn({ name: 'free', label: 'Free play', icon: 'scissors', shape: 'hex', colour: PAL.magenta, w: 124, h: 98, x: w - mr - 96 - 8 - 124, y: h - mb - 98, onPress: () => app.go('studio', { back: ['place', { chapter: ch }] }) });
   [wallBtn, freeBtn].forEach((b) => { b.style.zIndex = '20'; root.append(b); });
   if (P.port) {
     // in portrait the people stand lower; keep the buttons clear of them
@@ -147,8 +144,3 @@ export function enter(app, params) {
     },
   };
 }
-void makeCanvas;
-void cutEdge;
-void paintPolys;
-void rectPoly;
-void paintPaper;

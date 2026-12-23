@@ -47,7 +47,6 @@ export function enter(app, params) {
   const aud = makeFigure(app, 'audrey', phone ? 0.14 * h : (port ? 0.22 : 0.36) * h, { pose: 'glad', x: phone ? w - 68 : port ? 0.28 * w : 0.7 * w, footY: port ? feet : 0.8 * h, anim: 'sf-breathe' });
   const fr = makeFigure(app, friendId, phone ? 0.11 * h : (port ? 0.2 : 0.3) * h, { pose: 'glad', x: phone ? w - 30 : port ? 0.72 * w : 0.88 * w, footY: port ? feet : 0.8 * h, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.4 });
   root.append(aud.el, fr.el);
-  if (!port && data.waiting.wobble) void 0;
 
   // the line
   const ww = port ? w - 48 : Math.min(w - bx - bay - 60, 480);
@@ -92,8 +91,6 @@ export function enter(app, params) {
   if (app.session.chapters >= 3 && !app.session.pauseShown) {
     app.session.pauseShown = true;
     fr.set(friendId === 'quad' ? 'yawn' : 'glad');
-    const quad = friendId === 'quad' ? fr : null;
-    void quad;
     well.show(LINES.PAUSE);
     app.lines.say([LINES.PAUSE], () => {});
     placed.forEach((b) => { b.hidden = true; });

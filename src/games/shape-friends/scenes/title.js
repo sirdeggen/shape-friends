@@ -26,7 +26,7 @@ export function continueTarget(d) {
 }
 
 export function enter(app) {
-  const { w, h, u } = app;
+  const { w, h } = app;
   const d = app.store.data;
   const L = titleLayout(w, h);
   const root = document.createElement('div');
@@ -90,7 +90,7 @@ export function enter(app) {
   const m = Math.max(12, app.ins.l);
   const mr = Math.max(12, app.ins.r);
   const mb = Math.max(14, app.ins.b);
-  const chrome = app.chrome(root);
+  app.chrome(root);
   const hasSave = app.hasSave();
   const rowH = 84;
   const smallH = 92;
@@ -117,7 +117,7 @@ export function enter(app) {
       go(name, params);
     } }));
     put(app.btn({ name: 'new', label: 'New game', icon: 'new', layout: 'row', shape: 'rect', colour: PAL.ultra, w: 200, h: newH, x: narrow ? (w - 200) / 2 : x0 + 284, y: narrow ? rowN : rowA, size: 20, iconPad: 4, onPress: () => {
-      const dlg = pictureDialog(app, root, {
+      pictureDialog(app, root, {
         line: LINES.NEW_Q,
         options: [
           { name: 'yes', word: 'Start new', picture: miniWall(200, 150, app.dpr, { folded: true }), onPress: () => {
@@ -129,14 +129,12 @@ export function enter(app) {
           { name: 'keep', word: 'Keep mine', picture: miniWall(200, 150, app.dpr, { filled: 6 }), onPress: () => {} },
         ],
       });
-      void dlg;
     } }));
   }
   const gx = m;
   put(app.btn({ name: 'grownups', label: 'Grown-ups', icon: 'grownups', shape: 'sun', colour: PAL.lemon, w: 136, h: smallH + 12, x: gx, y: rowB - 10, size: 17, onPress: () => grownups(app, root, () => {}) }));
   const fx = w - mr - 112;
-  const free = put(app.btn({ name: 'free', label: 'Free play', icon: 'scissors', shape: 'hex', colour: PAL.magenta, w: 124, h: smallH + 6, x: fx - 12, y: rowB - 6, onPress: () => go('studio', {}) }));
-  void free;
+  put(app.btn({ name: 'free', label: 'Free play', icon: 'scissors', shape: 'hex', colour: PAL.magenta, w: 124, h: smallH + 6, x: fx - 12, y: rowB - 6, onPress: () => go('studio', {}) }));
   if (hasSave) put(app.btn({ name: 'wall', label: 'Wall', icon: 'wall', shape: 'rect', colour: PAL.deepMag, w: 104, h: smallH, x: fx - 116, y: rowB, onPress: () => go('wall', {}) }));
 
   // a long press on the picture opens the grown-ups note
@@ -156,8 +154,6 @@ export function enter(app) {
   root.addEventListener('pointermove', cancel);
 
   app.setAmbient('title');
-  void chrome;
-  void u;
   return {
     exit() {
       alive.v = false;

@@ -1,6 +1,6 @@
 // The folk of Shape Town, cut from paper. Every part is its own sheet (own shadow, own rim), so the overlaps
 // show real layers. Units: a figure is about 100 tall, feet at y = 0, x = 0 in the middle, y grows downward.
-import { PAL, paintPolys, makeCanvas, ellipsePoly, capsulePoly, roundedPoly, smoothPoly, mulberry, cutEdge, bounds, rotated, moved, mix, lighten, darken, piecePolys, incentre } from './paper.js';
+import { PAL, paintPolys, makeCanvas, ellipsePoly, capsulePoly, roundedPoly, smoothPoly, cutEdge, rotated, moved, mix, darken, piecePolys, incentre } from './paper.js';
 import { CAST, SKIN } from '../../../cast.js';
 
 const SPAN = { x0: -66, x1: 66, y0: -128, y1: 8 };
@@ -185,7 +185,6 @@ function drawAudrey(pen, o) {
   }
   // arms behind the dress when they hang
   const sh = [[-12.5, -61 + Y], [12.5, -61 + Y]];
-  const handR = [0, 0];
   const armL = pose.l;
   const armR = pose.r;
   const swing = o.swing || 0;
@@ -201,7 +200,6 @@ function drawAudrey(pen, o) {
   // collar
   pen.part([roundedPoly([[-8, -63 + Y], [8, -63 + Y], [0, -54 + Y]], 1.2)], PAL.paper, { rim: 0.2, shadow: false, strokes: 0, cut: false });
   const rh = arm(pen, sh[1][0], sh[1][1], 1, armR[0] - swing, armR[1] - swing, 12, 11, 5.8, skin, skin, 4.4);
-  void handR;
   if (pose.scissors !== 'none') {
     const hand = pose.scissors === 'down' ? [lh[0], lh[1]] : rh;
     drawScissors(pen, hand[0], hand[1], pose.scissors === 'down' ? 'down' : pose.scissors, o.snip ? 0.5 : 0.28);
@@ -443,6 +441,3 @@ export function folk(id, height, dpr, o = {}) {
   (DRAW[id] || drawGuest)(pen, o);
   return { canvas: cv, w, h, footX: -SPAN.x0 * s, footY: -SPAN.y0 * s };
 }
-export { lighten };
-void bounds;
-void mulberry;

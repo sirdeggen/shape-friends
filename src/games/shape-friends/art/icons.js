@@ -216,11 +216,6 @@ export function drawIcon(ctx, name, cx, cy, size, colour) {
   ctx.restore();
 }
 // the friends' faces, in their own colours, for the Help button and the doorstep
-const face = (ctx, body, eyes = [[-0.32, -0.1], [0.32, -0.1]]) => {
-  ctx.fillStyle = body;
-  ctx.beginPath();
-  return eyes;
-};
 ICONS.wobbleface = (ctx) => {
   ctx.fillStyle = '#E8391D';
   poly(ctx, [[-0.95, 0.75], [-0.35, -0.75], [0.95, -0.6], [0.9, 0.8]]);
@@ -280,6 +275,5 @@ ICONS.dotface = (ctx) => {
   ctx.arc(0, 0.2, 0.3, Math.PI * 0.15, Math.PI * 0.85);
   ctx.stroke();
 };
-void face;
 
 export const ICON_NAMES = Object.keys(ICONS);

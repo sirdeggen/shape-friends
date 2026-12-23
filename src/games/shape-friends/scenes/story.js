@@ -26,8 +26,7 @@ export function enter(app, params) {
   const bgHolder = document.createElement('div');
   bgHolder.style.cssText = 'position:absolute;inset:0';
   root.append(bgHolder);
-  const chrome = app.chrome(root);
-  void chrome;
+  app.chrome(root);
   const next = app.btn({ name: 'beat-next', label: 'Next', font: 'display', size: 26, icon: 'arrow', layout: 'row', shape: 'tab', colour: PAL.vermilion, w: 200, h: 84, x: w - Math.max(14, app.ins.r) - 200, y: h - Math.max(14, app.ins.b) - 84, repeat: true, onPress: () => advance() });
   next.style.zIndex = '25';
   root.append(next);

@@ -595,22 +595,25 @@ export function enter(app, params) {
   // ---- selection and the name of a shape ----
   const told = new Set();
   let lastInstruction = null;
-  function restoreLine() {
-    if (alive.v && lastInstruction) later(() => { if (app.info.phase !== 'won') well.show(lastInstruction); }, 600);
+  function restoreLine(ms = 600) {
+    if (alive.v && lastInstruction) later(() => { if (app.info.phase !== 'won') well.show(lastInstruction); }, ms);
   }
   function announceShape(p) {
     const text = nameLine(p.k);
     if (!text) return;
     const line = { who: 'narrator', text, tag: shapeName(p.k) };
     well.show(line);
-    if (told.has(p.k)) return;
+    if (told.has(p.k)) {
+      restoreLine(3800);
+      return;
+    }
     told.add(p.k);
     const lines = [line];
     if (!wheel && SHAPES[p.k].right > 0 && !data.tips.includes('right')) {
       app.save((d) => { d.tips.push('right'); });
       lines.push({ who: 'narrator', text: RIGHT_ANGLE_LINE, tag: 'Right angle' });
     }
-    app.lines.say(lines, (l) => well.show(l)).then(restoreLine);
+    app.lines.say(lines, (l) => well.show(l)).then(() => restoreLine());
   }
   function select(uid) {
     sel = uid;
@@ -767,7 +770,7 @@ export function enter(app, params) {
       audreyDo('glad', 900);
       if (p.k === 'wob' && id === '1.4' && !told.has('wobfit')) {
         told.add('wobfit');
-        app.lines.say([LINES.W_FIT], (l) => well.show(l)).then(restoreLine);
+        app.lines.say([LINES.W_FIT], (l) => well.show(l)).then(() => restoreLine());
       }
     } else if (result === 'proud') app.sounds.rustle();
     else app.sounds.pat();
@@ -891,7 +894,7 @@ export function enter(app, params) {
   function hintLine(text) {
     const friend = waitingFriend() ? (wheel ? 'dot' : 'quad') : 'wobble';
     const l = { who: friend, text, tag: waitingFriend() ? (wheel ? 'Dot' : 'Quad') : 'Wobble' };
-    app.lines.say([l], (x) => well.show(x)).then(restoreLine);
+    app.lines.say([l], (x) => well.show(x)).then(() => restoreLine());
   }
   function wiggle(el) {
     el.classList.remove('sf-wiggle');
@@ -903,7 +906,7 @@ export function enter(app, params) {
     if (app.info.phase === 'won') return;
     if (mirror && !state.folded) {
       pulse('fold');
-      app.lines.say([LINES.FOLD_TIP], (l) => well.show(l)).then(restoreLine);
+      app.lines.say([LINES.FOLD_TIP], (l) => well.show(l)).then(() => restoreLine());
       return;
     }
     const step = E.nextStep(puzzle, state);
@@ -1065,7 +1068,7 @@ export function enter(app, params) {
     });
     app.sounds.mend(wob ? 523.25 : 440);
     doorFig?.hop();
-    well.say(wob ? [isFinale ? LINES.F_MEND : LINES.MEND_WOBBLE, LINES.MEND_WOBBLE_R] : [LINES.MEND_SLICE, LINES.MEND_SLICE_R]).then(restoreLine);
+    well.say(wob ? [isFinale ? LINES.F_MEND : LINES.MEND_WOBBLE, LINES.MEND_WOBBLE_R] : [LINES.MEND_SLICE, LINES.MEND_SLICE_R]).then(() => restoreLine());
     for (const v of viewList()) if (kinds.has(v.p.k)) resettle(v, 260);
     buildDoorstep();
     chrome.help.remove();

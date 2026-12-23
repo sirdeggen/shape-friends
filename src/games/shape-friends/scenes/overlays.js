@@ -60,9 +60,10 @@ export function grownups(app, parent, onClose) {
     <p><b>Away from the screen.</b> ${g.away}</p>
     <p><b>Credits.</b> ${g.credits} ${VOICE_CREDIT}</p>`;
   c.body.style.padding = '30px 34px';
-  c.body.style.fontSize = app.h < 700 ? '22px' : '24px';
+  // touch scrolling is switched off app-wide, so on a phone the note is set a little smaller to fit whole
+  c.body.style.fontSize = Math.min(app.w, app.h) < 500 ? '20px' : app.h < 700 ? '22px' : '24px';
   const h2 = c.body.querySelector('h2');
-  h2.style.fontSize = '30px';
+  h2.style.fontSize = Math.min(app.w, app.h) < 500 ? '24px' : '30px';
   h2.style.marginRight = '90px';
   return c;
 }

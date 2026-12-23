@@ -49,6 +49,8 @@ export function installHook(app) {
       return p ? JSON.parse(JSON.stringify(p.solution)) : null;
     },
   };
-  Object.defineProperty(hook, 'app', { value: app, enumerable: false });
+  // the app itself is only reachable in development, for the studio's own checks; the hook is meant to be read-only
+  if (import.meta.env?.DEV) Object.defineProperty(hook, 'app', { value: app, enumerable: false });
+  app.hook = hook;
   window.__sparkleTest = hook;
 }

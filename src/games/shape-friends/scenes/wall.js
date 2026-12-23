@@ -11,8 +11,6 @@ import { CHAPTERS, LINES } from '../story.js';
 import { openCard } from './overlays.js';
 import { makeWell } from './well.js';
 
-const NICHE_ROWS = ['6F', 'F9', '9.'];
-
 export function wallLayout(W, H, ins, extraBottom = 0) {
   const port = H > W;
   const pad = Math.max(16, ins.l, ins.r);
@@ -133,8 +131,7 @@ export function enter(app, params) {
   app.info.phase = 'play';
   const finaleDone = data.finale || !!params.ending;
   const Lw = buildWall(app, root, { finale: finaleDone, extraBottom: params.ending ? 112 : 0, zoom: (n) => zoom(n) });
-  const chrome = app.chrome(root);
-  void chrome;
+  app.chrome(root);
   const m = Math.max(12, app.ins.l);
   const back = params.back || ['title', {}];
   const backBtn = app.btn({ name: 'back', label: 'Back', icon: 'arrowleft', shape: 'para', colour: PAL.sky, w: 84, h: 72, x: m + 96, y: Math.max(12, app.ins.t), onPress: () => app.go(back[0], back[1]) });

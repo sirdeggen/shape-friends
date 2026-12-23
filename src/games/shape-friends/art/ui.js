@@ -126,7 +126,7 @@ export function makeButton(app, o) {
 const sizeOf = (o) => o.iconSize || Math.round(Math.min(o.w, o.h) * 0.4);
 
 /** a text well: a sheet of paper, cut edge, slightly tilted */
-export function paintPaper(w, h, dpr, { seed = 5, colour = PAL.paper, tilt = 0, shadow = true, rim = 1.4, tab = false } = {}) {
+export function paintPaper(w, h, dpr, { seed = 5, colour = PAL.paper, shadow = true, rim = 1.4 } = {}) {
   const pad = 14;
   const cv = makeCanvas((w + pad * 2) * dpr, (h + pad * 2) * dpr);
   const ctx = cv.getContext('2d');
@@ -135,8 +135,6 @@ export function paintPaper(w, h, dpr, { seed = 5, colour = PAL.paper, tilt = 0, 
   const base = roundedPoly([[1, 1], [w - 1, 1], [w - 1, h - 1], [1, h - 1]], 3);
   const polys = cutEdge([base], { seed, unit: 40, step: 0.8, side: 0.02, corner: 0.012, over: 0 });
   paintPolys(ctx, polys, colour, { seed, rim, shadow: shadow ? { dx: 3, dy: 6, blur: 8, colour: 'rgba(15,31,107,0.3)' } : null, strokes: 3, blotch: 0.4, speck: 0 });
-  void tilt;
-  void tab;
   return cv;
 }
 

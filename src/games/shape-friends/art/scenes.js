@@ -79,7 +79,7 @@ function ribbon(points, widths) {
   return [...left, ...right.reverse()];
 }
 
-function bunting(S, string, L, fontReady = true) {
+function bunting(S, string) {
   const { x0, y0, x1, y1, sag, text, pw } = string;
   const n = text.length;
   const ctx = S.ctx;
@@ -115,7 +115,6 @@ function bunting(S, string, L, fontReady = true) {
     S.letter(text[i], 0, 0, pw * 0.72, ink);
     ctx.restore();
   }
-  void L;
 }
 
 export function paintTitle(w, h, dpr) {
@@ -162,7 +161,7 @@ export function paintTitle(w, h, dpr) {
     S.sheet([rectPoly(second - 4.5 * u, L.strings[0].y1 - 18 * u, 9 * u, L.hillTop + 0.08 * h - (L.strings[0].y1 - 18 * u))], PAL.paper, { sdx: 4, sdy: 6, sblur: 6, rim: 0.8 });
     S.disc(second, L.strings[0].y1 - 18 * u, 9 * u, PAL.lemon, { sdx: 3, sdy: 5, sblur: 5, rim: 1.2 });
   }
-  L.strings.forEach((str) => bunting(S, str, L));
+  L.strings.forEach((str) => bunting(S, str));
   // the lamp: warm light from the top left
   S.light(0.18 * w, 0.12 * h, 0.7 * w, 0.2);
   ctx.save();
