@@ -22,7 +22,13 @@ export function continueTarget(d) {
   if (w.scene === 'rest') return ['rest', { chapter: w.chapter || d.chapter }];
   if (d.welcomeBack || !d.beats.includes('P')) return ['story', { key: 'P', then: ['place', { chapter: 1 }], welcome: d.welcomeBack }];
   if (d.finale) return ['wall', {}];
-  return ['place', { chapter: w.scene === 'place' ? w.chapter || d.chapter : d.chapter }];
+  const n = w.scene === 'place' ? w.chapter || d.chapter : d.chapter;
+  // a place she has not been welcomed to yet (she reloaded during the arrival beats or the choice) starts with them
+  const choose = n >= 2 && d.choices.c2 === 0;
+  const afterBeats = choose ? ['choice', { key: 'c2' }] : ['place', { chapter: n }];
+  if (n >= 2 && !d.beats.includes(`c${n}`)) return ['story', { key: `c${n}`, then: afterBeats }];
+  if (choose) return ['choice', { key: 'c2', then: ['place', { chapter: n }] }];
+  return ['place', { chapter: n }];
 }
 
 export function enter(app) {
