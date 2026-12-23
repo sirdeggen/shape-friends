@@ -35,7 +35,7 @@ export function openCard(app, parent, { w, h, onClose, closeable = true, name = 
     onClose?.();
   };
   if (closeable) {
-    const x = app.btn({ name: 'close', label: 'Close', icon: 'close', shape: 'circle', colour: PAL.vermilion, w: 84, h: 84, x: (app.w + cw) / 2 - 84 - 8, y: (app.h - ch) / 2 + 8, onPress: close });
+    const x = app.btn({ name: 'close', label: 'Close', icon: 'close', shape: 'circle', colour: PAL.vermilion, w: 84, h: 84, x: (app.w + cw) / 2 - 84 - 8, y: (app.h - ch) / 2 + 8, onPress: () => wrapped() });
     x.style.zIndex = '32';
     parent.append(x);
     const old = close;

@@ -114,6 +114,12 @@ export function makeButton(app, o) {
     } else {
       span.style.left = '0';
       span.style.right = '0';
+      if (o.wrap) {
+        // a long name goes onto two lines, centred, rather than being shortened
+        span.style.whiteSpace = 'normal';
+        span.style.padding = '0 3px';
+        span.style.lineHeight = '1.05';
+      }
       const round = o.shape === 'sun' || o.shape === 'hex' || o.shape === 'circle';
       span.style.bottom = o.shape === 'house' ? '5px' : `${o.labelBottom ?? (round ? Math.max(9, h * 0.2) : Math.max(5, h * 0.07))}px`;
       span.style.justifyContent = 'center';

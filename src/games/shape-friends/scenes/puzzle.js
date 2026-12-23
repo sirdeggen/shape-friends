@@ -1429,8 +1429,20 @@ export function enter(app, params) {
   }
   later(opening, 350);
   let wiggles = 0;
+  let shown = !(id === '1.1' && !data.solved['1.1'] && !viewOnly && !E.placedCount(state));
   const idleTimer = setInterval(() => {
     if (!alive.v || document.hidden || app.info.phase === 'won') return;
+    // the very first picture: if nothing has moved for six seconds, a paper hand shows once how a piece goes in (no sound, no words)
+    if (!shown && idleSince() > 6000 && !held.size) {
+      shown = true;
+      const step = E.nextStep(puzzle, state);
+      const v = step && step.uid ? views.get(step.uid) : null;
+      if (v && step.type === 'place') {
+        lastInput = performance.now();
+        handPlace(v, step, null);
+      }
+      return;
+    }
     if (idleSince() > 25000 && wiggles < 2) {
       wiggles += 1;
       lastInput = performance.now();

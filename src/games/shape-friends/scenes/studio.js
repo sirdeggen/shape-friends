@@ -515,14 +515,17 @@ export function enter(app, params) {
   }
 
   // ---- the drawer of shapes ----
-  const SHORT = { sq: 'square', rect2: 'rectangle', rect3: 'long rect', tri: 'small tri', tri2: 'mid tri', tri3: 'big tri', para: 'parallel', para2: 'long para', trap: 'trapezoid', diamond: 'diamond', house: 'pentagon', hex: 'hexagon', ell: 'L shape', wob: 'Wobble', trap2: 'long trap', ess: 'zig-zag', tee: 'T shape', arrow: 'tower', bar: 'long bar', circle: 'circle', half: 'half' };
+  // the drawer says the same words as the puzzles (a wrong name taught here would undo the right one taught there)
   function openDrawer() {
     const items = drawerShapes();
-    const cols = phone ? 4 : 7;
+    const cols = phone ? 3 : port ? 5 : 7;
     const rows = Math.ceil(items.length / cols);
-    const cell = 94;
+    const cell = phone ? 112 : 128; // across
+    const cellY = phone ? 94 : 112; // down
+    const tw = cell - 8;
+    const th = cellY - 8;
     const cw = cols * cell + 50;
-    const chh = rows * cell + 130;
+    const chh = rows * cellY + 130;
     const c = openCard(app, root, { w: cw, h: chh, name: 'drawer', scroll: true });
     c.dim.style.zIndex = '40';
     c.el.style.zIndex = '41';
@@ -535,8 +538,8 @@ export function enter(app, params) {
     const cardTop = (h - Math.min(chh, h - 24)) / 2;
     items.forEach((d, i) => {
       const x = (w - cw) / 2 + 25 + (i % cols) * cell + 2;
-      const yy = cardTop + 100 + Math.floor(i / cols) * cell;
-      const b = app.btn({ name: `drawer:${d.id}`, label: SHORT[d.id] || d.name, shape: 'rect', colour: PAL.paper, w: 88, h: 84, x, y: yy, size: 15, onPress: () => { addFromDrawer(d); close(); } });
+      const yy = cardTop + 100 + Math.floor(i / cols) * cellY;
+      const b = app.btn({ name: `drawer:${d.id}`, label: d.name, shape: 'rect', colour: PAL.paper, w: tw, h: th, x, y: yy, size: 15, wrap: true, labelBottom: 6, onPress: () => { addFromDrawer(d); close(); } });
       const mini = makeCanvas(70 * app.dpr, 44 * app.dpr);
       const mc = mini.getContext('2d');
       mc.scale(app.dpr, app.dpr);
@@ -545,7 +548,7 @@ export function enter(app, params) {
       const sc2 = Math.min(60 / (Math.max(...xs) - Math.min(...xs) || 1), 34 / (Math.max(...ys) - Math.min(...ys) || 1));
       const poly = [d.poly.map(([px, py]) => [35 + px * sc2, 22 + py * sc2])];
       paintPolys(mc, poly, SWATCH[d.c] || PAL.ultra, { seed: i + 3, rim: 1, shadow: null, strokes: 1, blotch: 0.2, speck: 0 });
-      mini.style.cssText = 'position:absolute;left:9px;top:6px;width:70px;height:44px;pointer-events:none';
+      mini.style.cssText = `position:absolute;left:${6 + (tw - 70) / 2}px;top:${phone ? 4 : 8}px;width:70px;height:44px;pointer-events:none`;
       b.append(mini);
       b.style.zIndex = '42';
       root.append(b);
@@ -674,7 +677,10 @@ export function enter(app, params) {
   const bubble = document.createElement('div');
   bubble.className = 'sf-bubble';
   bubble.setAttribute('aria-live', 'polite');
-  bubble.style.cssText = `right:${mr + 10}px;bottom:${port ? mb + 160 : Math.min(0.25 * h, 200) + 14}px;z-index:30;display:none;max-width:${Math.min(320, w - 40)}px`;
+  // in portrait Dot's bubble sits at the top, beside Home and Back: at the bottom it covered the tools
+  bubble.style.cssText = port
+    ? `right:${mr + 10}px;top:${Math.max(12, app.ins.t) + 6}px;z-index:30;display:none;max-width:${Math.max(150, w - (m + 96 + 84 + 16) - mr - 10)}px`
+    : `right:${mr + 10}px;bottom:${Math.min(0.25 * h, 200) + 14}px;z-index:30;display:none;max-width:${Math.min(320, w - 40)}px`;
   root.append(bubble);
   function dotSay(text) {
     bubble.textContent = text;

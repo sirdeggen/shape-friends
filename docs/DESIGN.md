@@ -141,7 +141,7 @@ Rules: every line is at most 12 words; one idea a line. Each line is spoken (`vo
 | 1.4 placed Wobble | Wobble | I fit. I really, really fit! |
 | 1.4 out | (n) | The heart needed Wobble. Five sides, and lopsided. |
 | ch 1 rest | Quad | Look. The first bay of the wall is full. |
-| ch 1 rest | Wobble | I am in the picture! |
+| ch 1 rest | Quad | Wobble is in the picture! |
 
 **Chapter 2: Flag Street**
 
