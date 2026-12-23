@@ -16,7 +16,7 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
   const big = md === 'phone' ? 64 : 84;
   const med = md === 'phone' ? 64 : 72;
   L.sizes = { big, med };
-  const wellH = md === 'phone' ? 84 : 100;
+  const wellH = md === 'phone' ? 150 : md === 'port' ? 104 : 118;
   const fpad = md === 'phone' ? 18 : 30; // paper inside the frame strips
   if (md === 'land') {
     const leftW = 200;

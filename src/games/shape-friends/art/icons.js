@@ -211,4 +211,71 @@ export function drawIcon(ctx, name, cx, cy, size, colour) {
   fn(ctx);
   ctx.restore();
 }
+// the friends' faces, in their own colours, for the Help button and the doorstep
+const face = (ctx, body, eyes = [[-0.32, -0.1], [0.32, -0.1]]) => {
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  return eyes;
+};
+ICONS.wobbleface = (ctx) => {
+  ctx.fillStyle = '#E8391D';
+  poly(ctx, [[-0.95, 0.75], [-0.35, -0.75], [0.95, -0.6], [0.9, 0.8]]);
+  for (const [x, y, r] of [[-0.3, 0.05, 0.27], [0.34, 0.0, 0.21]]) {
+    ctx.fillStyle = '#FBF8F0';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1B1B2A';
+    ctx.beginPath();
+    ctx.arc(x + 0.04, y + 0.03, r * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#1B1B2A';
+  ctx.lineWidth = 0.1;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0.0, 0.62, 0.22, Math.PI * 1.15, Math.PI * 1.85);
+  ctx.stroke();
+};
+ICONS.quadface = (ctx) => {
+  ctx.fillStyle = '#1F3FBF';
+  poly(ctx, [[-0.85, -0.85], [0.85, -0.85], [0.85, 0.85], [-0.85, 0.85]]);
+  for (const x of [-0.36, 0.36]) {
+    ctx.fillStyle = '#FBF8F0';
+    ctx.beginPath();
+    ctx.arc(x, -0.12, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1B1B2A';
+    ctx.beginPath();
+    ctx.arc(x, -0.1, 0.14, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#FFD81F';
+  poly(ctx, [[0, 0.55], [-0.35, 0.35], [-0.35, 0.75]]);
+  poly(ctx, [[0, 0.55], [0.35, 0.35], [0.35, 0.75]]);
+};
+ICONS.dotface = (ctx) => {
+  ctx.fillStyle = '#E0218A';
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.9, 0, Math.PI * 2);
+  ctx.fill();
+  for (const x of [-0.32, 0.32]) {
+    ctx.fillStyle = '#FBF8F0';
+    ctx.beginPath();
+    ctx.arc(x, -0.12, 0.24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1B1B2A';
+    ctx.beginPath();
+    ctx.arc(x, -0.1, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#1B1B2A';
+  ctx.lineWidth = 0.1;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 0.2, 0.3, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.stroke();
+};
+void face;
+
 export const ICON_NAMES = Object.keys(ICONS);

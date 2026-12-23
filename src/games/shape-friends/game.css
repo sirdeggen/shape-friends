@@ -268,3 +268,124 @@
 .sf-card-body p {
   margin: 0 0 12px;
 }
+
+/* the puzzle */
+.sf-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
+.sf-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  touch-action: none;
+  will-change: transform;
+}
+.sf-pinner {
+  width: 100%;
+  height: 100%;
+}
+.sf-pinner canvas {
+  display: block;
+  pointer-events: none;
+}
+.sf-piece.loose { filter: drop-shadow(1.5px 3px 4px rgba(15, 31, 107, 0.34)); }
+.sf-piece.held { filter: drop-shadow(5px 12px 14px rgba(15, 31, 107, 0.3)); }
+.sf-piece.proud { filter: drop-shadow(3px 8px 10px rgba(15, 31, 107, 0.3)); }
+.sf-piece.proud .sf-pinner { animation: sf-rock 2.4s ease-in-out infinite; }
+.sf-piece.flat { filter: drop-shadow(0.5px 1px 1px rgba(15, 31, 107, 0.35)); }
+.sf-piece.sel { filter: drop-shadow(0 0 2px #FFD81F) drop-shadow(0 0 5px #FFD81F) drop-shadow(4px 10px 10px rgba(15, 31, 107, 0.3)); }
+.sf-piece.fixed { pointer-events: none; }
+.sf-dust {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #FBF8F0;
+  pointer-events: none;
+}
+.sf-sweep {
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(251, 248, 240, 0) 30%, rgba(251, 248, 240, 0.85) 50%, rgba(251, 248, 240, 0) 70%);
+}
+.sf-tabtitle {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bowlby One', Andika, sans-serif;
+  color: #1B1B2A;
+  background: #FBF8F0;
+  border-radius: 3px;
+  box-shadow: 1px 3px 5px rgba(15, 31, 107, 0.35), 0 0 0 2px #FFD81F;
+  transform: rotate(-0.8deg);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sf-door {
+  position: absolute;
+}
+.sf-badge {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  background: #1F3FBF;
+  color: #FBF8F0;
+  font-family: 'Bowlby One', Andika, sans-serif;
+  font-size: 15px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.sf-hand { will-change: transform; }
+@keyframes sf-rock {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes sf-bob {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -4px; }
+}
+@keyframes sf-breath {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.sf-welltext {
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+}
+
+/* the place */
+.sf-sheetnum {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-family: 'Bowlby One', Andika, sans-serif;
+  color: #1B1B2A;
+  pointer-events: none;
+  line-height: 1;
+}
+.sf-peg {
+  position: absolute;
+  top: -8px;
+  width: 12px;
+  height: 22px;
+  margin-left: -6px;
+  border-radius: 3px;
+  background: #E8391D;
+  box-shadow: 1px 2px 2px rgba(15, 31, 107, 0.4);
+  pointer-events: none;
+}
+@keyframes sf-sheetbreathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.03; }
+}
+.sf-sheet.sf-next {
+  animation: sf-sheetbreathe 3.2s ease-in-out infinite;
+}
