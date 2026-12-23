@@ -65,7 +65,7 @@ export function enter(app, params) {
   const chh = 120;
   const cards = [
     { name: 'stay', label: 'Stay and look', icon: 'look', colour: PAL.sky, onPress: () => app.go('wall', { back: ['rest', { chapter: ch }] }) },
-    { name: 'nextchapter', label: ch === 5 ? 'The wall' : 'Next chapter', icon: 'arrow', colour: PAL.leaf, onPress: () => (ch === 5 ? app.go('story', { key: 'F', then: ['puzzle', { id: 'F' }] }) : startChapter(app, ch + 1)) },
+    { name: 'nextchapter', label: ch === 5 ? (data.finale ? 'Look at the wall' : 'The wall') : 'Next chapter', icon: ch === 5 && data.finale ? 'look' : 'arrow', colour: PAL.leaf, onPress: () => (ch === 5 ? (data.finale ? app.go('wall', {}) : app.go('story', { key: 'F', then: ['puzzle', { id: 'F' }] })) : startChapter(app, ch + 1)) },
     { name: 'free', label: 'Free play', icon: 'scissors', colour: PAL.magenta, onPress: () => app.go('studio', { back: ['rest', { chapter: ch }] }) },
   ];
   const mb = Math.max(18, app.ins.b + 8);

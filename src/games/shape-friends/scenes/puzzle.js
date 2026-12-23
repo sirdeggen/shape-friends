@@ -150,6 +150,21 @@ export function enter(app, params) {
   const fr = paintFrame(Ly.frame.w, Ly.frame.h, dpr, { seed: 5 + ch });
   fr.style.cssText = `position:absolute;left:${Ly.frame.x - 12}px;top:${Ly.frame.y - 12}px;width:${Ly.frame.w + 24}px;height:${Ly.frame.h + 24}px;z-index:1;pointer-events:none`;
   root.append(fr);
+  if (mode === 'land') {
+    // the tools sit on a strip of paper of their own, so that no button lies over the scenery
+    const need = { turn: needsTurn, flip: needsFlip, fold: mirror };
+    const used = ['home', 'table', 'undo', 'help', ...['turn', 'flip', 'fold'].filter((n) => need[n])].map((n) => Ly.buttons[n]);
+    const bottom = Math.max(...used.map((r) => r.y + r.h)) + 12;
+    const shelf = makeCanvas((200 + 24) * dpr, (bottom - Ly.m.t + 16 + 24) * dpr);
+    const c = shelf.getContext('2d');
+    c.scale(dpr, dpr);
+    c.translate(12, 12);
+    const sw0 = Ly.buttons.help.x + Ly.buttons.help.w - Ly.m.l + 16;
+    const strip = cutEdge([roundedPoly([[0, 0], [sw0, 0], [sw0, bottom - Ly.m.t + 16], [0, bottom - Ly.m.t + 16]], 6)], { seed: 12 + ch, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 });
+    paintPolys(c, strip, mix(['#FFF1A8', '#D4E4FF', '#CFEBD6', '#CCD3F7', '#F2C9DD'][ch - 1], PAL.paper, 0.35), { seed: 21, rim: 1.4, shadow: { dx: 2, dy: 4, blur: 6, colour: 'rgba(15,31,107,0.3)' }, strokes: 3, blotch: 0.5, speck: 0 });
+    shelf.style.cssText = `position:absolute;left:${Ly.m.l - 8 - 12}px;top:${Ly.m.t - 8 - 12}px;width:${224}px;height:${bottom - Ly.m.t + 16 + 24}px;z-index:1;pointer-events:none`;
+    root.append(shelf);
+  }
   const mat = makeCanvas(sh.w * dpr, sh.h * dpr);
   {
     const c = mat.getContext('2d');
@@ -391,15 +406,19 @@ export function enter(app, params) {
         v.lab.textContent = sp.word;
         // the fraction is on a small paper tag at the outer edge of its slice, clear of the face
         v.lab.style.fontSize = `${Math.max(13, Math.min(R * 0.085, p.len === 1 ? R * 0.06 : R * 0.085))}px`;
-        const rt = R * Math.max(0.2, sp.r1 - (p.len === 1 ? 0.09 : 0.11));
-        v.lab.style.left = `${sp.ax + Math.sin((sp.mid * Math.PI) / 180) * rt}px`;
-        v.lab.style.top = `${sp.ay - Math.cos((sp.mid * Math.PI) / 180) * rt}px`;
+        // a wide slice in the inner ring keeps its tag toward one end of its rim, clear of its face
+        const wideInner = p.len >= 5 && sp.r0 === 0 && sp.r1 < 1;
+        const rt = R * Math.max(0.2, sp.r1 - (wideInner ? 0.15 : p.len === 1 ? 0.09 : 0.11));
+        const ta = sp.mid + (wideInner ? 40 : 0);
+        v.lab.style.left = `${sp.ax + Math.sin((ta * Math.PI) / 180) * rt}px`;
+        v.lab.style.top = `${sp.ay - Math.cos((ta * Math.PI) / 180) * rt}px`;
         v.el.append(v.lab);
       }
       // the slice's face: its own canvas, kept upright by apply()
       {
         const chord = 2 * sp.rc * Math.sin(((p.len * 30) / 2) * (Math.PI / 180));
-        const e = Math.max(3, Math.min(R * 0.05, chord * 0.1, R * (sp.r1 - (sp.r0 ?? 0)) * 0.1));
+        const ringed = sp.r1 < 1 || (sp.r0 ?? 0) > 0; // a piece in one ring of the window has less room for its face
+        const e = Math.max(3, Math.min(R * 0.05, chord * 0.1, R * (sp.r1 - (sp.r0 ?? 0)) * (sp.r0 === 0 && sp.r1 < 1 ? 0.06 : ringed ? 0.075 : 0.1)));
         v.fc?.remove();
         v.fc = wedgeFace(e, v.face === 'glad' ? 'glad' : v.face === 'sleepy' ? 'sleepy' : 'open', dpr);
         v.fc.className = 'sf-wface';

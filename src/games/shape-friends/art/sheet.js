@@ -230,7 +230,7 @@ export function wedgeSprite({ len, r0, r1, R, colour, label, dpr, seed = 1, word
   paintPolys(ctx, polys, colour, { seed, rim: Math.max(1.4, R * 0.012), strokes: 6, blotch: 0.8, speck: 2, back: false });
   const mid = (a0 + a1) / 2;
   // the face sits nearer the middle than the name tag, which is at the rim
-  const rc = R * (r0 + (r1 - r0) * (r0 === 0 ? (r1 < 1 ? 0.48 : 0.62) : len > 4 ? 0.55 : 0.46));
+  const rc = R * (r0 + (r1 - r0) * (r0 === 0 ? (r1 < 1 ? 0.36 : 0.62) : len > 4 ? 0.5 : 0.4));
   const [lx, ly] = polar(cx0, cy0, rc, mid);
   if (label) {
     ctx.save();

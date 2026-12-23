@@ -87,8 +87,8 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
   const tabH = md === 'phone' ? 36 : 44;
   L.sheet = rect(L.frame.x + fpad, L.frame.y + fpad + tabH - 6, L.frame.w - fpad * 2, L.frame.h - fpad * 2 - tabH + 6);
   L.tab = rect(L.frame.x + L.frame.w / 2 - 190, L.frame.y + 2, 380, tabH);
-  const maxCell = opts.maxCell || (md === 'phone' ? 80 : 118);
-  const pad = 0.5;
+  const maxCell = opts.maxCell || (md === 'phone' ? 80 : 128);
+  const pad = 0.32; // the picture fills most of the sheet
   L.cell = Math.max(20, Math.floor(Math.min(L.sheet.w / (size.w + pad * 2), L.sheet.h / (size.h + pad * 2), maxCell)));
   L.origin = {
     x: Math.round(L.sheet.x + (L.sheet.w - size.w * L.cell) / 2),

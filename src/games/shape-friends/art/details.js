@@ -4,7 +4,12 @@ import { PAL, paintPolys, ellipsePoly, lighten, mix, roundedPoly } from './paper
 import { polar } from './sheet.js';
 
 const flat = (ctx, poly, colour, o = {}) => paintPolys(ctx, [poly], colour, { seed: o.seed || 3, rim: o.rim ?? 0.8, shadow: o.shadow ?? null, flat: o.flat ?? false, strokes: o.strokes ?? 1, blotch: 0.3, speck: 0 });
-const ring = (cx, cy, r1, r2, n = 48) => [...ellipsePoly(cx, cy, r1, r1, n), ...ellipsePoly(cx, cy, r2, r2, n).reverse()];
+const ring = (cx, cy, r1, r2, n = 48) => {
+  // a ring as one polygon: the outer loop, closed, then the inner loop backwards, closed (so there is no notch)
+  const a = ellipsePoly(cx, cy, r1, r1, n);
+  const b = ellipsePoly(cx, cy, r2, r2, n).reverse();
+  return [...a, a[0], ...b, b[0]];
+};
 
 /** a strip pointing out from (cx, cy): from r0 to r1 at angle a (degrees from up), w wide */
 function ray(cx, cy, r0, r1, a, w) {

@@ -73,9 +73,11 @@ export function enter(app) {
 
   // the folk
   const figs = [];
-  const order = ['wobble', 'audrey', 'quad', 'tri', 'dot', 'ro'];
+  const order = L.phone ? ['audrey', 'quad', 'tri', 'dot', 'ro', 'wobble'] : ['wobble', 'audrey', 'quad', 'tri', 'dot', 'ro'];
   const anims = { audrey: 'sf-breathe', quad: 'sf-breathe', tri: 'sf-wobble', dot: 'sf-bounce', ro: 'sf-breathe', wobble: 'sf-wobble' };
-  const poses = { audrey: 'raised', quad: 'idle', tri: 'idle', dot: 'idle', ro: 'idle', wobble: 'peek' };
+  // Wobble grows with her: unsure at first, shy and smiling once half the pictures are made, glad once the wall is full
+  const solvedN = Object.keys(d.solved).length;
+  const poses = { audrey: 'raised', quad: 'idle', tri: 'idle', dot: 'idle', ro: 'idle', wobble: d.finale ? 'glad' : solvedN >= 10 ? 'shy' : 'peek' };
   order.forEach((id, i) => {
     const [fx, fh] = L.figures[id];
     const f = makeFigure(app, id, fh * h, { pose: poses[id], x: fx * w, footY: L.feet[id] * h, anim: anims[id], delay: i * 0.4 });

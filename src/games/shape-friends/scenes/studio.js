@@ -569,7 +569,7 @@ export function enter(app, params) {
   const thumbH = Math.round(thumbW * 0.75);
   // sheets are shown a page at a time, newest page first: none is ever thrown away to make room
   const slots = Math.floor((w - 2 * m + 10) / (thumbW + 10));
-  const PAGE = port ? Math.max(3, slots - 2) : 9; // in a row, the last two places are for Older and Newer
+  const PAGE = port ? Math.max(3, slots - 2) : 6; // in a row, the last two places are for Older and Newer; in the column two rows keep the buttons above Dot
   let page = 0;
   function drawStrip() {
     strip.textContent = '';
@@ -658,7 +658,10 @@ export function enter(app, params) {
   }
 
   // ---- Dot, and a word ----
-  const dot = makeFigure(app, 'dot', Math.min(port ? 0.16 * h : 0.25 * h, 200), { pose: 'idle', x: w - mr - 70, footY: h - 4, anim: 'sf-bounce' });
+  // Dot stands at the bottom right in landscape; in portrait she peeks over the row of sheets at the right edge, and on a phone only her words show
+  const dotH = Math.min(port ? 0.1 * h : 0.25 * h, 200);
+  const dot = makeFigure(app, 'dot', dotH, { pose: 'idle', x: port ? w - mr - 40 : w - mr - 70, footY: port ? h - mb - 74 + 0.04 * h : h - 4, anim: 'sf-bounce' });
+  if (phone) dot.el.style.display = 'none';
   dot.el.style.zIndex = '6';
   root.append(dot.el);
   function sayFirst() {
@@ -671,7 +674,7 @@ export function enter(app, params) {
   const bubble = document.createElement('div');
   bubble.className = 'sf-bubble';
   bubble.setAttribute('aria-live', 'polite');
-  bubble.style.cssText = `right:${mr + 10}px;bottom:${Math.min(port ? 0.16 * h : 0.25 * h, 200) + 14}px;z-index:30;display:none;max-width:${Math.min(320, w - 40)}px`;
+  bubble.style.cssText = `right:${mr + 10}px;bottom:${port ? mb + 160 : Math.min(0.25 * h, 200) + 14}px;z-index:30;display:none;max-width:${Math.min(320, w - 40)}px`;
   root.append(bubble);
   function dotSay(text) {
     bubble.textContent = text;

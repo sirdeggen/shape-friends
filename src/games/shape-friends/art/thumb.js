@@ -1,7 +1,8 @@
 // A finished picture, drawn small: the pieces exactly as she placed them. Used on the sheets, the wall and the rest scene.
 import * as E from '../engine.js';
 import { pieceSprite, paintPolys, colourOf, makeCanvas, PAL } from './paper.js';
-import { sectorPoly, span } from './sheet.js';
+import { sectorPoly, span, holeLoops } from './sheet.js';
+import { ellipsePoly } from './paper.js';
 import { paintDetails } from './details.js';
 
 /** draw puzzle `puzzle` with placements `p` into box {x, y, w, h} of ctx (css px) */
@@ -55,12 +56,26 @@ export function pictureCanvas(puzzle, p, w, h, dpr) {
 }
 export { PAL };
 
-/** a picture not yet made: the cut-paper silhouette of what the pieces will make, in one flat colour and without faces */
+/**
+ * a picture not yet made: the cut-paper silhouette of what the pieces will make, as ONE flat shape (no seams, no faces),
+ * or a plain disc for a round picture
+ */
 export function silhouetteCanvas(puzzle, w, h, dpr, colour) {
   const cv = makeCanvas(w * dpr, h * dpr);
   const ctx = cv.getContext('2d');
   ctx.scale(dpr, dpr);
-  drawPicture(ctx, puzzle, puzzle.solution, { x: 0, y: 0, w, h }, dpr, { flat: colour });
+  const o = { seed: 7, rim: 1.4, shadow: { dx: 1, dy: 2, blur: 3, colour: 'rgba(15,31,107,0.3)' }, strokes: 3, blotch: 0.4, speck: 0 };
+  if (puzzle.type === 'wheel') {
+    const R = Math.min(w, h) / 2 - 3;
+    paintPolys(ctx, [ellipsePoly(w / 2, h / 2, R, R, 64)], colour, o);
+  } else {
+    const size = E.boardSize(puzzle);
+    const cell = Math.max(6, Math.floor(Math.min(w / size.w, h / size.h)));
+    const ox = (w - size.w * cell) / 2;
+    const oy = (h - size.h * cell) / 2;
+    const chips = [...(puzzle.given || []), ...puzzle.solution].flatMap(([k, ori, dx, dy]) => E.chipsAt(k, ori, dx, dy));
+    paintPolys(ctx, holeLoops(chips, cell, ox, oy, 3), colour, o);
+  }
   cv.style.cssText = `width:${w}px;height:${h}px`;
   return cv;
 }

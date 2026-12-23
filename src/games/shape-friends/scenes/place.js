@@ -136,9 +136,10 @@ export function enter(app, params) {
   if (chapter.puzzles.every((q) => done.has(q))) {
     const ow = small ? 132 : 156;
     const oh = 96;
-    const oy = h - mb - oh - (P.port && data.waiting.wobble ? P.doorstep.h + 14 : 0);
-    const ox = P.port ? freeBtn.offsetLeft - 12 - ow : (w - ow) / 2;
-    const onward = app.btn({ name: 'rest', label: 'All done', aria: 'All four pictures are done. Go on', icon: 'arrow', font: 'display', size: 19, shape: 'tab', colour: PAL.leaf, w: ow, h: oh, x: Math.max(12, ox), y: oy, onPress: () => { app.sounds.pat(); app.go('rest', { chapter: ch }); } });
+    // in portrait it sits where the line of text stood (the line has stepped aside by then); in landscape between Ro and the friend
+    const ox = P.port ? (w - ow) / 2 : 0.5 * w - ow / 2 - 40;
+    const oy = P.port ? P.well.y + (P.well.h - oh) / 2 : h - mb - oh;
+    const onward = app.btn({ name: 'rest', label: 'All done', aria: 'All four pictures are done. Go on', icon: 'arrow', font: 'display', size: 19, shape: 'rect', colour: PAL.leaf, w: ow, h: oh, x: Math.max(12, ox), y: oy, onPress: () => { app.sounds.pat(); app.go('rest', { chapter: ch }); } });
     onward.style.zIndex = '21';
     onward.classList.add('sf-next');
     root.append(onward);
