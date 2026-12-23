@@ -398,7 +398,7 @@ All 20 are in `docs/design/puzzles.mjs` (appendix A has every board, pool and st
 | 2.2 | Windmill | 4 | Four turns of one shape | big triangle x4, rectangle | 1 | rectangle (the post) | |
 | 2.3 | Lightning | 5 | Flipping (the mirror twin) | long parallelogram x4 | 1 | long parallelogram (the flipped ones) | needs a flip: every solution flips at least one piece |
 | 2.4 | Fox Face | 6 | Turn and flip together | middle triangle x2, Wobble, trapezoid, long rectangle, small triangle, big triangle, L shape, parallelogram | 2 | Wobble | |
-| 3.1 | Garden | 3 | Covering and counting; area | square x6, rectangle x4 | 751 | rectangle | prints "N squares big"; counting mode (5.3) |
+| 3.1 | Garden | 3 | Covering and counting; area | square x6, rectangle x4 | 751 | rectangle | prints "N squares big"; counting mode (section 5.3) |
 | 3.2 | The Big Triangle | 4 | Small shapes make a big one | big triangle x3, middle triangle, small triangle x2 | 16 | big triangle | decompose |
 | 3.3 | Wobble and Twins | 6 | Tessellating: no gaps, no overlaps | Wobble x3 | 1 | Wobble | needs a flip: at least one twin is turned over |
 | 3.4 | The Plaza Mosaic | 7 | Ten different pieces fill a plaza | Wobble, long parallelogram, small triangle, rectangle, parallelogram, zig-zag, trapezoid, middle triangle, big triangle, long bar | 8 | zig-zag | a pond (a 2x1 hole) inside the plaza |
@@ -799,3 +799,171 @@ Beyond node, the engineer runs (and reads the screenshots of) the gate and a bro
 - It fails on any external request and on any 4xx/5xx: no CDN fonts, no missing icons.
 - The offline step needs the service worker to activate: every REQUIRED path must exist in `dist` (the three font files).
 - The gate does not look wrong to me; I could not find a defect in it.
+
+---
+
+## Appendix A. Every puzzle in full
+
+See section 4 for the format. Titles, difficulties and counts match `node docs/design/verify.mjs`.
+
+#### 1.1 Little Lamp (difficulty 1, cover)
+
+- board: `.F. / 6FC / FFF / FFF`
+- pool: `{"trap":1,"rect3":2,"sq":1}`
+- stored solution: `[["sq",0,1,0],["trap",0,0,1],["rect3",0,0,2],["rect3",0,0,3]]`
+- different one: `trap`
+
+#### 1.2 Sailboat (difficulty 2, cover)
+
+- board: `..C.. / .6FC. / .3F9. / FFFFF`
+- pool: `{"tri":1,"tri3":1,"trap":1,"rect3":1,"rect2":1}`
+- stored solution: `[["tri3",2,2,0],["tri",1,1,1],["trap",2,1,2],["rect3",0,0,3],["rect2",0,3,3]]`
+- different one: `tri3`
+
+#### 1.3 Rocket (difficulty 2, cover)
+
+- board: `.6C. / .FF. / 6FFC / .39.`
+- pool: `{"tri2":2,"rect2":2,"tri":2}`
+- stored solution: `[["tri2",0,1,0],["rect2",0,1,1],["rect2",0,1,2],["tri",1,0,2],["tri",2,3,2],["tri2",2,1,3]]`
+- different one: `tri2`
+
+#### 1.4 Wobble's Heart (difficulty 3, cover)
+
+- board: `6C6C / FFFF / 3FF9 / .39.`
+- pool: `{"tri":1,"para":1,"hex":1,"wob":1,"tri2":1}`
+- stored solution: `[["tri",1,0,0],["para",1,1,0],["hex",0,2,0],["wob",3,0,1],["tri2",1,2,2]]`
+- different one: `wob`
+
+#### 2.1 Bunting (difficulty 3, cover)
+
+- board: `FFFFFF / 393939`
+- pool: `{"rect3":2,"tri2":3}`
+- stored solution: `[["rect3",0,0,0],["rect3",0,3,0],["tri2",2,0,1],["tri2",2,2,1],["tri2",2,4,1]]`
+- different one: `tri2`
+
+#### 2.2 Windmill (difficulty 4, cover)
+
+- board: `3F.6 / .36F / F9C. / 9.FC / ..F. / ..F.`
+- pool: `{"tri3":4,"rect2":1}`
+- stored solution: `[["tri3",0,0,0],["tri3",1,2,0],["tri3",3,0,2],["tri3",2,2,2],["rect2",1,2,4]]`
+- different one: `rect2`
+
+#### 2.3 Lightning (difficulty 5, cover)
+
+- board: `.3FC / 6F9. / .3FC / 6F9.`
+- pool: `{"para2":4}`
+- stored solution: `[["para2",4,1,0],["para2",0,0,1],["para2",4,1,2],["para2",0,0,3]]`
+- different one: `para2`
+
+#### 2.4 Fox Face (difficulty 6, cover)
+
+- board: `6C..6C / FFFFFF / 3FFFF9 / .3FF9. / ..39..`
+- pool: `{"tri2":2,"wob":1,"trap":1,"rect3":1,"tri":1,"tri3":1,"ell":1,"para":1}`
+- stored solution: `[["tri2",0,0,0],["wob",7,3,0],["trap",1,5,0],["rect3",0,0,1],["tri",3,3,1],["tri3",0,0,2],["ell",0,2,2],["para",5,4,2],["tri2",2,2,4]]`
+- different one: `wob`
+
+#### 3.1 Garden (difficulty 3, cover)
+
+- board: `FFFFF / FFFFF / FF.FF`
+- pool: `{"sq":6,"rect2":4}`
+- stored solution: `[["sq",0,0,0],["sq",0,1,0],["sq",0,2,0],["sq",0,3,0],["sq",0,4,0],["sq",0,0,1],["rect2",0,1,1],["rect2",0,3,1],["rect2",0,0,2],["rect2",0,3,2]]`
+- different one: `rect2`
+
+#### 3.2 The Big Triangle (difficulty 4, cover)
+
+- board: `3FFF / .3FF / ..3F / ...3`
+- pool: `{"tri3":3,"tri2":1,"tri":2}`
+- stored solution: `[["tri3",0,0,0],["tri3",0,2,0],["tri3",2,2,0],["tri2",2,2,2],["tri",1,3,2],["tri",0,3,3]]`
+- different one: `tri3`
+
+#### 3.3 Wobble and Twins (difficulty 6, cover)
+
+- board: `.FC. / FFFC / FF.. / FF.. / 3F..`
+- pool: `{"wob":3}`
+- stored solution: `[["wob",4,1,0],["wob",3,0,1],["wob",1,0,2]]`
+- different one: `wob`
+
+#### 3.4 The Plaza Mosaic (difficulty 7, cover)
+
+- board: `FFFFFF / FFFFFF / FF..FF / FFFFFF`
+- pool: `{"wob":1,"para2":1,"tri":1,"rect2":1,"para":1,"ess":1,"trap":1,"tri2":1,"tri3":1,"bar":1}`
+- stored solution: `[["wob",6,0,0],["para2",4,2,0],["tri",0,4,0],["rect2",1,5,0],["para",1,0,0],["ess",4,3,1],["trap",1,0,1],["tri2",1,1,1],["tri3",1,0,2],["bar",0,2,3]]`
+- different one: `ess`
+
+#### 4.1 The Moon Cake (difficulty 4, wheel)
+
+- rings: 1; fixed arcs: `[]`
+- pool (len = twelfths of the circle): `[{"id":"half","len":6,"count":1},{"id":"quarter","len":3,"count":3}]`
+- stored solution: `[{"id":"half","start":0},{"id":"quarter","start":6},{"id":"quarter","start":9}]`
+
+#### 4.2 Thirds and Sixths (difficulty 5, wheel)
+
+- rings: 1; fixed arcs: `[]`
+- pool (len = twelfths of the circle): `[{"id":"third","len":4,"count":2},{"id":"sixth","len":2,"count":2},{"id":"half","len":6,"count":1},{"id":"twelfth","len":1,"count":2}]`
+- stored solution: `[{"id":"third","start":0},{"id":"third","start":4},{"id":"sixth","start":8},{"id":"sixth","start":10}]`
+
+#### 4.3 Two Slices Missing (difficulty 7, wheel)
+
+- rings: 1; fixed arcs: `[{"len":2,"start":0},{"len":2,"start":7}]`
+- pool (len = twelfths of the circle): `[{"id":"third","len":4,"count":2},{"id":"quarter","len":3,"count":1},{"id":"sixth","len":2,"count":1},{"id":"twelfth","len":1,"count":2}]`
+- stored solution: `[{"id":"third","start":2},{"id":"twelfth","start":6},{"id":"quarter","start":9}]`
+
+#### 4.4 The Round Window (difficulty 8, wheel)
+
+- rings: 2; fixed arcs: `[]`
+- pool (len = twelfths of the circle): `[{"id":"quarterA","ring":"both","len":3,"count":1},{"id":"quarterB","ring":"both","len":3,"count":1},{"id":"innerFive","ring":"in","len":5,"count":1},{"id":"outerThird","ring":"out","len":4,"count":1},{"id":"outerSixth","ring":"out","len":2,"count":1},{"id":"innerTwelfth","ring":"in","len":1,"count":1}]`
+- stored solution: `[{"id":"quarterA","start":0},{"id":"quarterB","start":3},{"id":"innerFive","start":6},{"id":"outerThird","start":6},{"id":"outerSixth","start":10},{"id":"innerTwelfth","start":11}]`
+
+#### 5.1 The Butterfly (difficulty 5, mirror)
+
+- fixed left half (placements in the full 6-wide picture): `[["tri2",3,1,1],["rect2",1,2,1],["sq",0,2,0],["tri3",3,0,1]]`
+- right-half board: `...F.. / ...FFF / ...F93`
+- pool: `{"tri2":1,"rect2":1,"sq":1,"tri3":1}`
+- stored solution: `[["rect2",1,3,0],["tri3",0,4,1],["tri2",1,4,1],["sq",0,3,2]]`
+- different one: `tri3`
+
+#### 5.2 Wobble's Mask (difficulty 7, mirror)
+
+- fixed left half (placements in the full 6-wide picture): `[["wob",0,0,0],["para",4,1,2],["tri",1,2,1],["rect2",0,1,3],["tri2",3,0,2]]`
+- right-half board: `...FC. / ...FFC / ...69C / ...FF9`
+- pool: `{"wob":1,"para":1,"tri":1,"rect2":1,"tri2":1}`
+- stored solution: `[["wob",4,3,0],["tri",2,3,1],["para",0,3,2],["tri2",1,5,2],["rect2",0,3,3]]`
+- different one: `wob`
+
+#### 5.3 The Running Dog (difficulty 8, cover)
+
+- board: `...66C / ..6F9. / .6F9.. / 693F..`
+- pool: `{"tri3":2,"tri2":1,"tri":2,"sq":1,"para":1}`
+- stored solution: `[["tri",1,3,0],["tri2",0,4,0],["tri3",3,3,1],["tri3",1,1,1],["para",0,0,3],["tri",0,2,3],["sq",0,3,3]]`
+- different one: `para`
+
+#### 5.4 The Great Lantern (difficulty 10, cover)
+
+- board: `.6C. / 6FFC / FFFF / FFFF / FFFF / 3FF9 / .39.`
+- pool: `{"tri2":2,"wob":1,"arrow":1,"tri":1,"rect3":1,"hex":1,"tri3":1}` plus decoys `{"sq":1,"ess":1}`
+- stored solution: `[["tri2",0,1,0],["wob",5,0,1],["arrow",3,1,1],["tri",2,3,1],["rect3",1,3,2],["hex",0,0,3],["tri3",3,2,5],["tri2",3,1,5]]`
+- different one: `wob`
+
+### Shape catalogue (`shapes.mjs`)
+
+| id | name | sides | right angles | rows |
+|---|---|---|---|---|
+| sq | square | 4 | 4 | `F` |
+| rect2 | rectangle | 4 | 4 | `FF` |
+| rect3 | long rectangle | 4 | 4 | `FFF` |
+| tri | small triangle | 3 | 1 | `3` |
+| tri2 | middle triangle | 3 | 1 | `6C` |
+| tri3 | big triangle | 3 | 1 | `3F / .3` |
+| para | parallelogram | 4 | 0 | `69` |
+| para2 | long parallelogram | 4 | 0 | `6F9` |
+| trap | trapezoid | 4 | 0 | `6FC` |
+| diamond | diamond | 4 | 4 | `6C / 39` |
+| house | pentagon | 5 | 3 | `6C / FF` |
+| hex | hexagon | 6 | 2 | `6C / FF / 39` |
+| ell | L shape | 6 | 6 | `F. / FF` |
+| wob | Wobble | 5 | 1 | `.6F / 6F9` |
+| trap2 | long trapezoid | 4 | 0 | `3FF9` |
+| ess | zig-zag | 8 | 8 | `.FF / FF.` |
+| tee | T shape | 8 | 8 | `FFF / .F.` |
+| arrow | tower | 7 | 5 | `.6C. / FFFF` |
+| bar | long bar | 4 | 4 | `FFFF` |
