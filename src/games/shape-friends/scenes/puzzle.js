@@ -59,6 +59,11 @@ function placeSolution(st, pz, p) {
 export function enter(app, params) {
   const puzzle = E.byId.get(params.id) || E.byId.get('1.1');
   const id = puzzle.id;
+  if (id === '4.2' && app.store.data.choices.c4 === 0 && !app.store.data.solved['4.2']) {
+    app.go('choice', { key: 'c4', then: ['puzzle', { id: '4.2' }] });
+    return { exit() {} };
+  }
+  const isFinale = id === 'F';
   const ch = puzzle.ch;
   const chapter = CHAPTERS[ch - 1];
   const kind = puzzle.type;
@@ -1035,7 +1040,7 @@ export function enter(app, params) {
     });
     app.sounds.mend(wob ? 523.25 : 440);
     doorFig?.hop();
-    well.say(wob ? [LINES.MEND_WOBBLE, LINES.MEND_WOBBLE_R] : [LINES.MEND_SLICE, LINES.MEND_SLICE_R]).then(restoreLine);
+    well.say(wob ? [isFinale ? LINES.F_MEND : LINES.MEND_WOBBLE, LINES.MEND_WOBBLE_R] : [LINES.MEND_SLICE, LINES.MEND_SLICE_R]).then(restoreLine);
     for (const v of viewList()) if (kinds.has(v.p.k)) resettle(v, 260);
     buildDoorstep();
     chrome.help.remove();
@@ -1055,6 +1060,27 @@ export function enter(app, params) {
     app.sounds.complete(ch);
     audrey.set('cheer');
     audrey.hop();
+    if (isFinale) {
+      app.save((d) => {
+        d.finale = true;
+        d.current = null;
+        d.where = { scene: 'wall', chapter: 5, puzzle: null };
+      });
+      app.puz = null;
+      for (const v of viewList()) {
+        if (E.isFlat(v.p)) {
+          v.face = 'glad';
+          v.key = '';
+          draw(v);
+          v.el.style.animation = 'sf-bob 1.6s ease-in-out 1';
+        }
+      }
+      sheetEl.style.visibility = 'hidden';
+      trayCv.style.opacity = '0';
+      app.sounds.finale();
+      later(() => app.go('story', { key: 'F2', then: ['wall', { ending: true }] }), app.reduced ? 400 : 2200);
+      return;
+    }
     const recorded = E.solutionOf(puzzle, state);
     const prev = data.solved[id];
     const same = prev && JSON.stringify(prev.p) === JSON.stringify(recorded);
@@ -1151,7 +1177,11 @@ export function enter(app, params) {
   // ---- opening lines, tips and idle ----
   function opening() {
     if (viewOnly) return;
-    const lines = puzzleLines(id, 'in');
+    const lines = isFinale ? (waitingFriend() ? [LINES.F_MEND] : []) : puzzleLines(id, 'in');
+    if (isFinale && !lines.length) {
+      well.el.style.opacity = '0';
+      return;
+    }
     if (id === '2.1' && !data.tips.includes('turn')) {
       lines.push(LINES.TURN_TIP);
       app.save((d) => { d.tips.push('turn'); });
