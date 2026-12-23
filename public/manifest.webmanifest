@@ -1,14 +1,14 @@
 {
   "id": "/",
   "name": "Shape Friends",
-  "short_name": "Shapes",
-  "description": "Shape Friends — standalone iPad web game.",
+  "short_name": "Shape Friends",
+  "description": "Cut-paper shapes, a festival wall and a lopsided friend. A calm picture game for one child and one grown-up.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F5EFE4",
-  "theme_color": "#E6D5B8",
+  "background_color": "#1F3FBF",
+  "theme_color": "#1F3FBF",
   "lang": "en",
   "icons": [
     {
