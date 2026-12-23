@@ -81,7 +81,7 @@ const strip = (x1, y1, x2, y2, w) => capsulePoly(x1, y1, x2, y2, w, 6);
 const arcPts = (cx, cy, r, a0, a1, n = 10) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos(a0 + ((a1 - a0) * i) / n) * r, cy + Math.sin(a0 + ((a1 - a0) * i) / n) * r]);
 
 /** an arm as two strips; angles from straight down, positive outward; side -1 left, +1 right */
-function arm(pen, sx, sy, side, a1, a2, len1, len2, w, colour, handColour = colour, handR = 4.2) {
+function arm(pen, sx, sy, side, a1, a2, len1, len2, w, colour, handColour = colour, handR = 4.2, extra = null) {
   const d1 = (a1 * Math.PI) / 180;
   const ex = sx + side * Math.sin(d1) * len1;
   const ey = sy + Math.cos(d1) * len1;
@@ -90,7 +90,19 @@ function arm(pen, sx, sy, side, a1, a2, len1, len2, w, colour, handColour = colo
   const hy = ey + Math.cos(d2) * len2;
   pen.part([strip(sx, sy, ex, ey, w)], colour, { rim: 0.35, strokes: 2 });
   pen.part([strip(ex, ey, hx, hy, w * 0.94)], colour, { rim: 0.35, strokes: 2 });
+  if (extra?.cuff) {
+    // a band at the wrist, so the sleeve is seen to end there
+    const t = 0.78;
+    pen.part([strip(ex + (hx - ex) * t, ey + (hy - ey) * t, hx, hy, w * 0.98)], extra.cuff, { rim: 0.2, strokes: 0, shadow: false, cut: false });
+  }
   pen.part([ellipsePoly(hx, hy, handR, handR * 0.95, 16)], handColour, { rim: 0.35, strokes: 1 });
+  if (extra?.thumb) {
+    // a thumb, on the inner side of the hand and pointing along the forearm
+    const ang = Math.atan2(hy - ey, hx - ex);
+    const tx = hx - side * handR * 0.45 + Math.cos(ang) * handR * 0.3;
+    const ty = hy + Math.sin(ang) * handR * 0.3 - handR * 0.1;
+    pen.part([ellipsePoly(tx - side * handR * 0.55, ty, handR * 0.42, handR * 0.72, 10, ang - Math.PI / 2 + side * 0.5)], handColour, { rim: 0.2, strokes: 0, shadow: false, cut: false });
+  }
   return [hx, hy];
 }
 
@@ -116,8 +128,10 @@ function face(pen, cx, cy, o = {}) {
   if (noMouth) return;
   const my = cy + mouthY;
   if (mood === 'glad' || mood === 'cheer') {
-    pen.ink([[[cx - mouthW, my - 0.6], ...arcPts(cx, my - 0.6, mouthW, 0, Math.PI, 10).map(([x, y]) => [x, y + mouthW * 0.15]), [cx + mouthW, my - 0.6]]], PAL.ink);
-    pen.ink([ellipsePoly(cx, my + mouthW * 0.55, mouthW * 0.45, mouthW * 0.28, 8)], PAL.vermilion);
+    // a wide smile with a small open crescent, not a black D
+    const bowl = arcPts(cx, my - 0.6, mouthW, 0, Math.PI, 10).map(([x, y]) => [x, my - 0.6 + (y - (my - 0.6)) * 0.55]);
+    pen.ink([[[cx - mouthW, my - 0.6], ...bowl.reverse(), [cx + mouthW, my - 0.6]]], PAL.ink);
+    pen.ink([ellipsePoly(cx, my + mouthW * 0.38, mouthW * 0.42, mouthW * 0.2, 8)], PAL.vermilion);
   } else if (mood === 'yawn') {
     pen.ink([ellipsePoly(cx, my + 1, mouthW * 0.55, mouthW * 0.8, 12)]);
   } else if (mood === 'thinking') {
@@ -170,55 +184,55 @@ function drawAudrey(pen, o) {
   const pose = AUDREY_POSES[o.pose] || AUDREY_POSES.idle;
   const hop = pose.hop || 0;
   const skin = SKIN;
+  // ordinary, covering clothes: a blue long-sleeved top, a green pinafore to the knee, navy leggings, red shoes
+  const TOP = PAL.ultra;
+  const LEGS = PAL.deep;
   pen.tilt = pose.tilt || 0;
   pen.pivot = [0, -40];
   const Y = -hop;
   const shy = o.pose === 'shy';
-  // ponytail first: it is behind her head
+  // the ponytail is one scissor-cut shape behind her head, tied high with the bow
   const sway = o.sway || 0;
-  const tail = smoothPoly([[7, -95], [18, -100], [29, -94], [35, -80 + sway], [33, -66 + sway * 1.5], [28, -72 + sway], [23, -82], [14, -88]], 7, true);
+  const tail = smoothPoly([[5, -96], [17, -103], [30, -97], [38, -82 + sway], [36, -64 + sway * 1.5], [30, -58 + sway * 1.5], [27, -72 + sway], [22, -84], [12, -89]], 7, true);
   pen.part([tail.map(([x, y]) => [x, y + Y])], CAST.audrey.hair, { rim: 0.5, strokes: 6 });
-  // legs and shoes
+  // leggings and shoes
   for (const s of [-1, 1]) {
-    pen.part([strip(s * 6.5, -26 + Y * 0.2, s * 6.8, -5, 6.4)], skin, { rim: 0.3, strokes: 1 });
-    pen.part([ellipsePoly(s * 8.2, -2.6, 8, 3.8, 16)], PAL.ultra, { rim: 0.35, strokes: 2 });
+    pen.part([strip(s * 6.5, -24 + Y * 0.2, s * 6.8, -5, 6.6)], LEGS, { rim: 0.3, strokes: 1 });
+    pen.part([ellipsePoly(s * 8.4, -2.8, 8.4, 4, 16)], PAL.vermilion, { rim: 0.35, strokes: 2 });
   }
-  // arms behind the dress when they hang
-  const sh = [[-12.5, -61 + Y], [12.5, -61 + Y]];
+  const sh = [[-12, -60 + Y], [12, -60 + Y]];
   const armL = pose.l;
   const armR = pose.r;
   const swing = o.swing || 0;
-  // the left arm (screen left) first
-  const lh = arm(pen, sh[0][0], sh[0][1], -1, armL[0] + swing, armL[1] + swing, 12, 11, 5.8, skin, skin, 4.4);
-  // dress
-  const dress = roundedPoly([[-12.5, -63 + Y], [12.5, -63 + Y], [23, -22 + Y * 0.3], [-23, -22 + Y * 0.3]], 2.2);
-  pen.part([dress], PAL.leaf, { rim: 0.5, strokes: 5 });
-  // hem band and buttons
-  pen.part([roundedPoly([[-22.2, -27 + Y * 0.3], [22.2, -27 + Y * 0.3], [23, -22 + Y * 0.3], [-23, -22 + Y * 0.3]], 0.6)], PAL.lemon, { rim: 0.2, shadow: false, strokes: 0, cut: false });
-  pen.dot(0, -50 + Y * 0.5, 1.5, PAL.paper);
-  pen.dot(0, -42 + Y * 0.4, 1.5, PAL.paper);
+  const hands = { cuff: PAL.paper, thumb: true };
+  // the left arm (screen left) first, joined to the shoulder by a round sleeve cap
+  const lh = arm(pen, sh[0][0], sh[0][1], -1, armL[0] + swing, armL[1] + swing, 12, 11, 6, TOP, skin, 4.4, hands);
+  pen.dot(sh[0][0], sh[0][1] + 1, 5.0, TOP, { rim: 0.3 });
+  // the top, then the pinafore over it: bib, two straps, a skirt to the knee
+  pen.part([roundedPoly([[-13, -65 + Y], [13, -65 + Y], [15, -30 + Y * 0.3], [-15, -30 + Y * 0.3]], 2.4)], TOP, { rim: 0.4, strokes: 3 });
+  pen.part([roundedPoly([[-11, -54 + Y], [11, -54 + Y], [24.5, -17 + Y * 0.3], [-24.5, -17 + Y * 0.3]], 2.2)], PAL.leaf, { rim: 0.5, strokes: 5 });
+  for (const s of [-1, 1]) pen.part([strip(s * 7.4, -53 + Y, s * 8.2, -64 + Y, 3.4)], PAL.leaf, { rim: 0.2, strokes: 0, shadow: false, cut: false });
+  // hem band, a pocket and buttons
+  pen.part([roundedPoly([[-24, -22 + Y * 0.3], [24, -22 + Y * 0.3], [24.5, -17 + Y * 0.3], [-24.5, -17 + Y * 0.3]], 0.6)], PAL.magenta, { rim: 0.2, shadow: false, strokes: 0, cut: false });
+  pen.part([roundedPoly([[3, -38 + Y * 0.4], [11, -38 + Y * 0.4], [11, -29 + Y * 0.3], [3, -29 + Y * 0.3]], 1.4)], PAL.tangerine, { rim: 0.25, shadow: false, strokes: 0, cut: false });
+  pen.dot(-2.5, -50 + Y * 0.5, 1.4, PAL.paper);
+  pen.dot(2.5, -50 + Y * 0.5, 1.4, PAL.paper);
   // collar
-  pen.part([roundedPoly([[-8, -63 + Y], [8, -63 + Y], [0, -54 + Y]], 1.2)], PAL.paper, { rim: 0.2, shadow: false, strokes: 0, cut: false });
-  const rh = arm(pen, sh[1][0], sh[1][1], 1, armR[0] - swing, armR[1] - swing, 12, 11, 5.8, skin, skin, 4.4);
+  pen.part([roundedPoly([[-7.5, -65 + Y], [7.5, -65 + Y], [0, -57 + Y]], 1.2)], PAL.paper, { rim: 0.2, shadow: false, strokes: 0, cut: false });
+  const rh = arm(pen, sh[1][0], sh[1][1], 1, armR[0] - swing, armR[1] - swing, 12, 11, 6, TOP, skin, 4.4, hands);
+  pen.dot(sh[1][0], sh[1][1] + 1, 5.0, TOP, { rim: 0.3 });
   if (pose.scissors !== 'none') {
     const hand = pose.scissors === 'down' ? [lh[0], lh[1]] : rh;
     drawScissors(pen, hand[0], hand[1], pose.scissors === 'down' ? 'down' : pose.scissors, o.snip ? 0.5 : 0.28);
   }
-  // head
+  // head: a round face with a short neck, the hair a cap with one smooth swept fringe
   const hy = -78 + Y;
   pen.part([ellipsePoly(0, hy, 15, 15.5, 36)], skin, { rim: 0.5, strokes: 1 });
-  // hair: cap with a fringe and two side locks
-  const cap = [];
-  for (let i = 0; i <= 16; i += 1) {
-    const a = Math.PI + (i / 16) * Math.PI;
-    cap.push([Math.cos(a) * 16.4, hy + Math.sin(a) * 17]);
-  }
-  const fringe = [[16.4, hy + 1], [15.5, hy - 5], [11.6, hy - 2.5], [8, hy - 8], [3.8, hy - 4.2], [-0.5, hy - 9], [-5, hy - 4.5], [-9.5, hy - 8], [-12.5, hy - 3], [-16.4, hy - 6.5], [-16.4, hy + 0]];
-  const locks = [[-16.4, hy], [-17.2, hy + 9], [-13.4, hy + 11.5], [-14.2, hy + 1]];
-  const locksR = [[16.4, hy], [17.2, hy + 9], [13.4, hy + 11.5], [14.2, hy + 1]];
-  // no white rim round the locks and fringe: at a large size it read as spectacles
-  pen.part([[...cap, ...fringe]], CAST.audrey.hair, { rim: 0, strokes: 5 });
-  pen.part([locks, locksR], CAST.audrey.hair, { rim: 0, strokes: 2, shadow: false });
+  const crown = arcPts(0, hy + 1, 16.6, Math.PI, Math.PI * 2, 14).map(([x, y]) => [x, y - 0.4]);
+  const fringe = smoothPoly([[16.6, hy + 1], [15.4, hy - 5], [9.5, hy - 9.2], [1.5, hy - 8.4], [-6.5, hy - 5.2], [-12.5, hy - 1.6], [-16.6, hy + 1]], 6, false);
+  pen.part([[...crown, ...fringe]], CAST.audrey.hair, { rim: 0, strokes: 5, cut: false });
+  // two short side locks that frame the cheeks
+  pen.part([[[-16.2, hy - 1], [-17.4, hy + 9], [-13.2, hy + 11], [-14, hy + 1]], [[16.2, hy - 1], [17.4, hy + 9], [13.2, hy + 11], [14, hy + 1]]], CAST.audrey.hair, { rim: 0, strokes: 2, shadow: false });
   // the bow
   const bx = 10.5;
   const by = -92.5 + Y;
@@ -389,15 +403,16 @@ function drawGuest(pen, o) {
   const Y = 0;
   const k = (v) => v * s;
   for (const side of [-1, 1]) {
-    pen.part([strip(side * k(6), k(-26), side * k(6.5), -4, k(6.4))], c.id === 'daddy' || !kid ? darken(dress, 0.25) : SKIN, { rim: 0.3, strokes: 1 });
+    // everyone's legs are covered: trousers or leggings in a darker shade of the clothes
+    pen.part([strip(side * k(6), k(-26), side * k(6.5), -4, k(6.4))], darken(dress, 0.3), { rim: 0.3, strokes: 1 });
     pen.part([ellipsePoly(side * k(8), -2.6, k(8), k(3.8), 16)], PAL.ink, { rim: 0.3, strokes: 1 });
   }
   const sx = k(12.5);
   const lift = 48 + clap * 40;
-  arm(pen, -sx, k(-60), -1, 20 + lift * 0.2, 14 + lift * 0.4, k(12), k(11), k(5.6), SKIN, SKIN, k(4.2));
+  arm(pen, -sx, k(-60), -1, 20 + lift * 0.2, 14 + lift * 0.4, k(12), k(11), k(5.8), dress, SKIN, k(4.2));
   const body = c.grownUp && c.id === 'daddy' ? roundedPoly([[-k(15), k(-64)], [k(15), k(-64)], [k(17), k(-24)], [-k(17), k(-24)]], 2) : roundedPoly([[-k(12.5), k(-63)], [k(12.5), k(-63)], [k(23), k(-22)], [-k(23), k(-22)]], 2.2);
   pen.part([body], dress, { rim: 0.5, strokes: 4 });
-  arm(pen, sx, k(-60), 1, 20 + lift * 0.2, 14 + lift * 0.4, k(12), k(11), k(5.6), SKIN, SKIN, k(4.2));
+  arm(pen, sx, k(-60), 1, 20 + lift * 0.2, 14 + lift * 0.4, k(12), k(11), k(5.8), dress, SKIN, k(4.2));
   const hy = k(-78);
   pen.part([ellipsePoly(0, hy, k(15), k(15.5), 30)], SKIN, { rim: 0.5, strokes: 1 });
   const hair = c.hair;
