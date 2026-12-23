@@ -1,6 +1,120 @@
-export function enter(app) {
+// A story beat: one illustration, one speaker, one line, and a big arrow to go on.
+import { PAL } from '../art/paper.js';
+import { paintPlace } from '../art/places.js';
+import { makeFigure } from '../art/figure.js';
+import { makeWell } from './well.js';
+import { BEATS, LINES } from '../story.js';
+
+export function enter(app, params) {
+  const key = params.key;
+  let list = BEATS[key] || BEATS.P;
+  if (key === 'P' && params.welcome) list = [{ id: 'P0', place: 1, show: ['audrey', 'quad'], ...LINES.P0 }, ...list];
   const root = document.createElement('div');
   root.className = 'sf-scene';
   app.stage.append(root);
-  return { exit() { root.remove(); } };
+  app.info.scene = 'story';
+  app.info.puzzle = null;
+  app.info.kind = null;
+  app.info.phase = 'play';
+  const { w, h } = app;
+  const alive = { v: true };
+  let i = params.i || 0;
+  const bgs = new Map();
+  let figs = [];
+  let well = null;
+  const bgHolder = document.createElement('div');
+  bgHolder.style.cssText = 'position:absolute;inset:0';
+  root.append(bgHolder);
+  const chrome = app.chrome(root);
+  void chrome;
+  const next = app.btn({ name: 'beat-next', label: 'Next', font: 'display', size: 26, icon: 'arrow', layout: 'row', shape: 'tab', colour: PAL.vermilion, w: 200, h: 84, x: w - Math.max(14, app.ins.r) - 200, y: h - Math.max(14, app.ins.b) - 84, repeat: true, onPress: () => advance() });
+  next.style.zIndex = '25';
+  root.append(next);
+  let timer = 0;
+
+  function show() {
+    const beat = list[i];
+    app.info.chapter = beat.place;
+    figs.forEach((f) => f.destroy());
+    figs = [];
+    if (!bgs.has(beat.place)) {
+      const cv = paintPlace(beat.place, w, h, app.dpr, { noLine: true }).canvas;
+      cv.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
+      bgs.set(beat.place, cv);
+    }
+    bgHolder.textContent = '';
+    bgHolder.append(bgs.get(beat.place));
+    // the speaker large on one side, a listener smaller on the other
+    const [main, other] = beat.show;
+    const portrait = h > w;
+    const feet = portrait ? 0.67 * h : 0.76 * h;
+    const speakerH = (portrait ? 0.34 : 0.44) * h;
+    const speakerX = main === 'audrey' ? (portrait ? 0.3 * w : 0.24 * w) : (portrait ? 0.34 * w : 0.28 * w);
+    const poseOf = (id, isMain) => {
+      if (id === 'audrey') return beat.mood === 'glad' ? 'glad' : beat.mood === 'cheer' ? 'cheer' : beat.mood === 'thinking' ? 'thinking' : beat.mood === 'shy' ? 'shy' : 'idle';
+      if (id === 'wobble') return beat.peek ? 'peek' : beat.mood === 'glad' ? 'glad' : isMain ? 'shy' : 'idle';
+      if (id === 'dot') return beat.mood === 'offer' ? 'offer' : beat.mood === 'glad' ? 'glad' : 'idle';
+      if (id === 'quad') return 'idle';
+      return 'idle';
+    };
+    const add = (id, x, ht, isMain) => {
+      const f = makeFigure(app, id, ht, { pose: poseOf(id, isMain), x, footY: feet, anim: id === 'dot' ? 'sf-bounce' : 'sf-breathe' });
+      f.el.style.zIndex = '6';
+      root.append(f.el);
+      figs.push(f);
+    };
+    if (other) add(other, portrait ? 0.76 * w : 0.74 * w, (portrait ? 0.24 : 0.32) * h, false);
+    if (beat.guests) {
+      ['mommy', 'daddy', 'mia', 'olivia'].forEach((g, k) => {
+        const f = makeFigure(app, 'guest', 0.22 * h, { pose: 'clap', guest: g, x: (0.08 + k * 0.1) * w, footY: feet + 0.04 * h, anim: 'sf-breathe', delay: k * 0.3 });
+        f.el.style.zIndex = '5';
+        root.append(f.el);
+        figs.push(f);
+      });
+    }
+    add(main, speakerX, speakerH, true);
+    well?.destroy();
+    const wh = portrait ? 150 : 150;
+    const ww = portrait ? w - 48 : Math.min(0.62 * w, w - 440);
+    const rect = { x: portrait ? 24 : Math.max(24, app.ins.l + 24), y: h - wh - Math.max(24, app.ins.b + 8) - (portrait ? 96 : 0), w: ww, h: wh };
+    well = makeWell(app, root, rect, { size: 26, name: 'beat-text', zIndex: 20 });
+    well.show(beat);
+    app.lines.say([beat], () => {});
+    app.sounds.pat();
+    if (i + 1 < list.length) app.lines.prepare([list[i + 1]]);
+  }
+
+  function advance() {
+    app.lines.cancel();
+    if (i + 1 < list.length) {
+      i += 1;
+      params.i = i;
+      show();
+      return;
+    }
+    finish();
+  }
+  function finish() {
+    if (key === 'F' || key === 'F2') {
+      app.save((d) => { if (!d.beats.includes('F')) d.beats.push('F'); });
+    } else if (BEATS[key]) {
+      app.save((d) => {
+        if (!d.beats.includes(key)) d.beats.push(key);
+        if (key === 'P') d.welcomeBack = false;
+      });
+    }
+    const [scene, p] = params.then || ['place', { chapter: 1 }];
+    app.go(scene, p);
+  }
+  show();
+  app.setAmbient(list[0].place);
+  return {
+    exit() {
+      alive.v = false;
+      clearTimeout(timer);
+      figs.forEach((f) => f.destroy());
+      well?.destroy();
+      root.remove();
+    },
+  };
 }
