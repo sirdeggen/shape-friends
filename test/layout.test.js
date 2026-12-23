@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { puzzleLayout, trayPack, mode } from '../src/games/shape-friends/layout.js';
+import { wallLayout } from '../src/games/shape-friends/scenes/wall.js';
+import { puzzleList, boardSize } from '../src/games/shape-friends/engine.js';
+import { placeLayout } from '../src/games/shape-friends/art/places.js';
+import { titleLayout } from '../src/games/shape-friends/art/scenes.js';
+
+const SIZES = [[1024, 768], [768, 1024], [1366, 1024], [744, 1133], [390, 844]];
+const NO_INS = { t: 0, r: 0, b: 0, l: 0 };
+const overlap = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
+const inside = (r, W, H) => r.x >= 0 && r.y >= 0 && r.x + r.w <= W && r.y + r.h <= H;
+const sizesOfBoards = [...new Set(puzzleList.filter((p) => p.type !== 'wheel').map((p) => JSON.stringify(boardSize(p))))].map((j) => JSON.parse(j)).concat([{ w: 5, h: 5 }]);
+
+test('the puzzle screen fits at every size: controls big enough, inside, apart', () => {
+  for (const [W, H] of SIZES) {
+    for (const size of sizesOfBoards) {
+      for (const ins of [NO_INS, { t: 24, r: 0, b: 20, l: 0 }]) {
+        const L = puzzleLayout(W, H, ins, size);
+        const tag = `${W}x${H} board ${size.w}x${size.h}`;
+        for (const [name, r] of Object.entries(L.buttons)) {
+          assert.ok(r.w >= 64 && r.h >= 64, `${tag} ${name} is ${r.w}x${r.h}`);
+          assert.ok(inside(r, W, H), `${tag} ${name} leaves the screen`);
+        }
+        const names = Object.keys(L.buttons);
+        for (let i = 0; i < names.length; i += 1) {
+          for (let j = i + 1; j < names.length; j += 1) assert.ok(!overlap(L.buttons[names[i]], L.buttons[names[j]]), `${tag} ${names[i]} overlaps ${names[j]}`);
+        }
+        for (const area of ['frame', 'well', 'tray', 'sheet']) assert.ok(inside(L[area], W, H), `${tag} ${area} leaves the screen`);
+        assert.ok(!overlap(L.frame, L.tray), `${tag} board and tray overlap`);
+        assert.ok(!overlap(L.frame, L.well) && !overlap(L.well, L.tray), `${tag} the well overlaps`);
+        for (const [name, r] of Object.entries(L.buttons)) {
+          for (const area of ['frame', 'well', 'tray']) assert.ok(!overlap(r, L[area]), `${tag} ${name} sits on the ${area}`);
+        }
+        assert.ok(L.cell >= 20, `${tag} cell ${L.cell}`);
+        assert.ok(L.origin.x >= L.sheet.x && L.origin.x + size.w * L.cell <= L.sheet.x + L.sheet.w + 1, `${tag} board is wider than its sheet`);
+        assert.ok(L.origin.y >= L.sheet.y && L.origin.y + size.h * L.cell <= L.sheet.y + L.sheet.h + 1, `${tag} board is taller than its sheet`);
+      }
+    }
+  }
+});
+
+test('modes are told apart by size', () => {
+  assert.equal(mode(1024, 768), 'land');
+  assert.equal(mode(768, 1024), 'port');
+  assert.equal(mode(390, 844), 'phone');
+  assert.equal(mode(1366, 1024), 'land');
+  assert.equal(mode(744, 1133), 'port');
+});
+
+test('the tray packs every piece inside its rectangle, apart from each other', () => {
+  for (const rect of [{ w: 164, h: 480 }, { w: 540, h: 250 }, { w: 270, h: 160 }]) {
+    const boxes = [{ w: 4, h: 1 }, { w: 3, h: 2 }, { w: 2, h: 2 }, { w: 2, h: 1 }, { w: 1, h: 1 }, { w: 1, h: 2 }, { w: 3, h: 1 }];
+    const pack = trayPack(boxes, rect);
+    pack.slots.forEach((s, i) => {
+      assert.ok(s.x >= -0.5 && s.y >= -0.5 && s.x + s.w <= rect.w + 0.5 && s.y + s.h <= rect.h + 0.5, `slot ${i} in ${rect.w}x${rect.h}`);
+      for (let j = i + 1; j < pack.slots.length; j += 1) assert.ok(!overlap(s, pack.slots[j]), `slots ${i} and ${j} overlap`);
+    });
+  }
+});
+
+test('the wall: six cells inside the screen and apart, at every size', () => {
+  for (const [W, H] of SIZES) {
+    const L = wallLayout(W, H, NO_INS);
+    assert.equal(L.cells.length, 6);
+    assert.equal(L.cells.filter((c) => c.who === 'niche').length, 1);
+    L.cells.forEach((c, i) => {
+      assert.ok(inside(c, W, H), `${W}x${H} cell ${c.who}`);
+      for (let j = i + 1; j < L.cells.length; j += 1) assert.ok(!overlap(c, L.cells[j]), `${W}x${H} ${c.who} overlaps ${L.cells[j].who}`);
+    });
+    assert.ok(L.cs >= 60, `${W}x${H} cells are ${L.cs}`);
+  }
+});
+
+test('the place keeps its four sheets on screen and apart', () => {
+  for (const [W, H] of SIZES) {
+    const P = placeLayout(W, H);
+    assert.equal(P.sheets.length, 4);
+    P.sheets.forEach((s, i) => {
+      assert.ok(s.x >= 0 && s.x + s.size <= W && s.y >= 0 && s.y + s.size <= H, `${W}x${H} sheet ${i}`);
+      for (let j = i + 1; j < 4; j += 1) assert.ok(!overlap({ x: s.x, y: s.y, w: s.size, h: s.size }, { x: P.sheets[j].x, y: P.sheets[j].y, w: P.sheets[j].size, h: P.sheets[j].size }), `${W}x${H} sheets ${i} and ${j}`);
+    });
+  }
+});
+
+test('the title bunting hangs above the hill and the figures are sized sanely', () => {
+  for (const [W, H] of SIZES) {
+    const L = titleLayout(W, H);
+    assert.ok(L.strings.every((s) => s.x0 >= 0 && s.x1 <= W), `${W}x${H} strings`);
+    // the pennants of both lines hang above the hill and clear of the corner buttons (Home is 84 px)
+    for (const s of L.strings) assert.ok(s.y0 + s.pw * 1.25 < L.hillTop && s.x0 >= 0, `${W}x${H} bunting`);
+    assert.ok(L.strings.every((s) => s.x0 > 4), 'no pennant under Home');
+    for (const [id, [x, hgt]] of Object.entries(L.figures)) assert.ok(x > 0 && x < 1 && hgt > 0 && hgt < 0.5, `${W}x${H} ${id}`);
+  }
+});

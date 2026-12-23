@@ -633,7 +633,10 @@ export function enter(app, params) {
   let lastTap = { uid: null, t: 0 };
 
   function onDown(e) {
-    if (app.info.phase === 'won') return;
+    if (app.info.phase === 'won') {
+      if (id === '3.1') countTap(e.clientX, e.clientY);
+      return;
+    }
     lastInput = performance.now();
     const v = hitView(e.clientX, e.clientY);
     if (!v || v.fixed) {
@@ -1071,6 +1074,30 @@ export function enter(app, params) {
     persist();
   }
 
+  // ---- counting the garden: area by covering ----
+  const NUMBERS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen'];
+  let counted = 0;
+  const badges = new Set();
+  function countTap(x, y) {
+    const v = viewList().find((q) => E.isFlat(q.p) && insideView(q, x, y));
+    if (!v || badges.has(v.p.uid)) return;
+    badges.add(v.p.uid);
+    const cells = E.chipsAt(v.p.k, v.p.o, v.p.x, v.p.y).length / 4;
+    const nums = Array.from({ length: cells }, (_, i) => counted + i + 1);
+    counted += cells;
+    const b = document.createElement('div');
+    b.className = 'sf-count';
+    b.textContent = nums.join(', ');
+    b.style.cssText = `left:${v.cx}px;top:${v.cy + 6}px;z-index:14`;
+    root.append(b);
+    app.sounds.note(392 + counted * 22);
+    const text = nums.map((n) => NUMBERS[n - 1]).join(', ');
+    const total = board.size / 4;
+    const lines = [{ who: 'quad', text, tag: 'Counting' }];
+    if (counted >= total) lines.push(...puzzleLines(id, 'out', { n: total }).slice(0, 1));
+    app.lines.say(lines, (l) => well.show(l));
+  }
+
   // ---- finishing ----
   function win() {
     if (app.info.phase === 'won') return;
@@ -1080,8 +1107,10 @@ export function enter(app, params) {
     clearHint();
     held.clear();
     app.sounds.complete(ch);
+    clearTimeout(audreyTimer);
     audrey.set('cheer');
     audrey.hop();
+    audreyTimer = later(() => audrey.set('glad'), 3200);
     if (isFinale) {
       app.save((d) => {
         d.finale = true;

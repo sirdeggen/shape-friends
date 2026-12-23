@@ -2,6 +2,8 @@
 
 Binding inputs: `sparkle-studio/docs/BIBLE.md` and the shape-friends brief in `BRIEFS.md`. This file lets one engineer build the whole game without asking anything. Where it says "must", the gate or the bible requires it. Everything is chosen; nothing is left as an option.
 
+**Build notes.** Where this file and the finished game differ, Appendix B (at the end) says how, and why. It is the last word.
+
 **One line.** Audrey is the paper-cutter's helper in Shape Town. She cuts and fits painted paper into holes to finish the Festival Wall before Paper Day. Every picture needs somebody different, and the different one is always the one who is sure they do not fit.
 
 **Look in one sentence.** Matisse cut-outs and Bauhaus: big scissor-cut gouache paper in ultramarine, vermilion, lemon, magenta and leaf green on white, with real paper thickness, soft shadows and one light from the top left.
@@ -978,3 +980,25 @@ See section 4 for the format. Titles, difficulties and counts match `node docs/d
 | tee | T shape | 8 | 8 | `FFF / .F.` |
 | arrow | tower | 7 | 5 | `.6C. / FFFF` |
 | bar | long bar | 4 | 4 | `FFFF` |
+
+
+---
+
+## Appendix B. Where the build differs from the plan, and why
+
+Building the game from this file showed a few flaws in the plan. Each is fixed in the game, and written down here.
+
+1. **No floating tools.** Section 3.2 had Turn and Flip float above the selected piece. A floating control moves with the piece, so a small child (and a play script) cannot know where to press, and it can cover the very piece being turned. Turn, Flip and Fold are fixed buttons in a dock: the left column in landscape, the top bar in portrait, a strip above the tray on a phone. They are dimmed until a piece is selected. A double tap on a piece still turns it.
+2. **The puzzle screen has a text well.** Section 6.6 gave the puzzle screen no place for the spoken line, yet every line must also be shown. The board column now ends with a paper well (118 px in landscape, 104 in portrait, 156 on a phone) with the speaker's name tag and a speaker button. Selecting a piece shows its shape line there (name tag: the shape's name). The frame, sheet and cell sizes in section 6.6 shrink to fit.
+3. **Sound, Voice and the dock in portrait.** The 768x1024 plan put Sound and Voice in the tray header, which took tray room. They sit in the top bar beside Undo and Help (buttons 64 px, Home and Help 84), and on a 390 px phone they join the tools on their own strip between the well and the tray.
+4. **The play script's `next()` returns more.** Besides `from` and `to` it returns `select` (a point inside the piece as it looks now), `turns`, `flip` and `tools`. `from` is a point inside the piece as it will look after turning, at the piece's present centre, and `to` is the matching drop point; the grab point is kept while dragging. Order: flip first, then the quarter turns. A reading from the middle of the piece would fall outside a big triangle or an L shape.
+5. **The tray never re-packs.** A piece which leaves the tray leaves a gap, and returns to its own slot (also on Undo). Slots come from the piece sizes at the first deal, so a reload gives the same tray, and nothing moves under a finger.
+6. **The finale is a puzzle** (id `F`, `FINALE` in `engine.js`). The gap is the Wobble-shaped hole `6F / F9 / 9.`, the five friends are its pool, and the rule "only a piece which fills it alone fits" is the flag `whole`, which makes a piece proud unless its chips equal all the open chips. Wobble starts in the tray as orientation 0, so she needs a flip and a turn (orientation 5). It uses the same screen, hints and doorstep as every puzzle. When Wobble still waits, the screen opens with Audrey's line to her and the doorstep.
+7. **Save size.** Section 8 said a payload over 200 KB keeps only `v`, `chapter`, `solved` and `settings`. That would throw away a child's studio sheets after her own legal use. The sanitiser now drops the oldest studio sheets until the payload is under 200 KB, and falls back to the short form only if it is still too big.
+8. **Pieces shown from the back.** A flipped piece (orientation 4 to 7) is shown pale with paste streaks while it is loose, and face-up once it is flat in the hole. This keeps the finished picture in the colour of each shape.
+9. **Wheel pieces.** Slices keep upright fraction words (½ ⅓ ¼ ⅙ 1/12) as text laid over the paper, counter-turned so they always read the right way up. A slice in the tray stands with its middle line pointing up.
+10. **Studio labels.** The shape drawer's labels are short ("long rect", "big tri") so that each fits its button at 15 px; the full name and its line are spoken when the shape is added. The Scissors button reads "Cut" in the tool column.
+11. **The doorstep in portrait** is a small paper step at the right end of the tray's top edge, not beside the tray.
+12. **Counting in 3.1.** After 3.1 is solved, tapping a tile counts the squares it covers out loud and puts a number badge on it (section 5.3); the final line then says how big the garden is.
+
+Measured, not guessed: every label was measured against its button at 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844 (a script visits every scene), as were the text wells, the controls' sizes, overlaps and the page's scroll extent.

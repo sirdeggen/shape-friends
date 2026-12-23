@@ -102,7 +102,7 @@ export function enter(app, params) {
   // the text well: a line when she arrives
   const ww = P.port ? w - 48 : Math.min(0.5 * w, 520);
   const wh = small ? 168 : 120;
-  const wy = P.port ? h - Math.max(12, app.ins.b) - 92 - 12 - wh - 4 : h - 150 - Math.max(12, app.ins.b);
+  const wy = P.port ? h - Math.max(12, app.ins.b) - 92 - 12 - wh - 4 : Math.max(12, app.ins.t) + 4;
   const well = makeWell(app, root, { x: (w - ww) / 2, y: wy, w: ww, h: wh }, { size: 24, name: 'well', zIndex: 15 });
   well.el.style.opacity = '0';
   well.el.style.transition = 'opacity .4s';

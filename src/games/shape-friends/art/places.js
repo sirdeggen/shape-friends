@@ -29,7 +29,7 @@ export function placeLayout(W, H, ins = { t: 0, r: 0, b: 0, l: 0 }) {
   return {
     port, sheet, sheets, lines,
     audrey: port ? { x: 0.2 * W, footY: 0.965 * H, h: 0.26 * H } : { x: 0.14 * W, footY: 0.94 * H, h: 0.34 * H },
-    friend: port ? { x: 0.72 * W, footY: 0.955 * H, h: 0.21 * H } : { x: 0.82 * W, footY: 0.93 * H, h: 0.3 * H },
+    friend: port ? { x: 0.72 * W, footY: 0.955 * H, h: 0.21 * H } : { x: 0.66 * W, footY: 0.93 * H, h: 0.3 * H },
     doorstep: port ? { x: 0.48 * W, footY: 0.965 * H, h: 0.11 * H } : { x: 0.46 * W, footY: 0.965 * H, h: 0.12 * H },
   };
 }
@@ -122,10 +122,15 @@ const PLACES = {
   1(S, o) {
     const { w, h, u } = S;
     S.paperField(PAL.rose);
-    S.form(() => F.cloverForm(5, 0.5 * h), 0.12 * w, 0.2 * h, mix(PAL.rose, PAL.paper, 0.5), { shadow: false, rim: 0 });
-    // the half-risen sun behind the roofs
+    // the half-risen sun behind the roofs, and long cut rays of dawn fanning across the sky
     const sx = (S.port ? 0.7 : 0.8) * w;
     const sy = 0.52 * h;
+    for (let i = 0; i < 9; i += 1) {
+      const a0 = Math.PI * (1.02 + i * 0.105);
+      const a1 = a0 + 0.055;
+      const len = Math.hypot(w, h) * 1.1;
+      S.poly([[sx, sy], [sx + Math.cos(a0) * len, sy + Math.sin(a0) * len], [sx + Math.cos(a1) * len, sy + Math.sin(a1) * len]], i % 2 ? mix(PAL.rose, PAL.paper, 0.38) : mix(PAL.rose, PAL.lemon, 0.28), { shadow: false, rim: 0, strokes: 2, blotch: 0.4, speck: 0 });
+    }
     const sun = F.sunForm(6, 0.1 * Math.min(w, h * 1.1));
     S.form(sun.polys, sx, sy, PAL.lemon, { rim: 2 * u });
     S.disc(sx, sy, 0.075 * Math.min(w, h * 1.1), lighten(PAL.lemon, 0.3), { shadow: false, rim: 0, strokes: 3 });
