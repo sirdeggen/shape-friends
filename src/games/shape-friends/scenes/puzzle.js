@@ -573,7 +573,8 @@ export function enter(app, params) {
     paintPolys(c, cutEdge([roundedPoly([[2, 4], [r.w - 2, 4], [r.w - 2, r.h * 0.4 - 2], [2, r.h * 0.4 - 2]], 4)], { seed: 8, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 }), PAL.paper, { seed: 9, rim: 1.2, shadow: { dx: 2, dy: 3, blur: 4, colour: 'rgba(15,31,107,0.3)' }, strokes: 2, blotch: 0.3, speck: 0 });
     step.style.cssText = `position:absolute;left:-6px;bottom:-6px;width:${r.w + 12}px;height:${r.h * 0.4 + 12}px`;
     doorEl.append(step);
-    doorFig = makeFigure(app, wheel ? 'dot' : 'wobble', wheel ? 66 : 62, { pose: wheel ? 'sleepy' : 'waiting', x: r.w / 2, footY: r.h * 0.6 + 8 });
+    const figH = mode === 'land' ? 92 : wheel ? 66 : 62;
+    doorFig = makeFigure(app, wheel ? 'dot' : 'wobble', figH, { pose: wheel ? 'sleepy' : 'waiting', x: r.w / 2, footY: r.h * 0.6 + 8 });
     doorEl.append(doorFig.el);
     const n = state.pieces.filter((p) => p.at === 'doorstep').length;
     if (n > 1) {
@@ -761,7 +762,8 @@ export function enter(app, params) {
     const x = e.clientX;
     const y = e.clientY;
     if (!h.v) {
-      if (!h.moved && sel && views.has(sel)) tapPlace(x, y);
+      // an empty tap puts the chosen piece down only on the sheet or in the tray; anywhere else it just lets go of it
+      if (!h.moved && sel && views.has(sel) && (inRect(x, y, Ly.sheet) || inRect(x, y, Ly.tray))) tapPlace(x, y);
       else if (!h.moved) select(null);
       return;
     }
@@ -813,14 +815,33 @@ export function enter(app, params) {
       const b = E.lookBox(p.k, p.o);
       result = E.dropCover(puzzle, state, p.uid, (v.cx - origin.x) / cell - b.w / 2, (v.cy - origin.y) / cell - b.h / 2, { tx: clamp01(v.cx / W), ty: clamp01(v.cy / H) });
     }
-    if (result === 'table') keepOnTable(v, p);
+    if (result === 'table') {
+      keepOnTable(v, p);
+      // a piece left under a button could not be picked up again: it goes back to its place in the tray instead
+      if (underControl(p)) {
+        E.toTray(state, p.uid);
+        result = 'tray';
+      }
+    }
     resettle(v, result === 'flat' ? 120 : 160);
     afterDrop(result, v);
   }
   function keepOnTable(v, p) {
-    const half = wheel ? R * 0.3 : Math.max(v.w, v.h) * 0.5;
-    p.tx = Math.max(Ly.m.l + half * 0.5, Math.min(W - Ly.m.r - half * 0.5, p.tx * W)) / W;
-    p.ty = Math.max(Ly.m.t + half * 0.5, Math.min(H - Ly.m.b - half * 0.5, p.ty * H)) / H;
+    // the whole piece stays on the screen, not only its middle
+    const hw = wheel ? R * 0.3 : (v.w * v.sc) / 2;
+    const hh = wheel ? R * 0.3 : (v.h * v.sc) / 2;
+    p.tx = Math.max(Ly.m.l + hw, Math.min(W - Ly.m.r - hw, p.tx * W)) / W;
+    p.ty = Math.max(Ly.m.t + hh, Math.min(H - Ly.m.b - hh, p.ty * H)) / H;
+  }
+  /** true when a piece resting on the table would lie over a button, the line of text or the title tab */
+  function underControl(p) {
+    const v = views.get(p.uid);
+    const cx = p.tx * W;
+    const cy = p.ty * H;
+    const hw = (wheel ? R * 0.22 : (v.w * v.sc) / 2) * 0.7;
+    const hh = (wheel ? R * 0.22 : (v.h * v.sc) / 2) * 0.7;
+    const boxes = [Ly.well, ...Object.keys(chrome).map((k) => Ly.buttons[k]).filter(Boolean)];
+    return boxes.some((r) => cx + hw > r.x && cx - hw < r.x + r.w && cy + hh > r.y && cy - hh < r.y + r.h);
   }
   function afterDrop(result, v) {
     const p = v.p;
@@ -1363,6 +1384,15 @@ export function enter(app, params) {
     }
     lastInstruction = lines[lines.length - 1];
     app.lines.prepare([...lines, ...puzzleLines(id, 'out', { n: 14 })]);
+    // nothing in the tray and a friend on the step (3.3, 2.4...): the step itself says where to look
+    if (!state.pieces.some((p) => p.at === 'tray' || p.at === 'table') && waitingFriend() && !E.placedCount(state)) {
+      later(() => {
+        doorEl.classList.add('sf-callout');
+        wiggle(doorEl);
+        doorFig?.hop();
+        later(() => doorEl.classList.remove('sf-callout'), 5200);
+      }, 1600);
+    }
     if (E.placedCount(state)) {
       well.show(lastInstruction);
       return;

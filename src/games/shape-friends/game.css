@@ -337,7 +337,7 @@
   pointer-events: none;
 }
 .sf-callout {
-  filter: drop-shadow(0 0 16px #FFD81F) drop-shadow(0 0 5px #FFD81F);
+  filter: drop-shadow(0 0 3px #FBF8F0) drop-shadow(0 0 3px #FBF8F0) drop-shadow(0 0 14px #1F3FBF);
 }
 
 .sf-door {
