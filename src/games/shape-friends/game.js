@@ -6,6 +6,7 @@ import { createSounds } from './sound.js';
 import { createLines } from './voice.js';
 import { makeButton } from './art/ui.js';
 import { PAL, clearSprites } from './art/paper.js';
+import { wallState } from './art/places.js';
 import { installHook } from './testhook.js';
 import * as title from './scenes/title.js';
 import * as story from './scenes/story.js';
@@ -89,6 +90,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
     live.textContent = text;
   };
   app.save = (fn) => store.change(fn);
+  wallState.solved = () => store.data.solved;
   app.hasSave = () => hasSave(store.data);
 
   function measure() {

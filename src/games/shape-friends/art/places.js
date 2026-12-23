@@ -2,6 +2,10 @@
 import { Stage } from './stage.js';
 import { PAL, mulberry, ellipsePoly, rectPoly, smoothPoly, mix, lighten, darken, moved, cutEdge, alpha, tracePolys, grain } from './paper.js';
 import * as F from './forms.js';
+import { paintBay } from './bay.js';
+
+/** where the places read what she has solved (set by the game): the bays of chapter 5's wall show her own pictures */
+export const wallState = { solved: () => ({}) };
 
 /** shared positions for the place scene (sheets on the line, figures) */
 export function placeLayout(W, H, ins = { t: 0, r: 0, b: 0, l: 0 }) {
@@ -116,7 +120,13 @@ const roundedBox = (x, y, w, h) => [[x, y], [x + w, y], [x + w * 1.2, y + h], [x
 const sun_ = (S, k = 1) => F.sunForm(8, 0.065 * Math.min(S.w, S.h * 1.2) * k).polys;
 
 function lantern(S, x, y, r, colour) {
-  S.disc(x, y, r, lighten(colour, 0.35), { sdx: 2, sdy: 4, sblur: 6, rim: 1, squash: 1.1, strokes: 1, speck: 0, scolour: 'rgba(5,5,40,0.5)' });
+  // a soft glow of light through white paper
+  const g = S.ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+  g.addColorStop(0, 'rgba(255,248,210,0.7)');
+  g.addColorStop(1, 'rgba(255,248,210,0)');
+  S.ctx.fillStyle = g;
+  S.ctx.fillRect(x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2);
+  S.disc(x, y, r, lighten(colour, 0.55), { sdx: 2, sdy: 4, sblur: 6, rim: 1, squash: 1.1, strokes: 1, speck: 0, scolour: 'rgba(5,5,40,0.5)' });
   S.disc(x, y + r * 0.1, r * 0.72, colour, { shadow: false, rim: 0.8, squash: 1.1, strokes: 2, speck: 0 });
   S.rect(x - r * 0.3, y - r * 1.25, r * 0.6, r * 0.28, PAL.ink, { shadow: false, rim: 0, strokes: 0, speck: 0 });
 }
@@ -322,21 +332,44 @@ const PLACES = {
   },
   5(S, o) {
     const { w, h, u } = S;
-    S.paperField(PAL.deepMag);
-    S.sheet([rectPoly(-10, 0.55 * h, w + 20, 0.5 * h)], PAL.deep, { sdy: -6, sblur: 12, rim: 0 });
-    // the dark wall of the bays, as quiet rectangles
+    // a clear violet field: the night is bright with lanterns, not a dark slab
+    const violet = mix(PAL.magenta, PAL.ultra, 0.48);
+    S.paperField(violet);
+    S.sheet([rectPoly(-10, 0.62 * h, w + 20, 0.5 * h)], mix(violet, PAL.deep, 0.45), { sdy: -6, sblur: 12, rim: 0 });
+    // the bays of the wall behind the figures, each lit by a warm glow and holding the pictures she has made (the real wall, not grey boxes)
     const cols = S.port ? 2 : 3;
-    const rows = 2;
+    const rows = S.port ? 3 : 2;
+    const gap = 12 * u;
+    const bw = (w * 0.9 - gap * (cols - 1)) / cols;
+    const bh = S.port ? h * 0.2 : h * 0.3;
+    const y0 = S.port ? 0.24 * h : 0.28 * h;
+    const solved = wallState.solved();
+    const ctx0 = S.ctx;
     for (let r = 0; r < rows; r += 1) {
       for (let c = 0; c < cols; c += 1) {
-        const bw = (w * 0.9) / cols - 12 * u;
-        const bh = h * 0.28;
-        S.rect(0.05 * w + c * (bw + 12 * u), 0.3 * h + r * (bh + 12 * u), bw, bh, darken(PAL.deepMag, 0.25 + 0.1 * ((r + c) % 2)), { sdy: 5, sblur: 8, rim: 1, strokes: 2, speck: 0, scolour: 'rgba(5,5,40,0.5)' });
+        const i = r * cols + c;
+        const x = 0.05 * w + c * (bw + gap);
+        const y = y0 + r * (bh + gap);
+        const g = ctx0.createRadialGradient(x + bw / 2, y + bh / 2, 0, x + bw / 2, y + bh / 2, Math.max(bw, bh) * 0.75);
+        g.addColorStop(0, 'rgba(255,216,31,0.55)');
+        g.addColorStop(1, 'rgba(255,216,31,0)');
+        ctx0.fillStyle = g;
+        ctx0.fillRect(x - bw * 0.2, y - bh * 0.2, bw * 1.4, bh * 1.4);
+        if (i < 5) {
+          ctx0.save();
+          ctx0.shadowColor = 'rgba(30,5,60,0.45)';
+          ctx0.shadowBlur = 10 * u;
+          ctx0.shadowOffsetY = 5 * u;
+          ctx0.drawImage(paintBay(i + 1, Math.round(bw), Math.round(bh), S.dpr, solved), x, y, bw, bh);
+          ctx0.restore();
+        } else {
+          S.rect(x, y, bw, bh, '#34489F', { sdy: 5, sblur: 8, rim: 1, strokes: 0, speck: 0, scolour: 'rgba(5,5,40,0.5)' });
+        }
       }
     }
     // the quarter moon
     S.disc(0.14 * w, 0.13 * h, 0.07 * Math.min(w, h * 1.1), PAL.lemon, { sdy: 4, sblur: 8, rim: 1.4 });
-    S.disc(0.14 * w + 0.03 * Math.min(w, h * 1.1), 0.13 * h - 0.01 * h, 0.065 * Math.min(w, h * 1.1), PAL.deepMag, { shadow: false, rim: 0, strokes: 2 });
+    S.disc(0.14 * w + 0.03 * Math.min(w, h * 1.1), 0.13 * h - 0.01 * h, 0.065 * Math.min(w, h * 1.1), violet, { shadow: false, rim: 0, strokes: 0 });
     // strings of flat paper lanterns
     const cs = [PAL.tangerine, PAL.lemon, PAL.vermilion, PAL.sky, PAL.leaf, PAL.rose, PAL.magenta];
     const strings = S.port ? [[0.0, 0.06, 1.0, 0.16, 5], [0.0, 0.2, 1.0, 0.12, 5]] : [[0.2, 0.0, 1.0, 0.2, 7], [0.0, 0.16, 0.8, 0.04, 6]];
