@@ -40,6 +40,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
 
   // 3. the place of chapter 1: choose the first picture
   await sceneIs('place');
+  await page.waitForTimeout(900); // the paper wipe has to finish before the picture is taken
   await shot('place');
   await tapButton('sheet:1.1');
   await sceneIs('puzzle');

@@ -80,7 +80,7 @@ export function enter(app, params) {
   const friend = makeFigure(app, friendId, P.friend.h, { pose: 'idle', x: P.friend.x, footY: P.friend.footY, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.5 });
   root.append(audrey.el, friend.el);
   // Ro, who builds things and never speaks, keeps the bench in the Cutting Room and the plaza
-  const ro = ch === 1 || ch === 3 ? makeFigure(app, 'ro', P.friend.h * 0.78, { pose: 'idle', x: (P.port ? 0.35 : 0.43) * w, footY: P.friend.footY - 0.012 * h, anim: 'sf-breathe', delay: 0.9 }) : null;
+  const ro = ch === 1 || ch === 3 ? makeFigure(app, 'ro', P.friend.h * 0.78, { pose: 'idle', x: (P.port ? 0.35 : 0.32) * w, footY: P.friend.footY - 0.012 * h, anim: 'sf-breathe', delay: 0.9 }) : null;
   if (ro) root.append(ro.el);
   let wob = null;
   if (data.waiting.wobble) {
@@ -101,15 +101,22 @@ export function enter(app, params) {
   }
   // the text well: a line when she arrives
   const ww = P.port ? w - 48 : Math.min(0.5 * w, 520);
-  const wh = small ? 168 : 120;
-  const wy = P.port ? h - Math.max(12, app.ins.b) - 92 - 12 - wh - 4 : Math.max(12, app.ins.t) + 4;
+  // a line on arrival, at the top where it covers neither figure, and it steps aside once said
+  const wh = small ? 132 : P.port ? 84 : 120;
+  const wy = P.port ? Math.max(12, app.ins.t) + 96 : Math.max(12, app.ins.t) + 4;
   const well = makeWell(app, root, { x: (w - ww) / 2, y: wy, w: ww, h: wh }, { size: 24, name: 'well', zIndex: 15 });
   well.el.style.opacity = '0';
+  well.el.style.pointerEvents = 'none';
   well.el.style.transition = 'opacity .4s';
   const origSay = well.say;
   well.say = (lines) => {
     well.el.style.opacity = '1';
-    return origSay(lines);
+    well.el.style.pointerEvents = '';
+    return origSay(lines).then((r) => {
+      well.el.style.opacity = '0';
+      well.el.style.pointerEvents = 'none';
+      return r;
+    });
   };
   if (ch === 1 && !app.session.placeSaid) {
     app.session.placeSaid = true;
