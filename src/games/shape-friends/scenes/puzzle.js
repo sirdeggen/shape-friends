@@ -304,7 +304,7 @@ export function enter(app, params) {
         return { w: (Math.max(...xs) - Math.min(...xs)) / (R / 4) + 0.3, h: (Math.max(...ys) - Math.min(...ys)) / (R / 4) + 0.3 };
       }
       const b = E.lookBox(p.k, p.o);
-      return { w: b.w, h: b.h };
+      return { w: b.w, h: b.h, m: needsTurn ? Math.max(b.w, b.h) : b.w };
     });
     const rect = { w: Ly.piecesRect.w, h: Ly.piecesRect.h };
     return trayPack(boxes, rect, { gap: mode === 'phone' ? 6 : 10, max: wheel ? R * 0.12 : cell * 0.8, min: 8 });
@@ -429,8 +429,14 @@ export function enter(app, params) {
     } else {
       v.rot = 0;
       if (p.at === 'tray') {
+        // a piece turned in its slot may be longer one way than the other: keep it inside the tray
         const c = slotCentre(p.uid);
-        Object.assign(v, { sc: traySc, cx: c.x, cy: c.y });
+        const b = E.lookBox(p.k, p.o);
+        const hw = (b.w * cell * traySc) / 2;
+        const hh = (b.h * cell * traySc) / 2;
+        const r = Ly.piecesRect;
+        const clamp = (v2, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v2)));
+        Object.assign(v, { sc: traySc, cx: clamp(c.x, r.x + hw, r.x + r.w - hw), cy: clamp(c.y, r.y + hh, r.y + r.h - hh) });
       } else if (p.at === 'table') {
         Object.assign(v, { sc: 1, cx: p.tx * W, cy: p.ty * H });
       } else {

@@ -64,6 +64,12 @@ test('the tray packs every piece inside its rectangle, apart from each other', (
   }
 });
 
+test('a piece which can turn still fits the tray on its longest side', () => {
+  const rect = { w: 164, h: 480 };
+  const pack = trayPack([{ w: 1, h: 4, m: 4 }, { w: 2, h: 2, m: 2 }, { w: 3, h: 1, m: 3 }], rect);
+  assert.ok(pack.scale * 4 <= rect.w + 0.01, `scale ${pack.scale}`);
+});
+
 test('the wall: six cells inside the screen and apart, at every size', () => {
   for (const [W, H] of SIZES) {
     const L = wallLayout(W, H, NO_INS);

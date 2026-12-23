@@ -130,7 +130,8 @@ export function enter(app, params) {
       app.go('choice', { key: 'c4', then: ['puzzle', { id: '4.2' }] });
       return;
     }
-    app.go('puzzle', { id: pid, ...(done.has(pid) ? { view: true } : {}) });
+    // a finished picture is looked at, unless she left it halfway through another way
+    app.go('puzzle', { id: pid, ...(done.has(pid) && data.current?.id !== pid ? { view: true } : {}) });
   }
 
   app.setAmbient(ch);

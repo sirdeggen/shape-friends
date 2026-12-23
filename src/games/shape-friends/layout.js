@@ -110,7 +110,8 @@ export function trayPack(boxes, rect, { gap = 8, max = 60, min = 14 } = {}) {
     for (const b of boxes) {
       const w = b.w * s;
       const h = b.h * s;
-      if (w > rect.w) return null;
+      // a piece which can be turned must fit the tray's width on its longest side too
+      if ((b.m ?? b.w) * s > rect.w) return null;
       if (x + w > rect.w && x > 0) {
         x = 0;
         y += rowH + gap;
