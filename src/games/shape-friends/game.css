@@ -1,0 +1,270 @@
+/* Shape Friends: cut paper, lit from the top left. Everything is positioned in px by the scene code. */
+.sf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: #1F3FBF;
+  color: #1B1B2A;
+  font-family: Andika, 'Trebuchet MS', system-ui, sans-serif;
+}
+.sf-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sf-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.sf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sf-abs {
+  position: absolute;
+}
+
+/* figures */
+.sf-fig {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+.sf-fig canvas {
+  display: block;
+}
+.sf-breathe {
+  animation: sf-breathe 3.2s ease-in-out infinite;
+}
+.sf-bounce {
+  animation: sf-bounce 1.1s ease-in-out infinite;
+}
+.sf-wobble {
+  animation: sf-wobble 4.4s ease-in-out infinite;
+}
+.sf-sway {
+  animation: sf-sway 4.2s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+.sf-hop {
+  animation: sf-hop 0.7s ease-out 1;
+}
+.sf-wiggle {
+  animation: sf-wiggle 0.4s ease-in-out 2;
+}
+@keyframes sf-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.0, 1.015); }
+}
+@keyframes sf-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes sf-wobble {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50% { transform: rotate(1.4deg); }
+}
+@keyframes sf-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+@keyframes sf-hop {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-14px); }
+  100% { transform: translateY(0); }
+}
+@keyframes sf-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+.sf-drift {
+  position: absolute;
+  pointer-events: none;
+  animation: sf-drift linear infinite;
+}
+@keyframes sf-drift {
+  from { transform: translateX(-30vw); }
+  to { transform: translateX(130vw); }
+}
+.sf.paused *,
+.sf.paused *::before,
+.sf.paused *::after {
+  animation-play-state: paused !important;
+}
+.sf.calm *,
+.sf.calm *::before,
+.sf.calm *::after {
+  animation: none !important;
+  transition-duration: 0.01s !important;
+}
+
+/* paper buttons */
+.pb {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(1.5px 3px 3px rgba(15, 31, 107, 0.38));
+  transition: transform 0.08s ease-out, filter 0.08s ease-out;
+  touch-action: none;
+  cursor: pointer;
+  color: inherit;
+}
+.pb:active,
+.pb.pressed {
+  transform: translate(2px, 2px);
+  filter: drop-shadow(0.5px 1px 1px rgba(15, 31, 107, 0.38));
+}
+.pb-bg {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  pointer-events: none;
+}
+.pb-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  text-align: center;
+}
+.pb-label.disp {
+  font-family: 'Bowlby One', Andika, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.pb-sub {
+  position: absolute;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pb[hidden] {
+  display: none;
+}
+.pb.dim {
+  opacity: 0.35;
+}
+.pb.pulse {
+  animation: sf-pulse 0.9s ease-in-out 3;
+}
+@keyframes sf-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+.pb-off::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 40%;
+  height: 5px;
+  background: #E8391D;
+  border-radius: 3px;
+  transform: rotate(-35deg);
+  box-shadow: 0 0 0 2px #FBF8F0;
+  pointer-events: none;
+}
+
+/* the wipe between scenes: two cut strips */
+.sf-wipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 50;
+}
+.sf-strip {
+  position: absolute;
+  top: -5%;
+  bottom: -5%;
+  width: 120%;
+  left: -130%;
+  transform: skewX(-6deg);
+}
+.sf-strip.a { background: #E8391D; }
+.sf-strip.b { background: #1F3FBF; margin-left: -4%; }
+
+/* text wells */
+.sf-well {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 18px 26px;
+  font-size: 26px;
+  line-height: 1.35;
+  color: #1B1B2A;
+}
+.sf-well .sf-welltext {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.sf-well canvas {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  pointer-events: none;
+}
+.sf-tag {
+  position: absolute;
+  font-family: 'Bowlby One', Andika, sans-serif;
+  font-size: 17px;
+  line-height: 1;
+  padding: 7px 14px 7px 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.sf-tag span {
+  position: relative;
+}
+.sf-tag canvas {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+}
+.sf-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 31, 107, 0.35);
+}
+.sf-card {
+  position: absolute;
+}
+.sf-card canvas {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  pointer-events: none;
+}
+.sf-card-body {
+  position: relative;
+  padding: 26px 30px;
+  font-size: 24px;
+  line-height: 1.35;
+}
+.sf-card-body h2 {
+  margin: 0 0 8px;
+  font-family: 'Bowlby One', Andika, sans-serif;
+  font-weight: 400;
+  font-size: 24px;
+}
+.sf-card-body p {
+  margin: 0 0 12px;
+}

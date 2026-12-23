@@ -1,0 +1,110 @@
+// Cards that lie over a scene: the grown-ups note and the picture dialogs.
+import { PAL } from '../art/paper.js';
+import { paintPaper } from '../art/ui.js';
+import { UI, LINES } from '../story.js';
+import { VOICE_CREDIT } from '../../../sound.js';
+
+/** a paper card in the middle of a dimmed scene. Returns { el, body, close } */
+export function openCard(app, parent, { w, h, onClose, closeable = true, name = 'card', scroll = false }) {
+  const dim = document.createElement('div');
+  dim.className = 'sf-dim';
+  dim.dataset.name = `${name}-dim`;
+  dim.style.zIndex = '30';
+  const cw = Math.min(w, app.w - 24);
+  const ch = Math.min(h, app.h - 24);
+  const card = document.createElement('div');
+  card.className = 'sf-card';
+  card.style.cssText = `left:${(app.w - cw) / 2}px;top:${(app.h - ch) / 2}px;width:${cw}px;height:${ch}px;z-index:31`;
+  card.setAttribute('role', 'dialog');
+  const cv = paintPaper(cw, ch, app.dpr, { seed: 21 });
+  cv.style.width = `${cw + 28}px`;
+  cv.style.height = `${ch + 28}px`;
+  const body = document.createElement('div');
+  body.className = 'sf-card-body';
+  body.style.cssText = `width:${cw}px;height:${ch}px;${scroll ? 'overflow-y:auto;touch-action:pan-y;' : ''}`;
+  card.append(cv, body);
+  parent.append(dim, card);
+  const prev = app.info.scene;
+  const close = () => {
+    dim.remove();
+    card.remove();
+    app.info.scene = prev;
+    onClose?.();
+  };
+  if (closeable) {
+    const x = app.btn({ name: 'close', label: 'Close', icon: 'close', shape: 'circle', colour: PAL.vermilion, w: 84, h: 84, x: (app.w + cw) / 2 - 84 - 8, y: (app.h - ch) / 2 + 8, onPress: close });
+    x.style.zIndex = '32';
+    parent.append(x);
+    const old = close;
+    const wrapped = () => {
+      x.remove();
+      old();
+    };
+    dim.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      wrapped();
+    });
+    return { el: card, body, close: wrapped, dim, x };
+  }
+  return { el: card, body, close, dim };
+}
+
+export function grownups(app, parent, onClose) {
+  app.info.scene = 'grownups';
+  const c = openCard(app, parent, { w: 700, h: 720, onClose, name: 'grownups', scroll: true });
+  const g = UI.grownups;
+  c.body.innerHTML = `
+    <h2>For grown-ups</h2>
+    <p><b>What this teaches.</b> ${g.teaches}</p>
+    <p><b>Something to talk about.</b> ${g.talk}</p>
+    <p><b>Away from the screen.</b> ${g.away}</p>
+    <p><b>Credits.</b> ${g.credits} ${VOICE_CREDIT}</p>`;
+  c.body.style.padding = '30px 34px';
+  c.body.style.fontSize = app.h < 700 ? '22px' : '24px';
+  const h2 = c.body.querySelector('h2');
+  h2.style.fontSize = '30px';
+  h2.style.marginRight = '90px';
+  return c;
+}
+
+/**
+ * A question with a picture and a word on each of two equal buttons.
+ * options: [{ name, word, picture (canvas), onPress }]
+ */
+export function pictureDialog(app, parent, { line, options, onClose }) {
+  const prev = app.info.scene;
+  const cw = Math.min(640, app.w - 24);
+  const ch = 480;
+  const c = openCard(app, parent, { w: cw, h: ch, closeable: false, onClose, name: 'dialog' });
+  app.info.scene = prev;
+  c.body.style.padding = '28px 32px';
+  const p = document.createElement('p');
+  p.style.cssText = 'font-size:26px;margin:0;text-align:center;line-height:1.35';
+  p.textContent = line.text;
+  c.body.append(p);
+  const left = (app.w - cw) / 2;
+  const top = (app.h - ch) / 2;
+  const bw = 220;
+  const gap = Math.min(40, cw - 2 * bw - 24);
+  const x0 = left + (cw - 2 * bw - gap) / 2;
+  const made = options.map((o, i) => {
+    const b = app.btn({ name: o.name, label: o.word, font: 'display', size: 22, shape: 'rect', colour: o.colour || PAL.paper, w: bw, h: 250, x: x0 + i * (bw + gap), y: top + ch - 250 - 30, labelBottom: 16, onPress: () => {
+      close();
+      o.onPress();
+    } });
+    if (o.picture) {
+      o.picture.style.cssText = 'position:absolute;left:10px;top:12px;width:200px;height:170px;pointer-events:none';
+      b.append(o.picture);
+    }
+    b.style.zIndex = '32';
+    parent.append(b);
+    return b;
+  });
+  function close() {
+    made.forEach((b) => b.remove());
+    c.close();
+  }
+  app.lines.say([line], () => {});
+  return { ...c, close };
+}
+export { LINES };
