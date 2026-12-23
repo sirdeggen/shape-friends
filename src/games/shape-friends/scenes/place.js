@@ -37,7 +37,7 @@ export function enter(app, params) {
   app.info.phase = 'play';
   app.save((s) => { s.where = { scene: 'place', chapter: ch, puzzle: null }; s.chapter = Math.max(s.chapter, ch); });
   const P = placeLayout(w, h, app.ins);
-  const bg = paintPlace(ch, w, h, app.dpr, { lines: P.lines }).canvas;
+  const bg = paintPlace(ch, w, h, app.dpr, { lines: P.lines, mode: 'place' }).canvas;
   bg.className = 'sf-bg';
   bg.style.cssText = `width:${w}px;height:${h}px`;
   root.append(bg);

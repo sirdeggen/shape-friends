@@ -12,10 +12,10 @@ export function placeLayout(W, H, ins = { t: 0, r: 0, b: 0, l: 0 }) {
   const lines = [];
   if (!port) {
     const y = 0.22 * H;
-    const xs = [0.2, 0.4, 0.6, 0.8];
+    const xs = [0.17, 0.34, 0.51, 0.68];
     const tilts = [-3, 2, -2, 3];
     xs.forEach((fx, i) => sheets.push({ x: fx * W - sheet / 2, y: y + 22 + (i % 2) * 8, size: sheet, tilt: tilts[i] }));
-    lines.push({ x0: 0.04 * W, y0: y, x1: 0.96 * W, y1: y + 6, sag: 12 });
+    lines.push({ x0: 0.04 * W, y0: y, x1: 0.78 * W, y1: y + 6, sag: 12 });
   } else {
     const top = small ? 0.17 * H : 0.17 * H;
     const rows = [top, top + sheet + 56];
@@ -62,13 +62,14 @@ function stars(S, n, area, colour, size = 1) {
 }
 
 /** a row of blocky houses between x0 and x1 standing on y */
-function houses(S, x0, x1, base, hMin, hMax, colours, doorColour, seed) {
+function houses(S, x0, x1, base, hMin, hMax, colours, doorColour, seed, low = null) {
   const r = mulberry(seed);
   let x = x0;
   const out = [];
   while (x < x1) {
     const w = (70 + r() * 70) * S.u;
-    const h = (hMin + r() * (hMax - hMin)) * S.u;
+    let h = (hMin + r() * (hMax - hMin)) * S.u;
+    if (low && x + w > low[0] && x < low[1]) h = Math.min(h, low[2] * S.u);
     const roof = r() < 0.55 ? 28 * S.u : 0;
     const c = colours[Math.floor(r() * colours.length)];
     const polys = moved(F.blockForm(seed + out.length, w, h, roof), x, base - h);
@@ -110,7 +111,7 @@ function arcRibbon(x0, y0, x1, y1, peak, width) {
 }
 const roundedBox = (x, y, w, h) => [[x, y], [x + w, y], [x + w * 1.2, y + h], [x - w * 0.2, y + h]];
 
-const sun_ = (S) => F.sunForm(8, 0.065 * Math.min(S.w, S.h * 1.2)).polys;
+const sun_ = (S, k = 1) => F.sunForm(8, 0.065 * Math.min(S.w, S.h * 1.2) * k).polys;
 
 function lantern(S, x, y, r, colour) {
   S.disc(x, y, r, lighten(colour, 0.35), { sdx: 2, sdy: 4, sblur: 6, rim: 1, squash: 1.1, strokes: 1, speck: 0, scolour: 'rgba(5,5,40,0.5)' });
@@ -118,25 +119,42 @@ function lantern(S, x, y, r, colour) {
   S.rect(x - r * 0.3, y - r * 1.25, r * 0.6, r * 0.28, PAL.ink, { shadow: false, rim: 0, strokes: 0, speck: 0 });
 }
 
+/**
+ * Where the sun or moon goes, so that no sheet, figure or text well ever covers it.
+ * mode: 'place' (four sheets hang on the line), 'story', 'rest', 'choice', or 'puzzle' (the frame covers the middle anyway).
+ * k scales the light; x, y are its centre.
+ */
+export function lightFor(ch, mode, w, h) {
+  const port = h > w;
+  const y1 = { 1: 0.5, 2: 0.22, 3: 0.2, 4: 0.3, 5: 0.13 }[ch];
+  if (mode === 'place') return port ? { x: 0.5 * w, y: (ch === 4 ? 0.745 : 0.69) * h, k: ch === 4 ? 0.55 : 0.72 } : { x: 0.88 * w, y: ch === 1 ? 0.45 * h : ch === 3 ? 0.16 * h : 0.3 * h, k: ch === 4 ? 0.62 : 0.8 };
+  if (mode === 'story') return port ? { x: 0.78 * w, y: ch === 1 ? 0.3 * h : 0.2 * h, k: 0.8 } : { x: (ch === 3 ? 0.3 : 0.52) * w, y: ch === 1 ? 0.5 * h : ch === 4 ? 0.3 * h : ch === 3 ? 0.15 * h : 0.26 * h, k: 0.85 };
+  if (mode === 'choice') return port ? { x: 0.78 * w, y: 0.8 * h, k: 0.7 } : { x: 0.86 * w, y: ch === 2 ? 0.26 * h : 0.3 * h, k: 0.75 };
+  if (mode === 'rest') return port ? { x: 0.7 * w, y: 0.76 * h, k: 0.65 } : { x: 0.6 * w, y: 0.6 * h, k: 0.62 };
+  // a puzzle: the frame fills the middle, so a small sun or moon rises in the free left column
+  if (mode === 'puzzle' && !port && ch !== 5) return { x: 0.1 * w, y: 0.52 * h, k: 0.42 };
+  return { x: (port ? 0.7 : 0.8) * w, y: port && ch === 4 ? 0.28 * h : y1 * h, k: 1, fallback: true };
+}
+
 const PLACES = {
   1(S, o) {
     const { w, h, u } = S;
     S.paperField(PAL.rose);
     // the half-risen sun behind the roofs, and long cut rays of dawn fanning across the sky
-    const sx = (S.port ? 0.7 : 0.8) * w;
-    const sy = 0.52 * h;
+    const sx = S.lt.x;
+    const sy = S.lt.fallback ? 0.52 * h : S.lt.y;
     for (let i = 0; i < 9; i += 1) {
       const a0 = Math.PI * (1.02 + i * 0.105);
       const a1 = a0 + 0.055;
       const len = Math.hypot(w, h) * 1.1;
       S.poly([[sx, sy], [sx + Math.cos(a0) * len, sy + Math.sin(a0) * len], [sx + Math.cos(a1) * len, sy + Math.sin(a1) * len]], i % 2 ? mix(PAL.rose, PAL.paper, 0.38) : mix(PAL.rose, PAL.lemon, 0.28), { shadow: false, rim: 0, strokes: 2, blotch: 0.4, speck: 0 });
     }
-    const sun = F.sunForm(6, 0.1 * Math.min(w, h * 1.1));
+    const sun = F.sunForm(6, 0.1 * Math.min(w, h * 1.1) * S.lt.k);
     S.form(sun.polys, sx, sy, PAL.lemon, { rim: 2 * u });
-    S.disc(sx, sy, 0.075 * Math.min(w, h * 1.1), lighten(PAL.lemon, 0.3), { shadow: false, rim: 0, strokes: 3 });
+    S.disc(sx, sy, 0.075 * Math.min(w, h * 1.1) * S.lt.k, lighten(PAL.lemon, 0.3), { shadow: false, rim: 0, strokes: 3 });
     stars(S, 8, [0.04 * w, 0.03 * h, 0.55 * w, 0.2 * h], PAL.paper, 0.8);
     // rooftops of ultramarine blocks
-    houses(S, -20, w + 20, 0.72 * h, 70, 150, [PAL.ultra, PAL.deep, mix(PAL.ultra, PAL.deep, 0.5), PAL.vermilion], PAL.magenta, 21);
+    houses(S, -20, w + 20, 0.72 * h, 70, 150, [PAL.ultra, PAL.deep, mix(PAL.ultra, PAL.deep, 0.5), PAL.vermilion], PAL.magenta, 21, [sx - 110 * S.lt.k * u, sx + 110 * S.lt.k * u, S.lt.fallback ? 150 : 46]);
     // the floor of the rooftop studio is lemon, the bench is tangerine
     S.form(() => F.hillForm(8, w * 1.1, 0.34 * h, 2, 0.2), 0.5 * w, 0.83 * h, PAL.lemon, { sdy: -6, sblur: 12 });
     S.sheet([rectPoly(-10, 0.9 * h, w + 20, 0.12 * h)], PAL.tangerine, { sdy: -5, sblur: 8, rim: 1.5 * u });
@@ -148,7 +166,7 @@ const PLACES = {
   2(S, o) {
     const { w, h, u } = S;
     S.paperField(PAL.sky);
-    S.form(() => F.cloudForm(2, 0.5 * w, 0.2 * h), 0.78 * w, 0.2 * h, PAL.paper, { sdy: 8, rim: 1 });
+    S.form(() => F.cloudForm(2, 0.5 * w, 0.2 * h), (S.lt.fallback ? 0.78 : 0.42) * w, 0.2 * h, PAL.paper, { sdy: 8, rim: 1 });
     S.form(() => F.cloudForm(9, 0.4 * w, 0.17 * h), 0.2 * w, 0.42 * h, PAL.paper, { sdy: 8, rim: 1 });
     // the street: houses of vermilion and ultramarine with magenta doors
     houses(S, -20, w + 20, 0.78 * h, 150, 300, [PAL.vermilion, PAL.ultra, mix(PAL.vermilion, PAL.magenta, 0.4), PAL.deep], PAL.magenta, 33);
@@ -180,7 +198,7 @@ const PLACES = {
     }
     ctx.stroke();
     ctx.restore();
-    S.form(sun_(S), 0.3 * w, 0.2 * h, PAL.lemon, { rim: 1.5 * u });
+    S.form(sun_(S, S.lt.k), S.lt.fallback ? 0.3 * w : S.lt.x, S.lt.fallback ? 0.2 * h : S.lt.y, PAL.lemon, { rim: 1.5 * u });
     if (!o.noLine) o.lines?.forEach((ln) => line(S, ln));
   },
   3(S, o) {
@@ -240,11 +258,11 @@ const PLACES = {
     const trunkW = 12 * u;
     for (const tx of [0.07, 0.94]) {
       S.sheet([rectPoly(tx * w - trunkW / 2, 0.42 * h, trunkW, 0.26 * h)], darken(PAL.tangerine, 0.25), { rim: 1, strokes: 1 });
-      S.form(() => F.blob(9 + Math.floor(tx * 10), 0.2 * w, 0.28 * h, 9), tx * w, 0.35 * h, PAL.leaf, { rim: 1.4, sdy: 8, sblur: 10 });
+      S.form(() => F.blob(9 + Math.floor(tx * 10), 0.2 * w, 0.28 * h, 9), tx * w, 0.4 * h, PAL.leaf, { rim: 1.4, sdy: 8, sblur: 10 });
     }
     S.castShadow([rectPoly(0.07 * w - 6, 0.5 * h, 12, 0.18 * h)], 0.68 * h, 1.7, 0.05, 'rgba(122,18,80,0.28)');
     // the low tangerine sun
-    S.disc(0.06 * w, 0.2 * h, 0.07 * Math.min(w, h), PAL.tangerine, { sdy: 6, sblur: 10, rim: 1.4 });
+    S.disc(S.lt.fallback ? 0.06 * w : S.lt.x, S.lt.fallback ? 0.2 * h : S.lt.y, 0.07 * Math.min(w, h) * S.lt.k, PAL.tangerine, { sdy: 6, sblur: 10, rim: 1.4 });
     if (!o.noLine) o.lines?.forEach((ln) => line(S, ln));
   },
   4(S, o) {
@@ -254,9 +272,9 @@ const PLACES = {
     S.form(() => F.waveBand(5, w * 1.1, 0.34 * h, 7), 0.5 * w, 0.62 * h, PAL.magenta, { sdy: -4, sblur: 10 });
     S.form(() => F.waveBand(6, w * 1.1, 0.22 * h, 6), 0.55 * w, 0.66 * h, PAL.vermilion, { sdy: -4, sblur: 10 });
     // the great lemon moon and its ring of ticks
-    const mx = (S.port ? 0.62 : 0.68) * w;
-    const my = (S.port ? 0.28 : 0.3) * h;
-    const mr = (S.port ? 0.2 : 0.16) * w;
+    const mx = S.lt.fallback ? (S.port ? 0.62 : 0.68) * w : S.lt.x;
+    const my = S.lt.fallback ? (S.port ? 0.28 : 0.3) * h : S.lt.y;
+    const mr = (S.port ? 0.2 : 0.16) * w * S.lt.k;
     for (let i = 0; i < 20; i += 1) {
       const a = (i / 20) * Math.PI * 2;
       const r0 = mr * 1.12;
@@ -330,6 +348,7 @@ const PLACES = {
 /** a place, painted for this screen. opts: { lines } washing lines to draw (place scene), { noLine } */
 export function paintPlace(ch, w, h, dpr, opts = {}) {
   const S = new Stage(w, h, dpr, 100 + ch * 17);
+  S.lt = lightFor(ch, opts.mode || 'puzzle', w, h);
   (PLACES[ch] || PLACES[1])(S, opts);
   S.light(0.18 * w, 0.1 * h, 0.75 * w, ch === 5 || ch === 4 ? 0.1 : 0.2);
   return { canvas: S.canvas };

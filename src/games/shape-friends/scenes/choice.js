@@ -18,7 +18,7 @@ export function enter(app, params) {
   app.info.kind = null;
   app.info.phase = 'play';
   const { w, h } = app;
-  const bg = paintPlace(ch, w, h, app.dpr, { noLine: true }).canvas;
+  const bg = paintPlace(ch, w, h, app.dpr, { noLine: true, mode: 'choice' }).canvas;
   bg.className = 'sf-bg';
   bg.style.cssText = `width:${w}px;height:${h}px`;
   root.append(bg);

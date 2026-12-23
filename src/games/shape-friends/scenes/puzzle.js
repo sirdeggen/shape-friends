@@ -138,7 +138,7 @@ export function enter(app, params) {
   app.info.total = puzzle.solution.length;
 
   // ---- background, frame, mat, sheet ----
-  const bgCv = paintPlace(ch, W, H, dpr, { noLine: true }).canvas;
+  const bgCv = paintPlace(ch, W, H, dpr, { noLine: true, mode: 'puzzle' }).canvas;
   bgCv.className = 'sf-bg';
   bgCv.style.cssText = `width:${W}px;height:${H}px;z-index:0`;
   root.append(bgCv);

@@ -22,7 +22,7 @@ export function enter(app, params) {
   app.info.kind = null;
   app.info.phase = 'play';
   app.save((d) => { d.where = { scene: 'rest', chapter: ch, puzzle: null }; d.chapter = Math.max(d.chapter, ch); });
-  const bg = paintPlace(ch, w, h, app.dpr, { noLine: true }).canvas;
+  const bg = paintPlace(ch, w, h, app.dpr, { noLine: true, mode: 'rest' }).canvas;
   bg.className = 'sf-bg';
   bg.style.cssText = `width:${w}px;height:${h}px`;
   root.append(bg);

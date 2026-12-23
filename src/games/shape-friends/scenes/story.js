@@ -44,7 +44,7 @@ export function enter(app, params) {
       buildWall(app, bgHolder, { finale: ['F4', 'F5', 'F6', 'F7'].includes(beat.id), interactive: false });
     } else {
       if (!bgs.has(beat.place)) {
-        const cv = paintPlace(beat.place, w, h, app.dpr, { noLine: true }).canvas;
+        const cv = paintPlace(beat.place, w, h, app.dpr, { noLine: true, mode: 'story' }).canvas;
         cv.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`;
         bgs.set(beat.place, cv);
       }
