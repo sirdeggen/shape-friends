@@ -6,6 +6,7 @@ import { BEAT_KEYS, PUZZLE_IDS } from './story.js';
 export const KEY = 'sparkle-games:shape-friends';
 export const VERSION = 2;
 export const SCENES = ['title', 'story', 'place', 'puzzle', 'rest', 'wall', 'studio'];
+export const MAX_STUDIO_SHEETS = 36;
 export const TIPS = ['turn', 'flip', 'fold', 'names', 'right', 'studio'];
 export const PAPER_COLOURS = ['ultramarine', 'vermilion', 'lemon', 'magenta', 'leaf', 'tangerine', 'sky', 'white', 'ink'];
 const LIMIT = 200 * 1024;
@@ -117,7 +118,7 @@ export function sanitize(raw) {
   if (isObj(raw.waiting)) d.waiting = { wobble: raw.waiting.wobble === true, twelfth: raw.waiting.twelfth === true };
   if (isObj(raw.choices)) d.choices = { c2: int(raw.choices.c2, 0, 2, 0), c4: int(raw.choices.c4, 0, 2, 0) };
   if (isObj(raw.settings)) d.settings = { sound: raw.settings.sound !== false, voice: raw.settings.voice !== false };
-  if (Array.isArray(raw.studio)) d.studio = raw.studio.slice(0, 12).map(sanitizeSheet).filter(Boolean);
+  if (Array.isArray(raw.studio)) d.studio = raw.studio.slice(0, MAX_STUDIO_SHEETS).map(sanitizeSheet).filter(Boolean);
   d.finale = raw.finale === true;
   d.welcomeBack = raw.welcomeBack === true;
   // furthest chapter reached can never be behind what she has solved

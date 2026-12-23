@@ -9,13 +9,13 @@ import { makeFigure } from '../art/figure.js';
 import { pictureDialog, openCard } from './overlays.js';
 import { miniWall } from '../art/mini.js';
 import { LINES, nameLine, shapeName } from '../story.js';
-import { PAPER_COLOURS } from '../save.js';
+import { PAPER_COLOURS, MAX_STUDIO_SHEETS } from '../save.js';
 
 const SWATCH = { ultramarine: PAL.ultra, vermilion: PAL.vermilion, lemon: PAL.lemon, magenta: PAL.magenta, leaf: PAL.leaf, tangerine: PAL.tangerine, sky: PAL.sky, white: PAL.paper, ink: PAL.ink };
 const SHEET_W = 600;
 const SHEET_H = 450;
 const MAX_SHAPES = 60;
-const MAX_SHEETS = 12;
+const MAX_SHEETS = MAX_STUDIO_SHEETS;
 
 // ---- geometry helpers ----
 export function simplify(points, tol) {
@@ -118,11 +118,11 @@ export function enter(app, params) {
 
   // ---- layout ----
   const big = phone ? 64 : 72;
-  const sheetScale = port ? Math.min((w - 2 * m - 56) / SHEET_W, 1.2) : Math.min(1.5, (w - 112 - m - 310) / SHEET_W, (h - 100 - 170 - mb) / SHEET_H);
+  const sheetScale = port ? Math.min((w - 2 * m - 56) / SHEET_W, 1.2) : Math.min(1.5, (w - 112 - m - 268) / SHEET_W, (h - 100 - 100 - mb) / SHEET_H);
   const sw = Math.round(SHEET_W * sheetScale);
   const sh = Math.round(SHEET_H * sheetScale);
   const sx = port ? Math.round((w - sw) / 2) : m + 100;
-  const sy = port ? Math.max(112, app.ins.t + 100) : Math.max(100, app.ins.t + 92);
+  const sy = port ? Math.max(140, app.ins.t + 128) : Math.max(100, app.ins.t + 92);
   const sc = sw / SHEET_W;
   const fr = paintFrame(sw + 56, sh + 56, app.dpr, { outer: 22, inner: 11, seed: 41 });
   fr.style.cssText = `position:absolute;left:${sx - 40}px;top:${sy - 40}px;width:${sw + 80}px;height:${sh + 80}px;pointer-events:none;z-index:1`;
@@ -435,9 +435,9 @@ export function enter(app, params) {
   };
   if (!port) {
     place(tools, m, y, 1, 10);
-    place(acts, sx - 4, sy + sh + 28, 8, 6, big + 6);
-    const swY = sy + sh + 28 + big + 14;
-    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, sx - 4 + i * 66, swY));
+    // Turn and Flip and the rest are spaced apart; the paper colours are a drawer of pots in the right column
+    place(acts, sx - 4, sy + sh + 28, 8, 6, big + 10);
+    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, sx + sw + 48 + (i % 3) * 74, sy + Math.floor(i / 3) * 74));
   } else if (!phone) {
     const rowY = sy + sh + 24;
     place(tools, Math.max(m, (w - (5 * big + 4 * 8)) / 2), rowY, 5, 8);
@@ -565,28 +565,37 @@ export function enter(app, params) {
   strip.className = 'sf-layer';
   strip.style.zIndex = '12';
   root.append(strip);
-  const thumbW = phone ? 64 : 88;
+  const thumbW = phone ? 64 : port ? 88 : 66;
   const thumbH = Math.round(thumbW * 0.75);
+  // sheets are shown a page at a time, newest page first: none is ever thrown away to make room
+  const slots = Math.floor((w - 2 * m + 10) / (thumbW + 10));
+  const PAGE = port ? Math.max(3, slots - 2) : 9; // in a row, the last two places are for Older and Newer
+  let page = 0;
   function drawStrip() {
     strip.textContent = '';
     const sheets = data.studio.slice();
     if (!sheets.includes(sheet) && sheet.shapes.length) sheets.push(sheet);
-    const per = phone ? 99 : port ? Math.max(3, Math.floor((w - 2 * m) / (thumbW + 10))) : 3;
-    const x0 = port ? m : sx + sw + 50;
-    const y0 = port ? (phone ? h - mb - 68 : h - mb - 2 * (thumbH + 12)) : sy;
-    sheets.forEach((s, i) => {
-      const b = app.btn({ name: `studio-sheet:${i}`, aria: `Sheet ${i + 1}`, shape: 'rect', colour: PAL.paper, w: Math.max(64, thumbW), h: Math.max(64, thumbH), x: x0 + (i % per) * (thumbW + 10), y: y0 + Math.floor(i / per) * (thumbH + 12), onPress: () => openSheet(i) });
+    const pages = Math.max(1, Math.ceil(sheets.length / PAGE));
+    page = Math.max(0, Math.min(page, pages - 1));
+    const end = sheets.length - page * PAGE;
+    const first = Math.max(0, end - PAGE);
+    const per = phone ? 99 : port ? PAGE : 3;
+    const x0 = port ? m : sx + sw + 48;
+    const y0 = port ? (phone ? h - mb - 68 : h - mb - (thumbH + 12)) : sy + 3 * 74 + 18;
+    sheets.slice(first, end).forEach((s, k) => {
+      const i = first + k;
+      const b = app.btn({ name: `studio-sheet:${i}`, aria: `Sheet ${i + 1}`, shape: 'rect', colour: PAL.paper, w: Math.max(64, thumbW), h: Math.max(64, thumbH), x: x0 + (k % per) * (thumbW + 10), y: y0 + Math.floor(k / per) * (Math.max(64, thumbH) + 10), onPress: () => openSheet(i) });
       const t = makeCanvas(thumbW * app.dpr, thumbH * app.dpr);
       const tc = t.getContext('2d');
       tc.scale(app.dpr, app.dpr);
-      const k = thumbW / SHEET_W;
+      const k2 = thumbW / SHEET_W;
       tc.fillStyle = PAL.paper;
       tc.fillRect(0, 0, thumbW, thumbH);
       for (const s2 of s.shapes) {
         tc.save();
-        tc.translate(s2.x * k, s2.y * k);
+        tc.translate(s2.x * k2, s2.y * k2);
         tc.rotate((s2.rot * Math.PI) / 180);
-        tc.scale((s2.flip ? -1 : 1) * s2.s * k, s2.s * k);
+        tc.scale((s2.flip ? -1 : 1) * s2.s * k2, s2.s * k2);
         tc.fillStyle = SWATCH[s2.c] || PAL.ultra;
         tc.beginPath();
         s2.poly.forEach(([px, py], j) => (j ? tc.lineTo(px, py) : tc.moveTo(px, py)));
@@ -594,11 +603,23 @@ export function enter(app, params) {
         tc.fill();
         tc.restore();
       }
-      t.style.cssText = `position:absolute;left:0;top:0;width:${thumbW}px;height:${thumbH}px;pointer-events:none;outline:${s === sheet ? `3px solid ${PAL.lemon}` : 'none'}`;
+      t.style.cssText = `position:absolute;left:0;top:${(Math.max(64, thumbH) - thumbH) / 2}px;width:${thumbW}px;height:${thumbH}px;pointer-events:none;outline:${s === sheet ? `3px solid ${PAL.lemon}` : 'none'}`;
       b.append(t);
       b.style.zIndex = '12';
       strip.append(b);
     });
+    if (pages > 1) {
+      const rows = port ? 1 : Math.ceil((end - first) / per);
+      const py = port ? y0 : y0 + rows * (Math.max(64, thumbH) + 10);
+      const step = thumbW + 10;
+      for (const [j, [name, icon, label, dir, ok]] of [['studio-older', 'arrowleft', 'Older', 1, page < pages - 1], ['studio-newer', 'arrow', 'Newer', -1, page > 0]].entries()) {
+        const bw2 = port ? Math.max(64, thumbW) : 72;
+        const pb = app.btn({ name, label, icon, shape: 'rect', colour: PAL.sky, w: bw2, h: 66, x: port ? x0 + (PAGE + j) * step : x0 + j * 80, y: py, size: 15, onPress: () => { page += dir; drawStrip(); } });
+        pb.style.zIndex = '12';
+        if (!ok) pb.classList.add('dim');
+        strip.append(pb);
+      }
+    }
   }
   function openSheet(i) {
     if (data.studio[i] === sheet) return;
@@ -624,7 +645,7 @@ export function enter(app, params) {
     };
     if (data.studio.length >= MAX_SHEETS && sheet.shapes.length) {
       pictureDialog(app, root, {
-        line: { who: 'narrator', text: 'The twelfth sheet will replace the oldest. Cut a new one?' },
+        line: { who: 'narrator', text: 'The shelf is full. Your oldest sheet will be put away.' },
         options: [
           { name: 'yes', word: 'New sheet', picture: miniWall(200, 150, app.dpr, { filled: 6 }), onPress: () => { data.studio.shift(); fresh(); } },
           { name: 'keep', word: 'Keep going', picture: miniWall(200, 150, app.dpr, { filled: 3 }), onPress: () => {} },
@@ -637,7 +658,7 @@ export function enter(app, params) {
   }
 
   // ---- Dot, and a word ----
-  const dot = makeFigure(app, 'dot', Math.min(0.22 * h, 160), { pose: 'idle', x: w - mr - 70, footY: h - 4, anim: 'sf-bounce' });
+  const dot = makeFigure(app, 'dot', Math.min(port ? 0.16 * h : 0.25 * h, 200), { pose: 'idle', x: w - mr - 70, footY: h - 4, anim: 'sf-bounce' });
   dot.el.style.zIndex = '6';
   root.append(dot.el);
   function sayFirst() {
@@ -650,7 +671,7 @@ export function enter(app, params) {
   const bubble = document.createElement('div');
   bubble.className = 'sf-bubble';
   bubble.setAttribute('aria-live', 'polite');
-  bubble.style.cssText = `right:${mr + 10}px;bottom:${Math.min(0.22 * h, 160) + 14}px;z-index:30;display:none;max-width:${Math.min(320, w - 40)}px`;
+  bubble.style.cssText = `right:${mr + 10}px;bottom:${Math.min(port ? 0.16 * h : 0.25 * h, 200) + 14}px;z-index:30;display:none;max-width:${Math.min(320, w - 40)}px`;
   root.append(bubble);
   function dotSay(text) {
     bubble.textContent = text;

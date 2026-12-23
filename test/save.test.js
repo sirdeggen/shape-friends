@@ -71,8 +71,8 @@ test('a mid-puzzle state survives a round trip and a damaged one is dropped', ()
 test('oversized studio data is cut down and every number is clamped', () => {
   const shape = { poly: Array.from({ length: 80 }, (_, i) => [i * 5000, -9e9]), c: 'pink', x: 1e9, y: NaN, rot: 900, flip: 'yes', s: 99 };
   const sheet = { id: 'a', shapes: Array.from({ length: 90 }, () => shape) };
-  const s = sanitize({ v: 2, studio: Array.from({ length: 20 }, () => sheet) });
-  assert.ok(s.studio.length <= 12);
+  const s = sanitize({ v: 2, studio: Array.from({ length: 50 }, () => sheet) });
+  assert.ok(s.studio.length <= 36);
   for (const sh of s.studio) {
     assert.ok(sh.shapes.length <= 60);
     for (const q of sh.shapes) {
