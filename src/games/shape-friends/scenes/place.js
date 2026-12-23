@@ -79,6 +79,9 @@ export function enter(app, params) {
   const friendId = chapter.friend;
   const friend = makeFigure(app, friendId, P.friend.h, { pose: 'idle', x: P.friend.x, footY: P.friend.footY, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.5 });
   root.append(audrey.el, friend.el);
+  // Ro, who builds things and never speaks, keeps the bench in the Cutting Room and the plaza
+  const ro = ch === 1 || ch === 3 ? makeFigure(app, 'ro', P.friend.h * 0.78, { pose: 'idle', x: (P.port ? 0.35 : 0.43) * w, footY: P.friend.footY - 0.012 * h, anim: 'sf-breathe', delay: 0.9 }) : null;
+  if (ro) root.append(ro.el);
   let wob = null;
   if (data.waiting.wobble) {
     wob = makeFigure(app, 'wobble', P.doorstep.h, { pose: 'waiting', x: P.doorstep.x, footY: P.doorstep.footY });
@@ -139,6 +142,7 @@ export function enter(app, params) {
     exit() {
       audrey.destroy();
       friend.destroy();
+      ro?.destroy();
       wob?.destroy();
       well.destroy();
       root.remove();
