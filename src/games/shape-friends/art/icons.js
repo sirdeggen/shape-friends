@@ -195,6 +195,10 @@ const ICONS = {
     poly(ctx, [[0.2, -0.85], [0.8, -0.25], [0.2, -0.25]]);
     ctx.restore();
   },
+  arrowleft(ctx) {
+    ctx.scale(-1, 1);
+    ICONS.arrow(ctx);
+  },
   stay(ctx) {
     ICONS.look(ctx);
   },
