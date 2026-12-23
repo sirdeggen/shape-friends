@@ -6,6 +6,7 @@ import { PUZZLES } from './puzzles.mjs';
 const N = 12;
 const pool = (k) => Object.entries(k).map(([id, count]) => ({ id, rows: SHAPES[id].rows, count }));
 let bad = 0;
+
 const fail = (m) => { bad += 1; console.log('FAIL', m); };
 
 // Wobble must be lopsided: 8 different looks, five sides, no inward corner.
@@ -15,6 +16,17 @@ const fail = (m) => { bad += 1; console.log('FAIL', m); };
   if (L.looks(w) !== 8 || p.sides !== 5 || p.reflex) fail('wobble is not lopsided');
 }
 
+for (const [id, sh] of Object.entries(SHAPES)) {
+  const pr = L.properties(L.fromRows(sh.rows));
+  if (pr.sides !== sh.sides || pr.right !== sh.right) fail(`${id}: says ${sh.sides} sides / ${sh.right} right angles, measured ${pr.sides} / ${pr.right}`);
+}
+const MIRROR = (chips) => chips.map((k) => { const [a, b] = k.split(',').map(Number); return `${36 - a},${b}`; });
+for (const puz of PUZZLES.filter((q) => q.type === 'mirror')) {
+  const given = puz.given.flatMap(([id, o, dx, dy]) => L.shift(L.transform(L.fromRows(SHAPES[id].rows), o), dx, dy));
+  if (new Set(given).size !== given.length) fail(`${puz.id} given pieces overlap`);
+  const want = MIRROR(given).sort().join('|');
+  if (L.fromRows(puz.board).sort().join('|') !== want) fail(`${puz.id} board is not the mirror of the given half`);
+}
 function cellsOf(p, start) {
   const c = [];
   for (let i = 0; i < p.len; i += 1) {
@@ -67,6 +79,16 @@ for (const puz of PUZZLES) {
     const area = puz.pool.reduce((a, p) => a + p.len * (p.ring === 'both' ? 2 : 1) * p.count, 0);
     if (area < cells - given) fail(`${puz.id} pool too small`);
     if (!count) fail(`${puz.id} has no solution`);
+    {
+      const used = new Set(puz.given.flatMap((g) => cellsOf({ len: g.len, ring: 'out' }, g.start)));
+      let ok = true;
+      for (const sol of puz.solution) {
+        const p = puz.pool.find((q) => q.id === sol.id);
+        for (const c of cellsOf({ len: p.len, ring: p.ring || 'out' }, sol.start)) { if (used.has(c)) ok = false; used.add(c); }
+      }
+      const total = puz.rings === 2 ? 24 : 12;
+      if (!ok || used.size !== total) fail(`${puz.id} stored wheel solution is wrong`);
+    }
     if (puz.odd && wheelCount(puz, puz.odd) === count && puz.pool.find((p) => p.id === puz.odd).count) note = 'odd piece not needed';
   } else {
     const board = L.fromRows(puz.board);
