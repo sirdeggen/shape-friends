@@ -27,6 +27,23 @@ export function titleLayout(w, h) {
       feet: { audrey: 0.85, quad: 0.84, tri: 0.855, dot: 0.86, ro: 0.835, wobble: 0.82 },
     };
   }
+  const phone = Math.min(w, h) < 500;
+  if (phone) {
+    const q5 = Math.min(112, (0.92 * w) / 5);
+    const q7 = Math.min(112, (0.92 * w) / 7);
+    return {
+      port, u, phone,
+      sun: { x: 0.78 * w, y: 0.44 * h, r: 0.075 * w },
+      hillTop: 0.5 * h,
+      pole: { x: 0.04 * w, y0: 0.12 * h, y1: 0.58 * h },
+      strings: [
+        { x0: 0.04 * w, y0: 0.14 * h, x1: 0.96 * w, y1: 0.152 * h, sag: 0.02 * h, text: 'SHAPE', pw: q5 },
+        { x0: 0.04 * w, y0: 0.26 * h, x1: 0.96 * w, y1: 0.272 * h, sag: 0.02 * h, text: 'FRIENDS', pw: q7 },
+      ],
+      figures: { audrey: [0.2, 0.2], quad: [0.42, 0.15], tri: [0.59, 0.115], dot: [0.75, 0.105], ro: [0.91, 0.13], wobble: [0.12, 0.07] },
+      feet: { audrey: 0.655, quad: 0.645, tri: 0.66, dot: 0.665, ro: 0.64, wobble: 0.66 },
+    };
+  }
   const pw5 = Math.min(112, (0.9 * w) / 5);
   const pw7 = Math.min(112, (0.9 * w) / 7);
   return {

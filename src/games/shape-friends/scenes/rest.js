@@ -29,9 +29,10 @@ export function enter(app, params) {
   app.chrome(root);
 
   // the bay, on a spotlight of its own colour
-  const bay = port ? Math.min(w - 48, 520, h * 0.42) : Math.min(h * 0.62, w * 0.48);
-  const bx = port ? (w - bay) / 2 : Math.max(36, w * 0.06);
-  const by = port ? 112 : Math.max(90, h * 0.1);
+  const phone = Math.min(w, h) < 500;
+  const bay = phone ? Math.min(250, w * 0.64) : port ? Math.min(w - 48, 520, h * 0.42) : Math.min(h * 0.62, w * 0.48);
+  const bx = phone ? 12 : port ? (w - bay) / 2 : Math.max(36, w * 0.06);
+  const by = phone ? 100 : port ? 112 : Math.max(104, h * 0.1);
   const spot = document.createElement('div');
   const f = BAY_FIELD[ch];
   spot.style.cssText = `position:absolute;left:${bx - bay * 0.35}px;top:${by - bay * 0.3}px;width:${bay * 1.7}px;height:${bay * 1.6}px;border-radius:50%;background:radial-gradient(closest-side, ${f}66, ${f}00);pointer-events:none`;
@@ -42,45 +43,44 @@ export function enter(app, params) {
 
   // the friend of the chapter and Audrey, glad
   const friendId = chapter.friend;
-  const feet = port ? by + bay + 0.26 * h : 0.8 * h;
-  const aud = makeFigure(app, 'audrey', (port ? 0.22 : 0.36) * h, { pose: 'glad', x: port ? 0.28 * w : 0.7 * w, footY: port ? feet : 0.8 * h, anim: 'sf-breathe' });
-  const fr = makeFigure(app, friendId, (port ? 0.2 : 0.3) * h, { pose: friendId === 'wobble' ? 'glad' : 'glad', x: port ? 0.72 * w : 0.88 * w, footY: port ? feet : 0.8 * h, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.4 });
+  const feet = phone ? by + bay : port ? by + bay + 0.26 * h : 0.8 * h;
+  const aud = makeFigure(app, 'audrey', phone ? 0.14 * h : (port ? 0.22 : 0.36) * h, { pose: 'glad', x: phone ? w - 68 : port ? 0.28 * w : 0.7 * w, footY: port ? feet : 0.8 * h, anim: 'sf-breathe' });
+  const fr = makeFigure(app, friendId, phone ? 0.11 * h : (port ? 0.2 : 0.3) * h, { pose: 'glad', x: phone ? w - 30 : port ? 0.72 * w : 0.88 * w, footY: port ? feet : 0.8 * h, anim: friendId === 'dot' ? 'sf-bounce' : 'sf-breathe', delay: 0.4 });
   root.append(aud.el, fr.el);
   if (!port && data.waiting.wobble) void 0;
 
   // the line
   const ww = port ? w - 48 : Math.min(w - bx - bay - 60, 480);
-  const wrect = port ? { x: 24, y: by + bay + 12, w: ww, h: 104 } : { x: bx + bay + 28, y: by + 6, w: ww, h: 120 };
+  const wrect = port ? { x: phone ? 12 : 24, y: by + bay + 12, w: phone ? w - 24 : ww, h: phone ? 130 : 104 } : { x: bx + bay + 28, y: by + 6, w: ww, h: 120 };
   const well = makeWell(app, root, wrect, { size: 24, name: 'well', zIndex: 20 });
   const lines = REST[ch] || [];
   const intro = () => app.lines.say(lines, (l) => well.show(l));
 
   // three equal cards
-  const cw = 220;
+  const gap = 14;
+  const cols = w >= 3 * 200 + 2 * gap + 40 ? 3 : 2;
+  const cw = Math.min(220, Math.floor((w - 2 * 14 - (cols - 1) * gap) / cols));
   const chh = 120;
-  const gap = 20;
   const cards = [
     { name: 'stay', label: 'Stay and look', icon: 'look', colour: PAL.sky, onPress: () => app.go('wall', { back: ['rest', { chapter: ch }] }) },
     { name: 'nextchapter', label: ch === 5 ? 'The wall' : 'Next chapter', icon: 'arrow', colour: PAL.leaf, onPress: () => (ch === 5 ? app.go('story', { key: 'F', then: ['puzzle', { id: 'F' }] }) : startChapter(app, ch + 1)) },
     { name: 'free', label: 'Free play', icon: 'scissors', colour: PAL.magenta, onPress: () => app.go('studio', { back: ['rest', { chapter: ch }] }) },
   ];
   const mb = Math.max(18, app.ins.b + 8);
-  const total = 3 * cw + 2 * gap;
-  const small = w < 3 * cw + 2 * gap + 40;
+  const rowsN = Math.ceil(cards.length / cols);
   const placed = [];
   cards.forEach((c, i) => {
-    const row = small ? (i < 2 ? 0 : 1) : 0;
-    const col = small ? (i < 2 ? i : 0) : i;
-    const inRow = small ? (row === 0 ? 2 : 1) : 3;
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    const inRow = row === rowsN - 1 ? cards.length - row * cols : cols;
     const rowW = inRow * cw + (inRow - 1) * gap;
     const x = (w - rowW) / 2 + col * (cw + gap);
-    const y = h - mb - chh - (small ? (1 - row) * 0 : 0) - (small && row === 0 ? chh + 12 : 0);
-    const b = app.btn({ name: c.name, label: c.label, icon: c.icon, font: 'display', size: 20, shape: 'rect', colour: c.colour, w: cw, h: chh, x, y, onPress: c.onPress });
+    const y = h - mb - chh - (rowsN - 1 - row) * (chh + 12);
+    const b = app.btn({ name: c.name, label: c.label, icon: c.icon, font: 'display', size: cw < 200 ? 18 : 20, shape: 'rect', colour: c.colour, w: cw, h: chh, x, y, onPress: c.onPress });
     b.style.zIndex = '22';
     placed.push(b);
     root.append(b);
   });
-  void total;
 
   // a natural pause, once, after about three chapters in one sitting
   app.session.counted = app.session.counted || new Set();
@@ -96,11 +96,11 @@ export function enter(app, params) {
     void quad;
     well.show(LINES.PAUSE);
     app.lines.say([LINES.PAUSE], () => {});
-    placed.forEach((b) => { b.style.opacity = '0.25'; b.style.pointerEvents = 'none'; });
+    placed.forEach((b) => { b.hidden = true; });
     const supper = app.btn({ name: 'supper', label: 'Supper time', icon: 'home', font: 'display', size: 20, shape: 'rect', colour: PAL.vermilion, w: cw, h: chh, x: w / 2 - cw - gap / 2, y: h - mb - chh, onPress: () => app.go('title', {}) });
     const more = app.btn({ name: 'more', label: 'A little more', icon: 'arrow', font: 'display', size: 20, shape: 'rect', colour: PAL.leaf, w: cw, h: chh, x: w / 2 + gap / 2, y: h - mb - chh, onPress: () => {
       pauseUi.forEach((b) => b.remove());
-      placed.forEach((b) => { b.style.opacity = ''; b.style.pointerEvents = ''; });
+      placed.forEach((b) => { b.hidden = false; });
       fr.set('glad');
       well.show(lines[0]);
     } });

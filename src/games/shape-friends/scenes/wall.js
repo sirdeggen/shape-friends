@@ -213,7 +213,7 @@ export function enter(app, params) {
     c.body.append(pic, tag);
     const mk = (name, label, icon, colour, fn, x) => {
       const bw = Math.min(150, (sw - 60) / 3);
-      const b = app.btn({ name, label, icon, shape: 'rect', colour, w: bw, h: 100, x: (w - sw) / 2 + 20 + x * (bw + 10), y: (h - shh) / 2 + shh - 124, size: 16, onPress: fn });
+      const b = app.btn({ name, label, icon, shape: 'rect', colour, w: bw, h: 100, x: (w - sw) / 2 + 20 + x * (bw + 10), y: (h - shh) / 2 + shh - 124, size: 15, onPress: fn });
       b.style.zIndex = '42';
       root.append(b);
       return b;

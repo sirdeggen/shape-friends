@@ -84,8 +84,8 @@ export function pictureDialog(app, parent, { line, options, onClose }) {
   c.body.append(p);
   const left = (app.w - cw) / 2;
   const top = (app.h - ch) / 2;
-  const bw = 220;
-  const gap = Math.min(40, cw - 2 * bw - 24);
+  const bw = Math.min(220, Math.floor((cw - 56) / 2));
+  const gap = Math.max(10, Math.min(40, cw - 2 * bw - 40));
   const x0 = left + (cw - 2 * bw - gap) / 2;
   const made = options.map((o, i) => {
     const b = app.btn({ name: o.name, label: o.word, font: 'display', size: 22, shape: 'rect', colour: o.colour || PAL.paper, w: bw, h: 250, x: x0 + i * (bw + gap), y: top + ch - 250 - 30, labelBottom: 16, onPress: () => {
@@ -93,7 +93,7 @@ export function pictureDialog(app, parent, { line, options, onClose }) {
       o.onPress();
     } });
     if (o.picture) {
-      o.picture.style.cssText = 'position:absolute;left:10px;top:12px;width:200px;height:170px;pointer-events:none';
+      o.picture.style.cssText = `position:absolute;left:10px;top:12px;width:${bw - 20}px;height:${Math.round((bw - 20) * 0.75)}px;pointer-events:none`;
       b.append(o.picture);
     }
     b.style.zIndex = '32';

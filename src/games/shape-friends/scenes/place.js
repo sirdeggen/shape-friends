@@ -100,8 +100,10 @@ export function enter(app, params) {
     root.append(wob.el);
   }
   // the text well: a line when she arrives
-  const ww = Math.min(0.5 * w, 520);
-  const well = makeWell(app, root, { x: (w - ww) / 2, y: h - 150 - Math.max(12, app.ins.b), w: ww, h: 120 }, { size: 24, name: 'well', zIndex: 15 });
+  const ww = P.port ? w - 48 : Math.min(0.5 * w, 520);
+  const wh = small ? 168 : 120;
+  const wy = P.port ? h - Math.max(12, app.ins.b) - 92 - 12 - wh - 4 : h - 150 - Math.max(12, app.ins.b);
+  const well = makeWell(app, root, { x: (w - ww) / 2, y: wy, w: ww, h: wh }, { size: 24, name: 'well', zIndex: 15 });
   well.el.style.opacity = '0';
   well.el.style.transition = 'opacity .4s';
   const origSay = well.say;

@@ -74,10 +74,11 @@ export function enter(app, params) {
     }
     add(main, speakerX, speakerH, true);
     well?.destroy();
-    const wh = portrait ? 150 : 150;
+    const phone = Math.min(w, h) < 500;
+    const wh = phone ? 210 : 150;
     const ww = portrait ? w - 48 : Math.min(0.62 * w, w - 440);
     const rect = { x: portrait ? 24 : Math.max(24, app.ins.l + 24), y: h - wh - Math.max(24, app.ins.b + 8) - (portrait ? 96 : 0), w: ww, h: wh };
-    well = makeWell(app, root, rect, { size: 26, name: 'beat-text', zIndex: 20 });
+    well = makeWell(app, root, rect, { size: phone ? 24 : 26, name: 'beat-text', zIndex: 20 });
     well.show(beat);
     app.lines.say([beat], () => {});
     app.sounds.pat();

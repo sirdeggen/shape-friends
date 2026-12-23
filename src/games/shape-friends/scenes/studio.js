@@ -414,11 +414,11 @@ export function enter(app, params) {
   const leftX = (i) => (toolsLeft ? colx + 4 : 0) + 0 * i;
   void leftX;
   const tools = [
-    ['cut', 'Scissors', 'scissors', 'hex', PAL.magenta, () => { tool = 'cut'; syncTools(); }],
+    ['cut', 'Cut', 'scissors', 'hex', PAL.magenta, () => { tool = 'cut'; syncTools(); }],
     ['shapes', 'Shapes', 'shapes', 'rect', PAL.deep, () => openDrawer()],
     ['move', 'Move', 'move', 'para', PAL.ultra, () => { tool = 'move'; syncTools(); }],
     ['undo', 'Undo', 'undo', 'trap', PAL.tangerine, () => doUndo(), true],
-    ['new', 'New sheet', 'new', 'rect', PAL.leaf, () => newSheet()],
+    ['new', 'New', 'new', 'rect', PAL.leaf, () => newSheet()],
   ];
   const acts = [
     ['turn', 'Turn', 'turn', 'circle', PAL.magenta, () => withSel((s) => { s.rot = (s.rot + 90) % 360; }), true],
@@ -434,26 +434,34 @@ export function enter(app, params) {
     const b = mk(name, { label, icon, shape, colour: col, repeat: !!rep, onPress: fn, x: x0 + (i % perRow) * step, y: y0 + Math.floor(i / perRow) * step, size: 15 });
     b.dataset.sel = ['turn', 'flip', 'bigger', 'smaller', 'front', 'back', 'copy', 'bin'].includes(name) ? '1' : '';
   });
-  if (!port) {
-    place(tools, m, y, 1, 10);
-    place(acts, sx - 4, sy + sh + 28, 8, 6, big + 6);
-  } else {
-    const rowY = sy + sh + 24;
-    place(tools, Math.max(m, (w - (5 * big + 4 * 8)) / 2), rowY, 5, 8);
-    place(acts, Math.max(m, (w - (8 * big + 7 * 6)) / 2), rowY + big + 12, 8, 6, big + 6);
-  }
-  const swY = port ? sy + sh + 24 + 2 * (big + 12) + 8 : sy + sh + 28 + big + 14;
-  const swSize = phone ? 36 : 48;
-  const swTotal = PAPER_COLOURS.length * (big - 6) + 0;
-  const swX0 = port ? Math.max(m, (w - swTotal) / 2) : sx - 4;
   const swatches = [];
-  PAPER_COLOURS.forEach((name, i) => {
-    const b = app.btn({ name: `colour:${name}`, aria: `Paper colour ${name}`, shape: 'circle', colour: SWATCH[name], w: big - 8, h: big - 8, x: swX0 + i * (big - 6), y: swY, ink: name === 'ink' ? PAL.paper : PAL.ink, onPress: () => pickColour(name) });
+  const mkSwatch = (name, x0, y0) => {
+    const b = app.btn({ name: `colour:${name}`, aria: `Paper colour ${name}`, shape: 'circle', colour: SWATCH[name], w: big, h: big, x: x0, y: y0, ink: name === 'ink' ? PAL.paper : PAL.ink, onPress: () => pickColour(name) });
     b.style.zIndex = '20';
     root.append(b);
     swatches.push(b);
-  });
-  void swSize;
+  };
+  if (!port) {
+    place(tools, m, y, 1, 10);
+    place(acts, sx - 4, sy + sh + 28, 8, 6, big + 6);
+    const swY = sy + sh + 28 + big + 14;
+    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, sx - 4 + i * (big - 2), swY));
+  } else if (!phone) {
+    const rowY = sy + sh + 24;
+    place(tools, Math.max(m, (w - (5 * big + 4 * 8)) / 2), rowY, 5, 8);
+    place(acts, Math.max(m, (w - (8 * big + 7 * 6)) / 2), rowY + big + 12, 8, 6, big + 6);
+    const swY = rowY + 2 * (big + 12) + 8;
+    const total = PAPER_COLOURS.length * (big - 2);
+    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, Math.max(m, (w - total) / 2) + i * (big - 2), swY));
+  } else {
+    // a phone: rows which fit 366 px
+    let ry = sy + sh + 14;
+    place(tools, m, ry, 5, 8);
+    ry += big + 8;
+    place(acts, m, ry, 4, 8);
+    ry += 2 * (big + 8) - 2;
+    PAPER_COLOURS.forEach((name, i) => mkSwatch(name, m + (i % 5) * (big + 2), ry + Math.floor(i / 5) * (big + 2)));
+  }
 
   function syncTools() {
     for (const k of ['cut', 'move']) B[k].style.transform = tool === k ? 'translateY(-3px) scale(1.06)' : '';
@@ -515,13 +523,14 @@ export function enter(app, params) {
   }
 
   // ---- the drawer of shapes ----
+  const SHORT = { sq: 'square', rect2: 'rectangle', rect3: 'long rect', tri: 'small tri', tri2: 'mid tri', tri3: 'big tri', para: 'parallel', para2: 'long para', trap: 'trapezoid', diamond: 'diamond', house: 'pentagon', hex: 'hexagon', ell: 'L shape', wob: 'Wobble', trap2: 'long trap', ess: 'zig-zag', tee: 'T shape', arrow: 'tower', bar: 'long bar', circle: 'circle', half: 'half' };
   function openDrawer() {
     const items = drawerShapes();
     const cols = phone ? 4 : 7;
     const rows = Math.ceil(items.length / cols);
-    const cell = 84;
-    const cw = cols * cell + 60;
-    const chh = rows * cell + 100;
+    const cell = 94;
+    const cw = cols * cell + 50;
+    const chh = rows * cell + 130;
     const c = openCard(app, root, { w: cw, h: chh, name: 'drawer', scroll: true });
     c.dim.style.zIndex = '40';
     c.el.style.zIndex = '41';
@@ -531,22 +540,22 @@ export function enter(app, params) {
     title.textContent = 'Shapes';
     c.body.append(title);
     const made = [];
+    const cardTop = (h - Math.min(chh, h - 24)) / 2;
     items.forEach((d, i) => {
-      const x = (w - cw) / 2 + 30 + (i % cols) * cell;
-      const yy = (h - Math.min(chh, h - 24)) / 2 + 70 + Math.floor(i / cols) * cell;
-      const b = app.btn({ name: `drawer:${d.id}`, label: d.name === 'long rectangle' ? 'long rect.' : d.name.length > 11 ? d.name.split(' ')[0] : d.name, shape: 'rect', colour: PAL.paper, w: 76, h: 76, x, y: yy, size: 13, onPress: () => { addFromDrawer(d); close(); } });
-      const mini = makeCanvas(60 * app.dpr, 40 * app.dpr);
+      const x = (w - cw) / 2 + 25 + (i % cols) * cell + 2;
+      const yy = cardTop + 100 + Math.floor(i / cols) * cell;
+      const b = app.btn({ name: `drawer:${d.id}`, label: SHORT[d.id] || d.name, shape: 'rect', colour: PAL.paper, w: 88, h: 84, x, y: yy, size: 15, onPress: () => { addFromDrawer(d); close(); } });
+      const mini = makeCanvas(70 * app.dpr, 44 * app.dpr);
       const mc = mini.getContext('2d');
       mc.scale(app.dpr, app.dpr);
       const xs = d.poly.map((p) => p[0]);
       const ys = d.poly.map((p) => p[1]);
-      const sc2 = Math.min(52 / (Math.max(...xs) - Math.min(...xs) || 1), 30 / (Math.max(...ys) - Math.min(...ys) || 1));
-      const poly = [d.poly.map(([px, py]) => [30 + px * sc2, 20 + py * sc2])];
+      const sc2 = Math.min(60 / (Math.max(...xs) - Math.min(...xs) || 1), 34 / (Math.max(...ys) - Math.min(...ys) || 1));
+      const poly = [d.poly.map(([px, py]) => [35 + px * sc2, 22 + py * sc2])];
       paintPolys(mc, poly, SWATCH[d.c] || PAL.ultra, { seed: i + 3, rim: 1, shadow: null, strokes: 1, blotch: 0.2, speck: 0 });
-      mini.style.cssText = 'position:absolute;left:8px;top:6px;width:60px;height:40px;pointer-events:none';
+      mini.style.cssText = 'position:absolute;left:9px;top:6px;width:70px;height:44px;pointer-events:none';
       b.append(mini);
       b.style.zIndex = '42';
-      b.querySelector('.pb-label').style.fontSize = '13px';
       root.append(b);
       made.push(b);
     });
@@ -570,9 +579,9 @@ export function enter(app, params) {
     strip.textContent = '';
     const sheets = data.studio.slice();
     if (!sheets.includes(sheet) && sheet.shapes.length) sheets.push(sheet);
-    const per = port ? Math.max(3, Math.floor((w - 2 * m) / (thumbW + 10))) : 3;
+    const per = phone ? 99 : port ? Math.max(3, Math.floor((w - 2 * m) / (thumbW + 10))) : 3;
     const x0 = port ? m : sx + sw + 50;
-    const y0 = port ? h - mb - 2 * (thumbH + 12) : sy;
+    const y0 = port ? (phone ? h - mb - 68 : h - mb - 2 * (thumbH + 12)) : sy;
     sheets.forEach((s, i) => {
       const b = app.btn({ name: `studio-sheet:${i}`, aria: `Sheet ${i + 1}`, shape: 'rect', colour: PAL.paper, w: Math.max(64, thumbW), h: Math.max(64, thumbH), x: x0 + (i % per) * (thumbW + 10), y: y0 + Math.floor(i / per) * (thumbH + 12), onPress: () => openSheet(i) });
       const t = makeCanvas(thumbW * app.dpr, thumbH * app.dpr);

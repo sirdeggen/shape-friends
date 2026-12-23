@@ -33,7 +33,7 @@ export function makeWell(app, parent, rect, { size = 24, name = 'well', zIndex =
   text.style.fontSize = `${size}px`;
   text.style.lineHeight = '1.28';
   text.setAttribute('aria-live', 'polite');
-  const sp = Math.min(72, rect.h - 24);
+  const sp = Math.min(rect.w < 420 ? 64 : 72, rect.h - 24);
   text.style.paddingRight = `${sp + 12}px`;
   el.append(bg, text);
   const speaker = app.btn({ name: 'speaker', aria: 'Hear it again', icon: 'speaker', shape: 'circle', colour: PAL.sky, w: sp, h: sp, x: rect.w - sp - 12, y: (rect.h - sp) / 2, onPress: () => api.repeat() });

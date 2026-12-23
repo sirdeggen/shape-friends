@@ -34,7 +34,7 @@ export function enter(app, params) {
 
   const q = key === 'c2' ? LINES.C2_Q : LINES.C4_Q;
   const ww = port ? w - 48 : Math.min(0.62 * w, 640);
-  const well = makeWell(app, root, { x: (w - ww) / 2, y: Math.max(app.ins.t, 12) + (port ? 100 : 20), w: ww, h: 112 }, { size: 26, name: 'question', zIndex: 20 });
+  const well = makeWell(app, root, { x: (w - ww) / 2, y: Math.max(app.ins.t, 12) + (port ? 100 : 20), w: ww, h: w < 500 ? 150 : 112 }, { size: w < 500 ? 24 : 26, name: 'question', zIndex: 20 });
   well.show(q);
   app.lines.say([q], () => {});
 
@@ -43,7 +43,7 @@ export function enter(app, params) {
   const cards = key === 'c2'
     ? [['A', 'In front', miniMarch(200, 150, app.dpr, { front: true })], ['B', 'On the kerb', miniMarch(200, 150, app.dpr, { front: false })]]
     : [['A', 'In the moon', miniSlice(200, 150, app.dpr, { inside: true })], ['B', 'In the box', miniSlice(200, 150, app.dpr, { inside: false })]];
-  const top = port ? 0.34 * h : (h - 220) / 2 + 40;
+  const top = port ? Math.max(0.34 * h, Math.max(app.ins.t, 12) + (w < 500 ? 280 : 100)) : (h - 220) / 2 + 40;
   const left = port ? (w - cw) / 2 : (w - (2 * cw + gap)) / 2;
   let chosen = false;
   cards.forEach(([name, word, pic], i) => {

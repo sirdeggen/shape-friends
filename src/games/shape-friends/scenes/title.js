@@ -93,8 +93,11 @@ export function enter(app) {
   const hasSave = app.hasSave();
   const rowH = 84;
   const smallH = 92;
+  const narrow = w < 520;
   const rowB = h - mb - smallH;
-  const rowA = L.port ? rowB - rowH - 14 : h - mb - rowH;
+  const newH = narrow ? 72 : rowH;
+  const rowN = rowB - newH - 12; // New game, when it sits under Continue
+  const rowA = narrow ? (hasSave ? rowN - rowH - 10 : rowB - rowH - 14) : L.port ? rowB - rowH - 14 : h - mb - rowH;
   const go = (name, params) => {
     app.sounds.pat();
     app.go(name, params);
@@ -106,13 +109,13 @@ export function enter(app) {
       go('story', { key: 'P', then: ['place', { chapter: 1 }] });
     } }));
   } else {
-    const total = 260 + 24 + 200;
+    const total = narrow ? 260 : 260 + 24 + 200;
     const x0 = (w - total) / 2;
     put(app.btn({ name: 'continue', label: 'Continue', sub: chapterLabel(d), font: 'display', size: 28, icon: 'arrow', layout: 'row', shape: 'tab', colour: PAL.vermilion, w: 260, h: rowH, x: x0, y: rowA, onPress: () => {
       const [name, params] = continueTarget(app.store.data);
       go(name, params);
     } }));
-    put(app.btn({ name: 'new', label: 'New game', icon: 'new', layout: 'row', shape: 'rect', colour: PAL.ultra, w: 200, h: rowH, x: x0 + 284, y: rowA, size: 20, iconPad: 4, onPress: () => {
+    put(app.btn({ name: 'new', label: 'New game', icon: 'new', layout: 'row', shape: 'rect', colour: PAL.ultra, w: 200, h: newH, x: narrow ? (w - 200) / 2 : x0 + 284, y: narrow ? rowN : rowA, size: 20, iconPad: 4, onPress: () => {
       const dlg = pictureDialog(app, root, {
         line: LINES.NEW_Q,
         options: [

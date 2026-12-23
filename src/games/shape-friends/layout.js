@@ -14,9 +14,9 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
   const m = { l: Math.max(12, ins.l), t: Math.max(12, ins.t), r: Math.max(12, ins.r), b: Math.max(12, ins.b) };
   const L = { mode: md, W, H, m };
   const big = md === 'phone' ? 64 : 84;
-  const med = md === 'phone' ? 64 : 72;
+  const med = md === 'land' ? 72 : 64;
   L.sizes = { big, med };
-  const wellH = md === 'phone' ? 150 : md === 'port' ? 104 : 118;
+  const wellH = md === 'phone' ? 140 : md === 'port' ? 104 : 118;
   const fpad = md === 'phone' ? 18 : 30; // paper inside the frame strips
   if (md === 'land') {
     const leftW = 200;
@@ -46,41 +46,40 @@ export function puzzleLayout(W, H, ins, size, opts = {}) {
     const top = m.t;
     const barH = big;
     const frameY = top + barH + 8;
-    const trayH = md === 'phone' ? Math.round(H * 0.3) : Math.round(H * 0.285);
-    const fh = H - frameY - wellH - 8 - trayH - m.b - 16;
+    const phone = md === 'phone';
+    const strip = phone ? med + 8 : 0; // sound, voice and the tools get their own strip on a phone
+    const trayH = phone ? Math.round(H * 0.225) : Math.round(H * 0.285);
+    const wh = phone ? 156 : wellH;
+    const fh = H - frameY - wh - 8 - strip - trayH - m.b - (phone ? 8 : 16);
     L.frame = rect(m.l, frameY, W - m.l - m.r, fh);
-    L.well = rect(m.l, frameY + fh + 8, W - m.l - m.r, wellH);
-    L.tray = rect(m.l, L.well.y + wellH + 8, W - m.l - m.r, H - m.b - (L.well.y + wellH + 8));
-    const aw = md === 'phone' ? 78 : 170;
+    L.well = rect(m.l, frameY + fh + 8, W - m.l - m.r, wh);
+    const stripY = L.well.y + wh + 6;
+    const trayY = phone ? stripY + med + 6 : L.well.y + wh + 8;
+    L.tray = rect(m.l, trayY, W - m.l - m.r, H - m.b - trayY);
+    const aw = phone ? 78 : 170;
     L.audreyBox = aw;
     L.piecesRect = rect(L.tray.x + aw + 4, L.tray.y + 8, L.tray.w - aw - 14, L.tray.h - 16);
-    L.doorstep = rect(L.tray.x + L.tray.w - 110, L.tray.y - 56, 104, 84);
+    L.doorstep = rect(L.tray.x + L.tray.w - 110, L.tray.y - (phone ? 0 : 56) + (phone ? 40 : 0), 104, 84);
     const row = {};
     row.home = rect(m.l, top, big, big);
     row.table = rect(m.l + big + 10, top, med, med);
     row.help = rect(W - m.r - big, top, big, big);
     row.undo = rect(W - m.r - big - 10 - med, top, med, med);
-    if (md === 'phone') {
-      row.sound = rect(L.tray.x + L.tray.w - 2 * med - 10, L.tray.y - med - 4, med, med);
-      row.voice = rect(L.tray.x + L.tray.w - med - 4, L.tray.y - med - 4, med, med);
+    if (phone) {
+      row.turn = rect(m.l, stripY, med, med);
+      row.flip = rect(row.turn.x + med + 8, stripY, med, med);
+      row.fold = rect(row.flip.x + med + 8, stripY, med, med);
+      row.voice = rect(W - m.r - med, stripY, med, med);
+      row.sound = rect(row.voice.x - 8 - med, stripY, med, med);
     } else {
       row.voice = rect(row.undo.x - 10 - med, top, med, med);
       row.sound = rect(row.voice.x - 10 - med, top, med, med);
+      row.turn = rect(row.table.x + med + 10, top, med, med);
+      row.flip = rect(row.turn.x + med + 10, top, med, med);
+      row.fold = rect(row.flip.x + med + 10, top, med, med);
     }
-    // tools sit beside the frame's top corners in the bar: turn and flip left of the toggles
-    const tools = md === 'phone' ? frameY + 4 : top;
-    row.turn = rect(row.table.x + med + 10, top, med, med);
-    row.flip = rect(row.turn.x + med + 10, top, med, med);
-    row.fold = rect(row.flip.x + med + 10, top, med, med);
-    if (md === 'phone') {
-      // not enough width for everything: tools go over the tray's top edge on the left
-      row.turn = rect(m.l, L.tray.y - med - 4, med, med);
-      row.flip = rect(row.turn.x + med + 8, L.tray.y - med - 4, med, med);
-      row.fold = rect(row.flip.x + med + 8, L.tray.y - med - 4, med, med);
-    }
-    void tools;
     L.buttons = row;
-    L.audrey = { x: L.tray.x + aw / 2, footY: L.tray.y + L.tray.h - 4, h: md === 'phone' ? Math.min(0.14 * H, 110) : Math.min(0.29 * H, L.tray.h - 6) };
+    L.audrey = { x: L.tray.x + aw / 2, footY: L.tray.y + L.tray.h - 4, h: phone ? Math.min(0.13 * H, 110) : Math.min(0.29 * H, L.tray.h - 6) };
   }
   // the sheet of white paper inside the frame, with room for the title tab on top
   const tabH = md === 'phone' ? 36 : 44;
