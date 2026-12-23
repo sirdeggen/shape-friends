@@ -1,5 +1,6 @@
 import './style.css';
 import { mount } from './games/shape-friends/game.js';
+import { whenStyled } from './ready.js';
 import { installGuards } from './guards.js';
 import { registerServiceWorker } from './pwa.js';
 import { createAudio } from './sound.js';
@@ -17,7 +18,7 @@ function onHome() {
   window.location.href = HUB_URL;
 }
 
-mount(root, { audio, onHome });
+whenStyled(() => mount(root, { audio, onHome }));
 
 if (import.meta.env.DEV) {
   window.__sparkleAudio = audio;
