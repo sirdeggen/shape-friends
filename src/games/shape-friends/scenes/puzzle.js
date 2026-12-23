@@ -519,7 +519,7 @@ export function enter(app, params) {
     paintPolys(c, cutEdge([roundedPoly([[2, 4], [r.w - 2, 4], [r.w - 2, r.h * 0.4 - 2], [2, r.h * 0.4 - 2]], 4)], { seed: 8, unit: 40, step: 0.8, side: 0.01, corner: 0.006, over: 0 }), PAL.paper, { seed: 9, rim: 1.2, shadow: { dx: 2, dy: 3, blur: 4, colour: 'rgba(15,31,107,0.3)' }, strokes: 2, blotch: 0.3, speck: 0 });
     step.style.cssText = `position:absolute;left:-6px;bottom:-6px;width:${r.w + 12}px;height:${r.h * 0.4 + 12}px`;
     doorEl.append(step);
-    doorFig = makeFigure(app, wheel ? 'dot' : 'wobble', wheel ? 66 : 62, { pose: wheel ? 'sleepy' : 'waiting', x: r.w / 2, footY: r.h * 0.4 - 2 });
+    doorFig = makeFigure(app, wheel ? 'dot' : 'wobble', wheel ? 66 : 62, { pose: wheel ? 'sleepy' : 'waiting', x: r.w / 2, footY: r.h * 0.6 + 8 });
     doorEl.append(doorFig.el);
     const n = state.pieces.filter((p) => p.at === 'doorstep').length;
     if (n > 1) {
