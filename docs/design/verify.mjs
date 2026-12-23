@@ -1,7 +1,7 @@
 // node docs/design/verify.mjs  - re-solves every puzzle and checks the design rules.
-import * as L from './lattice.mjs';
-import { SHAPES } from './shapes.mjs';
-import { PUZZLES } from './puzzles.mjs';
+import * as L from '../../src/games/shape-friends/lattice.js';
+import { SHAPES } from '../../src/games/shape-friends/shapes.js';
+import { PUZZLES } from '../../src/games/shape-friends/puzzles.js';
 
 const N = 12;
 const pool = (k) => Object.entries(k).map(([id, count]) => ({ id, rows: SHAPES[id].rows, count }));
