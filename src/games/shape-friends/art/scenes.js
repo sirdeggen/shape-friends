@@ -15,12 +15,12 @@ export function titleLayout(w, h) {
     const pw = Math.min(0.066 * w, 76);
     return {
       port, u,
-      sun: { x: 0.8 * w, y: 0.3 * h, r: 0.08 * w },
+      sun: { x: 0.77 * w, y: 0.3 * h, r: 0.065 * w },
       hillTop: 0.62 * h,
       pole: { x: 0.14 * w, y0: 0.05 * h, y1: 0.84 * h },
       strings: [
-        { x0: 0.145 * w, y0: 0.075 * h, x1: 0.60 * w, y1: 0.105 * h, sag: 0.035 * h, text: 'SHAPE', pw },
-        { x0: 0.145 * w, y0: 0.235 * h, x1: 0.70 * w, y1: 0.265 * h, sag: 0.04 * h, text: 'FRIENDS', pw },
+        { x0: 0.145 * w, y0: 0.075 * h, x1: 0.58 * w, y1: 0.105 * h, sag: 0.035 * h, text: 'SHAPE', pw },
+        { x0: 0.145 * w, y0: 0.235 * h, x1: 0.655 * w, y1: 0.265 * h, sag: 0.04 * h, text: 'FRIENDS', pw },
       ],
       count,
       figures: { audrey: [0.30, 0.34], quad: [0.47, 0.24], tri: [0.585, 0.19], dot: [0.69, 0.17], ro: [0.86, 0.22], wobble: [0.115, 0.16] },
@@ -140,7 +140,7 @@ export function paintTitle(w, h, dpr) {
   const sw = (L.port ? 0.24 : 0.17) * w;
   const sh = (L.port ? 0.34 : 0.56) * h;
   S.form(() => F.seaweed(3, sw, sh), 0.07 * w, L.hillTop - sh * 0.38, PAL.magenta, {});
-  S.form(() => F.seaweed(8, sw * 0.9, sh * 0.85), 0.94 * w, L.hillTop - sh * 0.3, PAL.tangerine, { sx: 1 });
+  S.form(() => F.seaweed(8, sw * (L.port ? 0.9 : 0.74), sh * 0.85), (L.port ? 0.94 : 0.955) * w, L.hillTop - sh * 0.3, PAL.tangerine, { sx: 1 });
   S.form(() => F.coralForm(4, 0.12 * w, 0.2 * h), 0.2 * w, L.hillTop - 0.03 * h, PAL.rose, {});
   // stars
   (L.port ? [[0.5, 0.52, 22], [0.62, 0.04, 20], [0.9, 0.06, 28]] : [[0.52, 0.45, 26], [0.66, 0.08, 20], [0.9, 0.14, 30]]).forEach(([x, y, r], i) => S.form(() => F.starForm(70 + i, r * u * 1.4), x * w, y * h, i === 1 ? PAL.rose : PAL.lemon, { sdy: 5, sblur: 6 }));
