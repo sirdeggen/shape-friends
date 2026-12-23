@@ -94,6 +94,25 @@ export function drawerShapes() {
   return list;
 }
 
+/**
+ * The first sheet she ever opens is not a blank rectangle: a big leaf, a circle and a half circle are already cut
+ * and lie on it, ready to move, turn and colour. (Later sheets start empty.)
+ */
+export function starterShapes() {
+  const n = 22;
+  const leaf = [];
+  for (let i = 0; i <= n; i += 1) leaf.push([-82 + (164 * i) / n, -40 * Math.sin((Math.PI * i) / n) ** 0.85]);
+  for (let i = n - 1; i > 0; i -= 1) leaf.push([-82 + (164 * i) / n, 40 * Math.sin((Math.PI * i) / n) ** 0.85]);
+  const circle = Array.from({ length: 36 }, (_, i) => [Math.cos((i / 36) * Math.PI * 2) * 52, Math.sin((i / 36) * Math.PI * 2) * 52]);
+  const half = centred(Array.from({ length: 19 }, (_, i) => [Math.cos(Math.PI + (i / 18) * Math.PI) * 66, Math.sin(Math.PI + (i / 18) * Math.PI) * 66])).poly;
+  const r = (poly) => poly.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+  return [
+    { poly: r(leaf), c: 'leaf', x: SHEET_W * 0.3, y: SHEET_H * 0.55, rot: 330, flip: false, s: 1 },
+    { poly: r(circle), c: 'magenta', x: SHEET_W * 0.68, y: SHEET_H * 0.34, rot: 0, flip: false, s: 1 },
+    { poly: r(half), c: 'vermilion', x: SHEET_W * 0.7, y: SHEET_H * 0.74, rot: 0, flip: false, s: 1 },
+  ];
+}
+
 export function enter(app, params) {
   const data = app.store.data;
   const { w, h, u } = app;
@@ -130,7 +149,7 @@ export function enter(app, params) {
 
   // ---- the sheet and its shapes ----
   let idx = Math.min(params.index ?? data.studio.length - 1, MAX_SHEETS - 1);
-  let sheet = data.studio[idx] || { id: Math.random().toString(36).slice(2, 10), shapes: [] };
+  let sheet = data.studio[idx] || { id: Math.random().toString(36).slice(2, 10), shapes: data.studio.length ? [] : starterShapes() };
   let sel = -1;
   let colour = 'ultramarine';
   let tool = 'cut';

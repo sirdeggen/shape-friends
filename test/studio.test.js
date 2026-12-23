@@ -26,3 +26,14 @@ test('the drawer holds every shape of the catalogue, a circle and a half circle'
   assert.ok(d.some((x) => x.id === 'circle') && d.some((x) => x.id === 'half'));
   for (const s of d) assert.ok(s.poly.length >= 3 && s.poly.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])), s.id);
 });
+
+test('the first sheet starts with a leaf, a circle and a half circle already cut, all inside the sheet', async () => {
+  const { starterShapes } = await import('../src/games/shape-friends/scenes/studio.js');
+  const s = starterShapes();
+  assert.equal(s.length, 3);
+  for (const sh of s) {
+    assert.ok(polyArea(sh.poly) > 4000, 'a big shape');
+    assert.ok(sh.x > 0 && sh.x < 600 && sh.y > 0 && sh.y < 450);
+    assert.ok(sh.poly.every((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])));
+  }
+});
