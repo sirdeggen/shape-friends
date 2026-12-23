@@ -605,7 +605,7 @@ Label fit rule (the bible's repeated defect): every label is measured against it
 | Scene | Field colour | Back forms | Middle forms | Light | Atmosphere |
 |---|---|---|---|---|---|
 | Title | ultramarine `#1F3FBF` | big deep-ultramarine waves along the horizon | magenta seaweed left, tangerine seaweed right, leaf hill | lemon sun with rays | two paper clouds, bunting swaying 1.5 degrees |
-| 1 Cutting Room (dawn) | rose `#F7B8D4` over lemon at the bottom | pale lemon sun half-risen behind rooftops (ultramarine blocks) | the workbench (tangerine), a paint barrel, a window of sky, a paper-cut cat? (no) a vine of leaf forms | the half sun at (80 %, 52 %) | a few cream paper stars fading |
+| 1 Cutting Room (dawn) | rose `#F7B8D4` over lemon at the bottom | pale lemon sun half-risen behind rooftops (ultramarine blocks) | the workbench (tangerine), a paint barrel, a window of sky, a vine of leaf forms | the half sun at (80 %, 52 %) | a few cream paper stars fading |
 | 2 Flag Street (noon) | sky `#8FB8FF` | white huge cloud forms | street of vermilion and ultramarine house blocks with magenta doors, bunting of lemon and leaf pennants across | lemon sun at the top centre-left at (30 %, 10 %) | clouds slide at 3 px/s |
 | 3 The Plaza (afternoon) | lemon `#FFD81F` | warm tangerine arches | tiled floor of ultramarine and white diamonds, a fountain of paper waves in sky and white, leaf trees | tangerine low sun at the left, long cut shadows (dark rose) | leaves drift down |
 | 4 Moon Hill (dusk) | deep ultramarine `#0F1F6B` | magenta and vermilion dusk band | a leaf hill, a picnic cloth, Dot's cakes | huge lemon moon at (68 %, 28 %), radius 16 % with a ring of 20 small ticks | first paper stars fade in; a slow shooting paper dot every 40 s |
@@ -617,6 +617,185 @@ Label fit rule (the bible's repeated defect): every label is measured against it
 
 **App icon (512x512, `scripts/make-icons.mjs` must draw this and nothing of the old wooden style):** ultramarine `#1F3FBF` square; a lemon circle (sun) r 92 at (360, 150); a magenta right triangle with vertices (60, 440), (200, 300), (200, 440); a leaf-green rectangle (300, 330) to (460, 440) tilted 0; Wobble large and centred, vermilion (the `wob` pentagon scaled so its width is 250, placed at centre (230, 270)) with a paper-white 8 px rim and two eyes (white r 22, ink r 11, the left a little larger) and a small mouth; a drop shadow of the shapes offset (8, 14) in deep ultramarine at alpha 0.35. Maskable version: the same inside the central 80 %, background filled to the edges. `favicon.svg`: the same simplified to five shapes. `public/apple-touch-icon.png` regenerated at 180x180.
 
-**Hub tile `meta.icon`** (160x150 SVG, no external refs): paper-white ground rounded off not at all; deep ultramarine rectangle (0,0,160,150); lemon circle (118, 36) r 22; leaf-green rectangle (14, 104, 70, 34); vermilion Wobble at the centre (`points="52,58 100,40 128,84 96,116 40,100"`) with a white 3 px stroke and two eyes (cx 70 and 90, cy 76, r 5 white with r 2.4 ink); magenta triangle (110, 138, 142, 138, 142, 106). `meta.hue` becomes `#1F3FBF`, `meta.name` stays `Shape Friends` (the bible says the tile name in the brief; use "Shapes" no more).
+**Hub tile `meta.icon`** (160x150 SVG, no external refs): a deep ultramarine rectangle (0,0,160,150) fills the tile; lemon circle (118, 36) r 22; leaf-green rectangle (14, 104, 70, 34); vermilion Wobble at the centre (`points="52,58 100,40 128,84 96,116 40,100"`) with a white 3 px stroke and two eyes (cx 70 and 90, cy 76, r 5 white with r 2.4 ink); magenta triangle (110, 138, 142, 138, 142, 106). `meta.hue` becomes `#1F3FBF` and `meta.name` becomes `Shape Friends` (it is now "Shapes").
 
 **Manifest and metadata:** `theme_color` and `<meta name="theme-color">` `#1F3FBF`; `background_color` `#1F3FBF`; the inline `html, body { background }` in `index.html` `#1F3FBF`; `short_name` "Shape Friends"; `description` "Cut-paper shapes, a festival wall and a lopsided friend. A calm picture game for one child and one grown-up."; README rewritten (what it is, how to play, `npm run dev`, `npm test`, `npm run build`, `node docs/design/verify.mjs`).
+
+---
+
+## 7. Sound spec
+
+Everything goes through `withMix(audio, (ctx, dest, time) => ...)` from `src/sound.js`; nothing touches `src/audio.js`. Sounds are synthesized, quiet (peak gain at most 0.05 for effects, 0.012 for the ambient bed), and have one character: **paper and wooden marimba**. A global polyphony cap of 14 voices (like the old `MAX_BELLS`); build nodes only once the context is running; the first press calls `audio.unlockFromGesture()`. Two switches, both saved and both visible: **Sound** (effects and ambient) and **Voice** (spoken lines). With both off the game is fully playable; every line is also on screen.
+
+**Piece note.** Each piece, when it goes flat, plays one marimba note chosen by its number of sides on a C major pentagon: 3 sides G4 (392.00 Hz), 4 sides A4 (440.00), 5 sides C5 (523.25), 6 sides D5 (587.33), 7 sides E5 (659.25), 8 sides G5 (783.99). Wheel wedges by fraction: half C4 (261.63), third E4 (329.63), quarter G4, sixth A4, twelfth C5, tall pieces D5. Marimba = sine at f gain 0.040 decay 0.5 s + sine at 4f gain 0.006 decay 0.12 s + triangle at f/2 gain 0.014 decay 0.3 s, all with a 4 ms attack.
+
+| Sound | Recipe |
+|---|---|
+| Tock (flat) | sine 196 Hz sliding to 130 Hz over 90 ms, gain 0.05; plus 20 ms noise lowpass 900 Hz, gain 0.035; plus the piece note |
+| Lift | 40 ms noise bandpass 2.2 kHz Q 1, gain 0.02 |
+| Table pat | 30 ms noise lowpass 500 Hz, gain 0.03 |
+| Proud rustle | 250 ms noise, bandpass sliding 600 to 3200 Hz, gain 0.025 with a 30 Hz tremolo; no pitched note |
+| Snip (Studio scissors, hint hand, one-cell pieces) | two clicks 30 ms apart: 15 ms noise highpass 3 kHz, gain 0.03, and a triangle 1.9 kHz 20 ms |
+| Turn | sine 520 to 780 Hz over 120 ms, gain 0.02 |
+| Flip | six noise pulses of 12 ms, 20 ms apart, lowpass 2 kHz, gain 0.02 |
+| Paste sweep | 1.2 s noise through a lowpass sliding 400 to 1800 to 600 Hz, gain 0.02 |
+| Choice card tap | a bell: sines at f, 2.4 f, 5.4 f, gains 0.03, 0.01, 0.004, decays 0.6, 0.3, 0.15 s |
+| Mend hop | a quick rising pair of notes (the friend's note, then a fifth above) 80 ms apart |
+| Completion | five marimba notes of the chapter's pentagon at 0.28 s spacing (degrees 1 3 5 8 10 of the scale), then a held triangle chord (three voices, root, fifth, octave) for 1.6 s at gain 0.018 |
+| Wall visit | one soft chord on the bay's chapter key |
+| Wobble's flip at the niche | the completion arpeggio plus a warm pad |
+
+**Ambient bed** (only with Sound on, fades in 600 ms, out 400 ms on every scene change, stops when hidden): a sparse random marimba on the chapter pentagon at gain 0.010, two to three notes per bar, scheduled 0.5 s ahead on the audio clock. Ch 1 dawn: C pentatonic from C4, 72 bpm. Ch 2 noon: G pentatonic from G4, 84 bpm, a soft clap (noise bandpass 1.5 kHz) on the offbeat at gain 0.008. Ch 3 plaza: F pentatonic from F4, 66 bpm, plus a fountain (noise lowpass 3 kHz, gain 0.005). Ch 4 moon: D minor pentatonic from D4, 54 bpm, long notes. Ch 5 night: A pentatonic from A3, 60 bpm, with music-box ticks (sine 2.6 kHz, 20 ms). Title: C pentatonic, 66 bpm. Never a buzzer, a descending "wrong" sound or a sad sound.
+
+**Voice.** Lines (section 2.4) via `voice.speak(text, { who })`. The line queue speaks one line at a time, cancels on scene change and on Home, never speaks over a line (a new one waits until the previous ends or she taps Next). `voice.prepare([...texts])` is called when a scene mounts, with that scene's lines, so they are ready. The narrator entry is added to `NARRATORS`. The voice credit line is in the Grown-ups note.
+
+---
+
+## 8. Save schema and migration
+
+Key: `'sparkle-games:shape-friends'`, written as a **string literal** in `src/games/shape-friends/save.js` (the gate greps `src/games/shape-friends/**/*.js` for `'sparkle-...'` literals to find the key for its broken-save probe; do not build the key from pieces).
+
+```js
+{
+  v: 2,
+  chapter: 1,            // furthest chapter reached, 1..5
+  where: { scene: 'place', chapter: 1, puzzle: null }, // scene: 'title'|'story'|'place'|'puzzle'|'rest'|'wall'|'studio'
+  beats: [],             // story beats seen: 'P','F','c2','c3','c4','c5' (a fixed set of strings)
+  solved: {              // by puzzle id; her own placements
+    '1.1': { p: [['trap', 0, 0, 1]], ways: 1 }
+  },                     // cover/mirror: [shape, orient 0-7, dx, dy]; wheel: [{ id, start }]
+  current: null,         // or { id, attempt, folded, pieces: [...], rung }
+  waiting: { wobble: false, twelfth: false },
+  choices: { c2: 0, c4: 0 }, // 0 not asked, 1 A, 2 B
+  settings: { sound: true, voice: true },
+  studio: [],            // up to 12 sheets: { id, shapes: [{ poly: [[x,y]...], c, x, y, rot, flip, s }] }
+  finale: false,
+  tips: [],              // 'turn','flip','fold','names','right','studio'
+  welcomeBack: false     // true once after migrating from v1
+}
+```
+
+`current.pieces` is one entry per pool piece instance: `{ k, i, o, at, x, y, proud }` where `k` is the shape kind (or wheel id), `i` the instance index among identical kinds, `o` the orientation 0 to 7, `at` one of `'tray'`, `'table'`, `'board'`, `'doorstep'`, `x, y` the board cell offset (for `'board'`) or normalised table coordinates 0 to 1 (for `'table'`), `proud` a boolean. For wheel puzzles the entry is `{ k, i, start, ring }` with `start` 0 to 11 or `null`. Mirror: the fixed left half is not saved (it is in the data); `folded` is saved. The seed of the deal is `hash(id + attempt)`, so the tray order is not stored.
+
+**Load (`loadSave()`)** never throws and never writes. Steps: read with `try { JSON.parse(localStorage.getItem(KEY)) } catch { null }`; if the value is not a plain object, return the default; call `sanitize`. **`sanitize(raw)` type-checks every field** (the gate injects `{"v":2,"chapter":"zz","done":7,"progress":null}` and truncated JSON, and the tag `v` cannot be trusted):
+
+- `chapter`: integer clamped to 1..5, otherwise 1. `where`: scene must be in the allowed set, otherwise `place` or `title`.
+- `beats`, `tips`: arrays; keep only strings from the fixed sets; at most 12 entries; no duplicates.
+- `solved`: only keys that are known puzzle ids (20); each `p` is replayed through `lattice`/`wheel` against the puzzle's board: every placement's shape exists, `orient` is an integer 0..7, offsets are integers, every chip lies on the board and none overlaps, and the cells covered equal the board exactly (decoys allowed for 5.4); anything invalid drops that entry only. `ways` integer 1..99.
+- `current`: valid only if `id` is a known puzzle and every piece is a pool member whose counts match the pool; positions integers or numbers in 0..1; otherwise `null`. A board-resting set that is not a valid non-overlapping set is dropped to the tray.
+- `waiting`, `choices`, `settings`, `finale`, `welcomeBack`: coerced to booleans or the 0/1/2 set.
+- `studio`: at most 12 sheets, 60 shapes per sheet, 48 points per shape, every coordinate a finite number clamped to -2000..2000, colour in the nine-colour set, `rot` 0..359, `s` 0.2..4.
+- The whole payload over 200 KB keeps only `v`, `chapter`, `solved`, `settings`.
+- Extra keys are discarded.
+
+**Migration.** The old (v1) payload is `{ v: 1, unlocked, done: [ids 1..24], tips: [...] }` (an object without `v` that has a `done` array is also v1). Its 24 pictures do not exist any more, so no picture can carry over. A v1 save becomes the default v2 save with `welcomeBack: true` and `chapter: 1`; title shows **Continue** (the player had progress), Continue goes through the prologue with one extra first line (narrator: "Shape Town has been rebuilt. Come and see.") and then to chapter 1. Nothing is written until her first autosave; after that the key holds v2. A saved `v` that is not 1 or 2 (for example 99), or JSON that fails to parse, is the same as **no save**: title shows **Begin**; the first autosave overwrites it.
+
+**Autosave** (`save.js` `scheduleSave()` debounced to 250 ms, flushed on `pagehide` and `visibilitychange`): after every flat placement, pick-up, turn, flip, tray return, solved picture, choice, mend, settings change, scene change and Studio edit. `localStorage` writes are in `try/catch`; on failure the game continues in memory and tries again on the next change (the gate's "storage throws" probe: the game must still play and the title still render).
+
+**Continue** returns to `where` (a puzzle in progress restores exactly the dealt tray and the placed pieces). **New game** (after the picture dialog) replaces the save with the default, keeping `settings` only.
+
+---
+
+## 9. Module plan, test hook, `play.mjs` and test plan
+
+### 9.1 Modules (`src/games/shape-friends/`)
+
+| File | Responsibility |
+|---|---|
+| `game.js` | `mount(root, { audio, onHome })`: builds the DOM root, the scene router, the paper-wipe transition, the main loop (one `requestAnimationFrame`, paused when hidden), `unmount`. Keeps the string `'sparkle-games:shape-friends'` out (it lives in `save.js`). |
+| `lattice.js`, `shapes.js`, `puzzles.js` | Moved from `docs/design/` unchanged (ESM). |
+| `wheel.js` | Wheel lattice: `cellsOf`, `solveWheel`, `snapStart(angle)`. |
+| `engine.js` | Pure state: `deal(puzzle, seed)`, `drop(state, pieceId, pos)` returns flat/proud/table, `turn`, `flip`, `openChips`, `isComplete`, `undoStack`, `serialize/restore`. |
+| `hint.js` | `hintFor(puzzle, state)` with a solution cache and `nextStep` for the test hook. |
+| `story.js` | Chapter table, every line of section 2.4 as data (`{ id, who, text }`), shape lines, `lineFor(puzzleId, 'in'|'out', state)`. |
+| `save.js` | `KEY`, `defaultSave`, `sanitize`, `migrate`, `loadSave`, `scheduleSave`, `flushSave`. |
+| `scenes/` | `title.js`, `story.js` (beat player), `place.js`, `choice.js`, `puzzle.js` (all three kinds), `rest.js`, `wall.js`, `studio.js`, `grownups.js`, `dialog.js`. Each exports `enter(ctx, params)` and returns `exit()`. |
+| `art/paper.js` | `cutPath`, `makeGrain`, `paintPiece`, `paintSheet`, `paintForm`, caches. |
+| `art/forms.js`, `art/folk.js`, `art/scenes.js` (backgrounds of 6.7), `art/ui.js` (buttons, frames, tabs, wells), `art/icons.js` (small SVG icons for buttons) | |
+| `layout.js` | `layoutFor(vw, vh, safe, puzzle, scene)` returns all rectangles (board, tray, columns, buttons) for landscape, portrait and phone; `trayPack(pieces, rect)` shelf packing; the measurement used by the tests. |
+| `sound.js` | `createSounds(audio)` with the recipes of section 7 and `ambient(chapter)`. |
+| `voice.js` | A thin queue around `createVoice` (one at a time, cancel, prepare). |
+| `testhook.js` | `window.__sparkleTest` (9.3). |
+| `meta.js` | The new icon and hue (6.8). |
+
+Reuse unchanged: `src/press.js`, `src/kit/motion.js`, `src/kit/touch.js`, `src/cast.js`. Do **not** touch `public/voice/**`, `src/voice/**` (except the one narrator entry), `src/audio.js`, `src/gesture.js`, `src/guards.js`, `src/pwa.js`, `src/sound.js`, `vercel.json`.
+
+Bundle: no new runtime dependency (Matter.js is removed); expected JS about 150 kB (gzip 50 kB), far below 900 kB.
+
+### 9.2 Build order (each bullet is one or more real commits; commit as you go, never batch)
+
+1. Move `lattice`/`shapes`/`puzzles`/`verify` into `src/` and `test/` with tests; remove the old game files and `matter-js`; the build must still compile at each commit (stub `mount` until step 5).
+2. Fonts and licence files, `sw.js` REQUIRED, `index.html` colours, manifest, `save.js` with sanitize/migrate tests.
+3. `art/paper.js`: draw one piece; screenshot it; **look-and-improve round 1** (edge jitter, grain strength, rim).
+4. Backgrounds and forms for the title; characters (Audrey first, with all seven states, one commit per state); **round 2** on the title composition at 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844.
+5. Puzzle screen with the 1.1 hole: tray, drag, flat and proud; then turn, flip, undo, hint ladder, faces; **round 3** on proudness and shadows.
+6. Story beats and lines (every line a commit-sized data change is fine), the place scenes (five), the choice scenes, the rest scene, the wall, the niche.
+7. Wheel and mirror puzzle kinds, the Fold tool, the doorstep and mend.
+8. Studio, Grown-ups, New game dialog, natural pause, finale.
+9. Sound and ambient; voice queue; `testhook.js` and `scripts/play.mjs`; icons and README; **round 4** (full pass of every scene in both orientations, text fit, labels); gate; fix.
+
+At least four full look-and-improve rounds are required (rounds 1 to 4 above) with screenshots read each time; do not skip them.
+
+### 9.3 `window.__sparkleTest` (read-only; must not change play)
+
+```js
+window.__sparkleTest = {
+  state() -> {
+    scene: 'title'|'story'|'place'|'choice'|'puzzle'|'rest'|'wall'|'studio'|'grownups',
+    chapter, puzzle: '1.1'|null, kind: 'cover'|'mirror'|'wheel'|null,
+    placed, total,            // flat pieces and pieces still needed
+    phase: 'play'|'won',
+    solved: ['1.1', ...], hasSave, sound, voice,
+    viewport: { w, h }
+  },
+  button(name) -> { x, y, w, h } | null,
+    // centre-based screen pixels of: begin, continue, new, yes, keep, home, help, undo, next, another, back,
+    // turn, flip, fold, wall, free, grownups, beat-next, sheet:<id>, card:A, card:B, stay, nextchapter
+  next() -> { piece, from: {x,y}, to: {x,y}, turns, flip, tools: { turn: {x,y}, flip: {x,y} } } | null,
+    // the next step of the stored solution consistent with the flat pieces; screen centres; from is the piece's
+    // current centre, to is the centre where it must be dropped (already corrected for its final orientation)
+  puzzles() -> [{ id, chapter, kind }],
+  solution(id) -> the stored solution,
+};
+```
+`next()` uses the same `hintFor` rung 3 logic without drawing anything. It must not select, move or animate anything. `button` returns `null` when the control is not on screen.
+
+### 9.4 `scripts/play.mjs` (the gate contract: `export async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` returns `{ solved, continued, reset }`)
+
+Real pointer input only (`tap` = mouse down, 40 ms, up; `drag` = 12 steps). Flow, with `await page.waitForTimeout(...)` only where an animation must end (at most 700 ms):
+
+1. `assert(state().scene === 'title')`; `shot('title')` happens in the gate. Tap **Begin** (`button('begin')`).
+2. While `scene === 'story'`: tap `beat-next`. (The first tap is accepted at once; beats never wait for the voice. Tap the beat's Next, never the text.)
+3. In `place`: tap `sheet:1.1`.
+4. Puzzle loop (at most 40 iterations): `n = next()`; if none, break. Select by tapping `n.from`; for `n.turns` times tap `n.tools.turn`; if `n.flip` tap `n.tools.flip`; then `drag(n.from.x, n.from.y, n.to.x, n.to.y)`. After each drag wait 250 ms and `assert(state().placed` grew by one, or the picture is complete`)`. When `state().phase === 'won'`, `shot('won-1.1')`, `solved += 1`, tap `next` (this goes to the next puzzle of the chapter, never to the next chapter).
+5. Repeat for `1.2` (puzzles flow 1.1 to 1.2 by `next`). `solved` must be at least 2.
+6. Start 1.3, place exactly one piece, `shot('midpuzzle')`, `reload()`. Assert: the title shows **Continue** (`button('continue')` not null). Tap it; `assert(state().puzzle === '1.3' && state().placed === 1)`; `continued = true`.
+7. `home`; then at the title tap **New game** (`button('new')`); assert the dialog is shown (`button('yes')` not null); `shot('newgame')`; tap `yes`; assert `state().solved.length === 0` and `button('begin')` is shown; `reset = true`.
+8. Return `{ solved, continued, reset }`. Every `assert` message names what was expected. The whole run takes under 80 seconds per cell (the gate has four cells and six minutes).
+
+The script must run without voice (the gate aborts `.onnx` and `.wasm`): the game must never wait for speech to finish before accepting input.
+
+### 9.5 Tests (`npm test` = `node --test`)
+
+| File | What it proves |
+|---|---|
+| `test/lattice.test.js` | quarter-turn four times is identity; flip twice is identity; orientations dedupe; `placements` count; outline/properties for the catalogue (this is the old `verify.mjs` check) |
+| `test/puzzles.test.js` | all 20 puzzles: stored solution valid and exact, solution counts equal the table in 4.1, "different one" essential, mirror halves exact, wheel solutions valid, chapters 1 and 2.1/2.2 solutions need no flip, Wobble has eight looks |
+| `test/engine.test.js` | flat/proud rule, turn/flip, undo, completion, decoys, mirror and wheel drops, serialise/restore a mid-puzzle state |
+| `test/hint.test.js` | from an empty tray and from random wrong flat placements, repeated `hintFor` finishes every puzzle in at most pieces + 3 steps; rung 3 target is always flat |
+| `test/save.test.js` | `sanitize` on: `{}`, null, arrays, the gate's junk payloads (`{"v":2,"chapter":"zz","done":7,"progress":null}`), truncated JSON, `v: 99`, v1 payloads, oversized studio data, solved entries with overlapping chips; storage that throws on get and on set; v1 migrates to `welcomeBack`; the key literal is in `save.js` |
+| `test/story.test.js` | every line has at most 12 words; no line contains "wrong", "good job", "smart" or "clever"; every shape has a name line; every puzzle has `in` and `out` |
+| `test/layout.test.js` | for 1024x768, 768x1024, 1366x1024, 744x1133, 390x844: every control rectangle is at least 64 (72 for tools, 84 for main) and inside the safe area, none overlaps another, board and tray do not overlap, no scrolling extent |
+| `test/sound.test.js` | the recipes use only `withMix`; peak gains are within the limits of section 7; polyphony cap |
+| existing | `press.test.js`, `kit-motion.test.js`, `kit-touch.test.js`, the voice tests stay green |
+
+Beyond node, the engineer runs (and reads the screenshots of) the gate and a browser script of their own (kept in `sparkle-studio/qa/tmp/shape-friends/`, not in the repo) that opens every scene at the five viewports and measures: every label's text width against its button, the longest line of the game (the longest is F1 and the 5.3 line) in every text well at every viewport, that no text overlaps art, and that Audrey is at least the heights of 6.4. Before finishing check the bible's "repeated defects" list one by one.
+
+### 9.6 Gate notes (from reading `qa/gate.mjs`)
+
+- The gate finds the storage key by grepping `src/games/shape-friends/**/*.js` for string literals that start with `sparkle-`; `save.js` must hold the literal.
+- It fails if the page scrolls: use `100dvh`, `overflow: hidden`, and `overscroll-behavior: none` on the root.
+- It warns on every visible `button`, `[role=button]` or `a[href]` smaller than 60 px: pieces are not buttons (they are `div`s with pointer handlers and `role="img"` plus a descriptive `aria-label`); every control is a `<button>` of at least 64 px.
+- It fails on any external request and on any 4xx/5xx: no CDN fonts, no missing icons.
+- The offline step needs the service worker to activate: every REQUIRED path must exist in `dist` (the three font files).
+- The gate does not look wrong to me; I could not find a defect in it.
